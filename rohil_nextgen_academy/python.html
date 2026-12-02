@@ -7,7 +7,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Rohil NextGen - Python Programming</title>
-  <link rel="icon" type="image/webp" href="./optimized-images/rohil_nextgen-removebg-preview.webp" />  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="icon" type="image/webp" href="./optimized-images/rohil_nextgen-removebg-preview.webp" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
     rel="stylesheet" />
@@ -82,7 +83,8 @@
     .social-icons a {
       color: var(--white);
       font-size: 25px;
-      transition: opacity 0.3s; text-decoration: none;
+      transition: opacity 0.3s;
+      text-decoration: none;
     }
 
     .social-icons a:hover {
@@ -212,7 +214,7 @@
 
     /* Banner Section */
     .banner {
-      background-image: url(./optimized-images/py.webp);
+      background-image: url("./optimized-images/python-code.webp");
       background-size: cover;
       background-position: center;
       color: var(--white);
@@ -607,12 +609,15 @@
         grid-template-columns: 1fr;
         gap: 14px;
       }
+
       .job-opportunities-header h2 {
         font-size: 1.8rem;
       }
+
       .syllabus-download-wrapper {
         margin-top: 30px;
       }
+
       .btn-download-syllabus {
         width: 100%;
         max-width: 320px;
@@ -944,7 +949,7 @@
     }
 
     @media (max-width: 992px) {
-.section-title h1 {
+      .section-title h1 {
         font-size: 2rem;
       }
     }
@@ -966,7 +971,8 @@
       .course-stats {
         grid-template-columns: repeat(2, 1fr);
       }
-.footer-bottom {
+
+      .footer-bottom {
         flex-direction: column;
         gap: 10px;
         text-align: center;
@@ -994,25 +1000,27 @@
         width: 40px;
         height: 40px;
       }
-}
+    }
   </style>
   <!-- Meta Pixel Code -->
-<script>
-!function(f,b,e,v,n,t,s)
-{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-n.queue=[];t=b.createElement(e);t.async=!0;
-t.src=v;s=b.getElementsByTagName(e)[0];
-s.parentNode.insertBefore(t,s)}(window, document,'script',
-'https://connect.facebook.net/en_US/fbevents.js');
-fbq('init', '2068205667229556');
-fbq('track', 'PageView');
-</script>
-<noscript><img height="1" width="1" style="display:none"
-src="https://www.facebook.com/tr?id=2068205667229556&ev=PageView&noscript=1"
-/></noscript>
-<!-- End Meta Pixel Code -->
+  <script>
+    !function (f, b, e, v, n, t, s) {
+      if (f.fbq) return; n = f.fbq = function () {
+        n.callMethod ?
+        n.callMethod.apply(n, arguments) : n.queue.push(arguments)
+      };
+      if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0';
+      n.queue = []; t = b.createElement(e); t.async = !0;
+      t.src = v; s = b.getElementsByTagName(e)[0];
+      s.parentNode.insertBefore(t, s)
+    }(window, document, 'script',
+      'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '2068205667229556');
+    fbq('track', 'PageView');
+  </script>
+  <noscript><img height="1" width="1" style="display:none"
+      src="https://www.facebook.com/tr?id=2068205667229556&ev=PageView&noscript=1" /></noscript>
+  <!-- End Meta Pixel Code -->
   <link rel="stylesheet" href="./components.css" />
   <script src="./components.js"></script>
 </head>
@@ -1360,7 +1368,7 @@ src="https://www.facebook.com/tr?id=2068205667229556&ev=PageView&noscript=1"
     </div>
   </section>
 
-    <!-- Footer -->
+  <!-- Footer -->
   <div id="rn-footer"></div>
   <script>RohilComponents.mountFooter();</script>
 
