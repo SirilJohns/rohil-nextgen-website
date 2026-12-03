@@ -167,8 +167,8 @@
       "title": "HTML5",
       "category": "full-stack",
       "detailsUrl": "html5.html",
-      "syllabusPath": null,
-      "downloadFilename": null
+      "syllabusPath": "./syllabus/html.png",
+      "downloadFilename": "html5-syllabus.png"
     },
     {
       "id": 22,
@@ -183,8 +183,8 @@
       "title": "JavaScript",
       "category": "full-stack",
       "detailsUrl": "javascript.html",
-      "syllabusPath": null,
-      "downloadFilename": null
+      "syllabusPath": "./syllabus/javascript_syllabus.png",
+      "downloadFilename": "javascript-syllabus.png"
     },
     {
       "id": 24,
