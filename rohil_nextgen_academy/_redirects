@@ -11,13 +11,9 @@
 /kubernetes.html                   /devops.html   301
 /cyber-security-course-virudhunagar   /cybersecurity.html   301
 /c-cpp-programming-course-virudhunagar.html   /c-cpp.html   301
-/c-cpp.html                        /c-cpp.html   301
 /autocad-expert.html               /expert-autocad.html   301
 /embedded.html                     /embeddedcourses.html   301
 /embedded-expert.html              /expert-embedded.html   301
 /iot.html                          /classic-iot.html   301
 /vlsi.html                         /classic-vlsi.html   301
 /vlsi-expert.html                  /expert-vlsi.html   301
-
-# Catch-all (idhu kadasila)
-/* https://www.rohilnextgen.com/:splat 301!
