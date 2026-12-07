@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Assessment Portal | Rohil NextGen</title>
+  <meta name="description"
+    content="Official Rohil NextGen Student Skill Assessment Portal. Sign in or register to access course assessments across Basic, Intermediate, and Advanced levels." />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="rn-evaluator-endpoint" content="" />
+  <link rel="icon" type="image/webp" href="./optimized-images/rohil_nextgen-removebg-preview.webp" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="./style.css" />
+  <link rel="stylesheet" href="./components.css" />
+  <link rel="stylesheet" href="./assessment/assessment.css" />
+  <script src="./components.js"></script>
+</head>
+
+<body>
+  <!-- Top Bar -->
+  <div class="top-bar">
+    <div class="top-bar-container">
+      <div class="contact-info">
+        <div><i class="fas fa-map-marker-alt"></i><span>Virudhunagar</span></div>
+        <div><i class="fas fa-envelope"></i><span>admin@rohiltechnologies.com</span></div>
+        <div><i class="fas fa-phone"></i><span>+91 97518 67879</span></div>
+      </div>
+      <div class="social-icons">
+        <a href="https://www.facebook.com/profile.php?id=61574571321905" aria-label="Facebook"><i
+            class="fab fa-facebook-f"></i></a>
+        <a href="https://www.instagram.com/rohil_nextgen/" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+        <a href="https://youtube.com/@rohiltechdigitalteam?si=ziFJIu4UCkfetVE1" aria-label="YouTube"><i
+            class="fab fa-youtube"></i></a>
+        <a href="https://www.linkedin.com/in/sofia-deepanraj-37740a3b3/" aria-label="LinkedIn" target="_blank"
+          rel="noopener"><i class="fab fa-linkedin-in"></i></a>
+        <a href="https://x.com/RNextgen86200" aria-label="Twitter" target="_blank" rel="noopener"><i
+            class="fab fa-x-twitter"></i></a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shared Common Navbar -->
+  <div id="rn-navbar"></div>
+  <script>RohilComponents.mountNavbar();</script>
+  <div class="mobile-overlay" id="mobileOverlay"></div>
+
+  <!-- Hero Banner -->
+  <section class="rn-assessment-hero">
+    <div class="rn-assessment-hero-inner">
+      <div class="rn-assessment-eyebrow">
+        <i class="fas fa-clipboard-check" aria-hidden="true"></i>
+        <span>Rohil NextGen Evaluation Platform</span>
+      </div>
+      <h1>Student Skill Assessment Portal</h1>
+      <p>
+        Register with your enrolled course or log in to evaluate your mastery across Basic, Intermediate,
+        and Advanced skill tracks.
+      </p>
+    </div>
+  </section>
+
+  <!-- Main Assessment Workspace -->
+  <main class="rn-assessment-shell">
+    <div class="rn-assessment-container">
+
+      <!-- 0. Initial Auth Loading State -->
+      <section id="authLoadingSection" class="rn-card rn-auth-loading" aria-live="polite">
+        <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
+        <h2>Loading Assessment Portal</h2>
+        <p>Checking your authentication session...</p>
+      </section>
+
+      <!-- 1. Authentication Section -->
+      <section id="authSection" class="rn-auth-wrapper rn-hidden" aria-label="Student Authentication">
+        <div class="rn-card">
+          <div class="rn-auth-tabs" role="tablist">
+            <button type="button" id="tabLoginBtn" class="rn-auth-tab active" role="tab">Student Login</button>
+            <button type="button" id="tabRegisterBtn" class="rn-auth-tab" role="tab">Student Registration</button>
+          </div>
+
+          <div id="authFeedback" class="rn-alert rn-hidden" role="alert"></div>
+
+          <!-- Login Form -->
+          <div id="loginPanel">
+            <div class="rn-form-header">
+              <h2>Sign In to Your Account</h2>
+              <p>Returning students can log in with their registered email and password.</p>
+            </div>
+            <form id="loginForm" novalidate>
+              <div class="rn-form-group">
+                <label for="loginEmail">Email Address <span class="rn-required">*</span></label>
+                <input type="email" id="loginEmail" class="rn-form-control" placeholder="student@example.com"
+                  autocomplete="email" required />
+              </div>
+              <div class="rn-form-group">
+                <label for="loginPassword">Password <span class="rn-required">*</span></label>
+                <div class="rn-input-wrap">
+                  <input type="password" id="loginPassword" class="rn-form-control" placeholder="Enter your password"
+                    autocomplete="current-password" required />
+                  <button type="button" class="rn-toggle-pass" data-target="loginPassword"
+                    aria-label="Show password">
+                    <i class="fas fa-eye" aria-hidden="true"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="rn-form-actions">
+                <button type="button" id="openForgotBtn" class="rn-btn rn-btn-ghost">Forgot Password?</button>
+                <button type="submit" id="loginSubmitBtn" class="rn-btn rn-btn-primary">
+                  Sign In to Assessment Portal
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Registration Form -->
+          <div id="registerPanel" class="rn-hidden">
+            <div class="rn-form-header">
+              <h2>Create Student Assessment Profile</h2>
+              <p>Complete all fields accurately. Your account uses secure Firebase Email/Password authentication.</p>
+            </div>
+            <form id="registerForm" novalidate>
+              <div class="rn-form-grid">
+                <div class="rn-form-group">
+                  <label for="regFullName">Full Name <span class="rn-required">*</span></label>
+                  <input type="text" id="regFullName" class="rn-form-control" placeholder="Enter your full name"
+                    autocomplete="name" minlength="2" maxlength="120" required />
+                  <span id="regFullNameError" class="rn-field-error rn-hidden" role="alert"></span>
+                </div>
+
+                <div class="rn-form-group">
+                  <label for="regEmail">Email Address <span class="rn-required">*</span></label>
+                  <input type="email" id="regEmail" class="rn-form-control" placeholder="student@example.com"
+                    autocomplete="email" required />
+                  <span id="regEmailError" class="rn-field-error rn-hidden" role="alert"></span>
+                </div>
+
+                <div class="rn-form-group">
+                  <label for="regPassword">Password <span class="rn-required">*</span></label>
+                  <div class="rn-input-wrap">
+                    <input type="password" id="regPassword" class="rn-form-control"
+                      placeholder="Create a strong password" autocomplete="new-password" minlength="6" required />
+                    <button type="button" class="rn-toggle-pass" data-target="regPassword"
+                      aria-label="Show password">
+                      <i class="fas fa-eye" aria-hidden="true"></i>
+                    </button>
+                  </div>
+                  <span id="regPasswordError" class="rn-field-error rn-hidden" role="alert"></span>
+                </div>
+
+                <div class="rn-form-group">
+                  <label for="regConfirmPassword">Confirm Password <span class="rn-required">*</span></label>
+                  <div class="rn-input-wrap">
+                    <input type="password" id="regConfirmPassword" class="rn-form-control"
+                      placeholder="Re-enter your password" autocomplete="new-password" minlength="6" required />
+                    <button type="button" class="rn-toggle-pass" data-target="regConfirmPassword"
+                      aria-label="Show password">
+                      <i class="fas fa-eye" aria-hidden="true"></i>
+                    </button>
+                  </div>
+                  <span id="passwordMatchHint" class="rn-field-hint">Minimum 6 characters required.</span>
+                  <span id="regConfirmPasswordError" class="rn-field-error rn-hidden" role="alert"></span>
+                </div>
+
+                <div class="rn-form-group">
+                  <label for="regPhone">Phone Number <span class="rn-required">*</span></label>
+                  <input type="tel" id="regPhone" class="rn-form-control" placeholder="10–15 digits (e.g. 9876543210)"
+                    autocomplete="tel" minlength="10" maxlength="15" required />
+                  <span id="regPhoneError" class="rn-field-error rn-hidden" role="alert"></span>
+                </div>
+
+                <div class="rn-form-group">
+                  <label for="regAltPhone">Alternate Phone Number <span class="rn-required">*</span></label>
+                  <input type="tel" id="regAltPhone" class="rn-form-control" placeholder="Alternate 10–15 digits"
+                    minlength="10" maxlength="15" required />
+                  <span id="regAltPhoneError" class="rn-field-error rn-hidden" role="alert"></span>
+                </div>
+
+                <div class="rn-form-group full-span">
+                  <label for="regCourse">Select Course <span class="rn-required">*</span></label>
+                  <select id="regCourse" class="rn-form-control" required>
+                    <option value="">-- Loading Approved Courses --</option>
+                  </select>
+                  <span id="regCourseError" class="rn-field-error rn-hidden" role="alert"></span>
+                </div>
+              </div>
+
+              <div class="rn-form-actions" style="justify-content: flex-end;">
+                <button type="submit" id="registerSubmitBtn" class="rn-btn rn-btn-primary">
+                  Create Student Account
+                </button>
+              </div>
+              <div id="registerGeneralError" class="rn-alert rn-alert-error rn-register-general-error rn-hidden"
+                role="alert"></div>
+            </form>
+          </div>
+
+          <!-- Forgot Password Form -->
+          <div id="forgotPanel" class="rn-hidden">
+            <div class="rn-form-header">
+              <h2>Reset Your Password</h2>
+              <p>Enter your registered email address and we will send a password reset link.</p>
+            </div>
+            <form id="forgotForm" novalidate>
+              <div class="rn-form-group">
+                <label for="forgotEmail">Registered Email Address <span class="rn-required">*</span></label>
+                <input type="email" id="forgotEmail" class="rn-form-control" placeholder="student@example.com"
+                  autocomplete="email" required />
+              </div>
+              <div class="rn-form-actions">
+                <button type="button" id="backToLoginBtn" class="rn-btn rn-btn-secondary">Back to Login</button>
+                <button type="submit" id="forgotSubmitBtn" class="rn-btn rn-btn-primary">
+                  Send Password Reset Link
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Authenticated Dashboard Section -->
+      <section id="dashboardSection" class="rn-hidden" aria-label="Student Assessment Dashboard">
+        <div class="rn-card rn-student-banner">
+          <div class="rn-student-meta">
+            <h2 id="studentNameHeading">Welcome, Student</h2>
+            <div id="studentPills" class="rn-student-pills"></div>
+          </div>
+          <button type="button" id="logoutBtn" class="rn-btn rn-btn-secondary">
+            <i class="fas fa-sign-out-alt" aria-hidden="true"></i> Logout
+          </button>
+        </div>
+
+        <div id="dashboardNotice" class="rn-alert rn-hidden" role="status"></div>
+
+        <div class="rn-card">
+          <div class="rn-section-header">
+            <div>
+              <h3>1. Your Registered Course</h3>
+              <p>You can take Basic, Intermediate, and Advanced assessments only for your registered course.</p>
+            </div>
+          </div>
+          <div id="coursesGrid" class="rn-courses-grid"></div>
+
+          <div class="rn-section-header">
+            <div>
+              <h3>2. Select Difficulty Level</h3>
+              <p>Each question has a 60-second timer and automatically advances when time expires.</p>
+            </div>
+          </div>
+          <div id="levelsGrid" class="rn-levels-grid"></div>
+
+          <div class="rn-start-bar">
+            <div>
+              <strong>Selected Assessment:</strong>
+              <span id="selectedAssessmentLabel">Loading...</span>
+            </div>
+            <button type="button" id="startAssessmentBtn" class="rn-btn rn-btn-primary">
+              <i class="fas fa-play" aria-hidden="true"></i> Start Assessment
+            </button>
+          </div>
+        </div>
+
+        <div class="rn-card rn-attempts-section">
+          <div class="rn-section-header">
+            <div>
+              <h3>Your Previous Assessment Attempts</h3>
+              <p>Only your personal submission history is accessible under your authenticated UID.</p>
+            </div>
+          </div>
+          <div id="attemptsEmptyState" class="rn-field-hint">No assessment attempts recorded yet.</div>
+          <div id="attemptsTableWrap" class="rn-attempts-table-wrap rn-hidden">
+            <table class="rn-attempts-table">
+              <thead>
+                <tr>
+                  <th>Course</th>
+                  <th>Level</th>
+                  <th>Score</th>
+                  <th>Percentage</th>
+                  <th>Correct / Incorrect</th>
+                  <th>Evaluation Status</th>
+                  <th>Assessment Date</th>
+                </tr>
+              </thead>
+              <tbody id="attemptsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Active MCQ Assessment Section -->
+      <section id="quizSection" class="rn-hidden" aria-label="Active MCQ Assessment">
+        <div class="rn-card">
+          <div id="quizErrorBanner" class="rn-alert rn-hidden" role="alert"></div>
+          <div id="quizRetryBar" class="rn-retry-bar rn-hidden" role="alert">
+            <span id="quizRetryText">Submission could not be completed. Please retry without losing your answers.</span>
+            <button type="button" id="retrySubmitBtn" class="rn-btn rn-btn-primary">Retry Submission</button>
+          </div>
+
+          <div class="rn-quiz-header">
+            <div>
+              <span id="quizLevelBadge" class="rn-pill rn-pill-accent">Basic</span>
+              <h2 id="quizCourseTitle" style="margin-top: 8px; font-size: 1.45rem;">Course Title</h2>
+              <div class="rn-field-hint" style="margin-top: 4px;">
+                <span id="quizProgressText">Question 1 of 15</span> ·
+                <span id="quizAnsweredText">0 / 15 Answered</span>
+                <span id="quizTimerHint" class="rn-hidden" style="color: #991b1b; font-weight: 600;"> · Time Expired</span>
+              </div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <div id="quizTimerBox" class="rn-timer-box" aria-live="polite">
+                <i class="fas fa-clock" aria-hidden="true"></i>
+                <span id="quizTimerValue">60s</span>
+              </div>
+              <button type="button" id="exitQuizBtn" class="rn-btn rn-btn-secondary">Exit</button>
+            </div>
+          </div>
+
+          <div class="rn-progress-track">
+            <div id="quizProgressFill" class="rn-progress-fill" style="width: 0%;"></div>
+          </div>
+
+          <div id="quizQuestionStem" class="rn-question-stem"></div>
+          <div id="quizOptionsList" class="rn-options-list"></div>
+
+          <div id="quizPalette" class="rn-palette" aria-label="Question navigator"></div>
+
+          <div class="rn-quiz-nav">
+            <button type="button" id="prevQuestionBtn" class="rn-btn rn-btn-secondary">
+              <i class="fas fa-arrow-left" aria-hidden="true"></i> Previous
+            </button>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+              <button type="button" id="nextQuestionBtn" class="rn-btn rn-btn-primary">
+                Next <i class="fas fa-arrow-right" aria-hidden="true"></i>
+              </button>
+              <button type="button" id="openSubmitModalBtn" class="rn-btn rn-btn-primary">
+                Submit Assessment
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Result Summary Section -->
+      <section id="resultSection" class="rn-hidden" aria-label="Assessment Submission Summary">
+        <div class="rn-card rn-result-summary">
+          <div id="resultIconWrap" class="rn-result-icon is-pending">
+            <i id="resultIcon" class="fas fa-spinner fa-spin" aria-hidden="true"></i>
+          </div>
+          <h2 id="resultHeading">Assessment Submitted</h2>
+          <p id="resultSubtitle" style="color: var(--medium-gray); margin-top: 8px;">
+            Your assessment has been submitted. Evaluating your answers...
+          </p>
+          <div id="resultScoreHero" class="rn-result-score-hero rn-hidden">
+            <div class="rn-result-score-row">
+              <div>
+                <span class="rn-score-caption">Final Score</span>
+                <div id="resultHeroScoreText" class="rn-score-big">0 / 0</div>
+              </div>
+              <div style="text-align: right;">
+                <span class="rn-score-caption">Percentage</span>
+                <div id="resultHeroPctText" class="rn-score-pct">0%</div>
+              </div>
+            </div>
+            <div class="rn-result-progress-track">
+              <div id="resultHeroProgressFill" class="rn-result-progress-fill" style="width: 0%;"></div>
+            </div>
+          </div>
+          <div id="resultStatsGrid" class="rn-result-grid"></div>
+          <div id="resultEvalError" class="rn-alert rn-alert-warning rn-hidden" role="alert" style="text-align: left;"></div>
+          <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+            <button type="button" id="retryEvaluationBtn" class="rn-btn rn-btn-secondary rn-hidden">
+              <i class="fas fa-rotate-right" aria-hidden="true"></i> Retry Evaluation
+            </button>
+            <button type="button" id="backToDashboardBtn" class="rn-btn rn-btn-primary">
+              Return to Assessment Dashboard
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Submit Confirmation Modal -->
+  <div id="submitConfirmModal" class="rn-modal-backdrop rn-hidden" role="dialog" aria-modal="true"
+    aria-labelledby="submitModalTitle">
+    <div class="rn-modal-box">
+      <h3 id="submitModalTitle">Confirm Assessment Submission</h3>
+      <p id="submitConfirmSummary"></p>
+      <div class="rn-modal-actions">
+        <button type="button" id="cancelSubmitBtn" class="rn-btn rn-btn-secondary">Continue Assessment</button>
+        <button type="button" id="confirmSubmitBtn" class="rn-btn rn-btn-primary">Confirm &amp; Submit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Exit Assessment Confirmation Modal -->
+  <div id="exitConfirmModal" class="rn-modal-backdrop rn-hidden" role="dialog" aria-modal="true"
+    aria-labelledby="exitModalTitle">
+    <div class="rn-modal-box">
+      <h3 id="exitModalTitle">Exit Active Assessment?</h3>
+      <p>Your current progress and unsaved answers will be cleared if you exit before submitting.</p>
+      <div class="rn-modal-actions">
+        <button type="button" id="cancelExitBtn" class="rn-btn rn-btn-secondary">Stay in Assessment</button>
+        <button type="button" id="confirmExitBtn" class="rn-btn rn-btn-primary">Yes, Exit Assessment</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shared Common Footer -->
+  <div id="rn-footer"></div>
+  <script>RohilComponents.mountFooter();</script>
+
+  <script type="module" src="./assessment/assessment-app.js"></script>
+</body>
+
+</html>

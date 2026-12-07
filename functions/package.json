@@ -1,0 +1,16 @@
+{
+  "name": "rohil-nextgen-assessment-functions",
+  "description": "Cloud Functions for automatic server-side MCQ assessment evaluation in asia-south1",
+  "private": true,
+  "main": "index.js",
+  "engines": {
+    "node": "20"
+  },
+  "scripts": {
+    "test": "node --test test/evaluator.test.js"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.0.2",
+    "firebase-functions": "^6.3.2"
+  }
+}

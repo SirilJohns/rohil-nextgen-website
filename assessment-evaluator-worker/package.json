@@ -1,0 +1,15 @@
+{
+  "name": "rohil-nextgen-assessment-evaluator-worker",
+  "version": "1.0.0",
+  "description": "Cloudflare Worker for secure server-side evaluation of Rohil NextGen MCQ assessments via Firestore REST API.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/worker.test.js",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^3.99.0"
+  }
+}

@@ -1,0 +1,129 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.admin == true;
+    }
+
+    function hasNoPasswordFields(data) {
+      return !('password' in data) && !('confirmPassword' in data);
+    }
+
+    function validStudentStrings(data) {
+      return data.fullName is string
+        && data.fullName.size() >= 2
+        && data.fullName.size() <= 120
+        && data.phone is string
+        && data.phone.size() >= 10
+        && data.phone.size() <= 15
+        && data.alternatePhone is string
+        && data.alternatePhone.size() >= 10
+        && data.alternatePhone.size() <= 15
+        && data.courseId is string
+        && data.courseId.size() >= 2
+        && data.courseTitle is string
+        && data.courseTitle.size() >= 2;
+    }
+
+    // Student profiles: keyed by Firebase Auth UID; passwords are NEVER permitted
+    match /students/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+
+      allow create: if isOwner(uid)
+        && request.resource.data.keys().hasOnly([
+          'uid', 'fullName', 'email', 'phone', 'alternatePhone',
+          'courseId', 'courseTitle', 'role', 'isActive', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.uid == uid
+        && request.resource.data.role == 'student'
+        && request.resource.data.isActive == true
+        && request.resource.data.email is string
+        && (request.auth.token.email == null || request.resource.data.email == request.auth.token.email)
+        && validStudentStrings(request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && hasNoPasswordFields(request.resource.data);
+
+      allow update: if isOwner(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'fullName', 'phone', 'alternatePhone', 'courseId', 'courseTitle', 'updatedAt'
+        ])
+        && validStudentStrings(request.resource.data)
+        && request.resource.data.updatedAt == request.time
+        && hasNoPasswordFields(request.resource.data);
+
+      allow delete: if isAdmin();
+    }
+
+    // Approved course catalog (authenticated read only; preserves compatibility with getCoursesWithMetadata)
+    match /courses/{courseId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    // Student-facing MCQ questions ONLY (must NOT store correct answers)
+    match /questions/{questionId} {
+      allow read: if isSignedIn() && resource.data.isActive == true;
+      allow write: if isAdmin()
+        && !('correctIndex' in request.resource.data)
+        && !('correctAnswer' in request.resource.data)
+        && !('answer' in request.resource.data);
+    }
+
+    // Separate admin/backend-only collection for answer keys
+    match /questionKeys/{questionId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Assessment attempts: students can create and read ONLY their own attempts
+    match /assessmentAttempts/{attemptId} {
+      allow read: if isSignedIn() && (resource.data.studentUid == request.auth.uid || isAdmin());
+
+      allow create: if isSignedIn()
+        && request.resource.data.keys().hasOnly([
+          'studentUid', 'studentName', 'studentEmail', 'courseId', 'courseTitle',
+          'level', 'totalQuestions', 'answeredCount', 'unansweredCount',
+          'answers', 'questionIds', 'durationSeconds', 'startedAtIso',
+          'submittedAt', 'score', 'maxScore', 'status'
+        ])
+        && request.resource.data.studentUid == request.auth.uid
+        && request.resource.data.studentName is string
+        && request.resource.data.studentEmail is string
+        && request.resource.data.courseId is string
+        && request.resource.data.courseTitle is string
+        && request.resource.data.level in ['basic', 'intermediate', 'advanced']
+        && request.resource.data.totalQuestions is int
+        && request.resource.data.totalQuestions > 0
+        && request.resource.data.answeredCount is int
+        && request.resource.data.answeredCount >= 0
+        && request.resource.data.answeredCount <= request.resource.data.totalQuestions
+        && request.resource.data.unansweredCount is int
+        && request.resource.data.answers is map
+        && request.resource.data.questionIds is list
+        && request.resource.data.durationSeconds is int
+        && request.resource.data.durationSeconds >= 0
+        && request.resource.data.startedAtIso is string
+        && request.resource.data.submittedAt == request.time
+        && request.resource.data.score == null
+        && request.resource.data.maxScore == request.resource.data.totalQuestions
+        && request.resource.data.status == 'submitted';
+
+      allow update, delete: if isAdmin();
+    }
+
+    // Deny all other collections by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

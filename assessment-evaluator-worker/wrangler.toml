@@ -1,0 +1,13 @@
+name = "rohil-nextgen-assessment-evaluator"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+FIREBASE_PROJECT_ID = "rohil-nextgen-assessment"
+FIRESTORE_DATABASE_ID = "(default)"
+ALLOWED_ORIGINS = "https://rohilnextgen.com,https://www.rohilnextgen.com,https://rohil-nextgen-web.netlify.app,https://rohil-nextgen-assessment.web.app,https://rohil-nextgen-assessment.firebaseapp.com,http://127.0.0.1:4173,http://localhost:4173,http://127.0.0.1:5500,http://localhost:5500,http://127.0.0.1:5501,http://localhost:5501"
+
+# IMPORTANT:
+# Never put credentials in wrangler.toml.
+# Set the service account secret using Wrangler:
+#   npx wrangler secret put FIREBASE_SERVICE_ACCOUNT_JSON

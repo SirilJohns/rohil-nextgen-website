@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Student Management | Rohil NextGen</title>
+  <meta name="description"
+    content="Authorized Administrator Dashboard for managing Rohil NextGen Assessment students, performance, and reports." />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="rn-evaluator-endpoint" content="" />
+  <link rel="icon" type="image/webp" href="./optimized-images/rohil_nextgen-removebg-preview.webp" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="./assessment/students-admin.css" />
+  <!-- SheetJS for multi-sheet .xlsx Excel Export -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
+</head>
+
+<body>
+  <!-- 1. Admin Auth & Custom Claim Gate -->
+  <section id="adminGateSection" class="rn-admin-gate" aria-label="Administrator Authentication">
+    <div class="rn-gate-card">
+      <div class="rn-gate-brand">
+        <img src="./optimized-images/rohil_nextgen-removebg-preview.webp" alt="Rohil NextGen Logo" />
+        <div>
+          <span class="rn-gate-badge"><i class="fas fa-shield-halved" aria-hidden="true"></i> Admin Only</span>
+          <h1>Student Management Portal</h1>
+        </div>
+      </div>
+
+      <div id="adminGateLoading" class="rn-gate-loading">
+        <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
+        <p class="rn-gate-subtitle" style="margin-bottom: 0;">Verifying administrator session and custom claims...</p>
+      </div>
+
+      <div id="adminLoginWrapper" class="rn-hidden">
+        <p class="rn-gate-subtitle">
+          Sign in with a Firebase account authorized with the <code>admin: true</code> custom claim.
+        </p>
+
+        <div id="adminGateError" class="rn-alert rn-alert-error rn-hidden" role="alert"></div>
+
+        <form id="adminLoginForm" novalidate>
+          <div class="rn-form-group">
+            <label for="adminEmail">Administrator Email</label>
+            <input type="email" id="adminEmail" class="rn-control" placeholder="admin@rohiltechnologies.com"
+              autocomplete="username" required />
+          </div>
+          <div class="rn-form-group">
+            <label for="adminPassword">Password</label>
+            <div class="rn-input-wrap">
+              <input type="password" id="adminPassword" class="rn-control" placeholder="Enter password"
+                autocomplete="current-password" required />
+              <button type="button" id="toggleAdminPassword" class="rn-toggle-pass" aria-label="Show password">
+                <i class="fas fa-eye" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+          <button type="submit" id="adminLoginBtn" class="rn-btn rn-btn-primary rn-btn-block">
+            <i class="fas fa-right-to-bracket" aria-hidden="true"></i> Sign In as Administrator
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Authenticated Admin Dashboard -->
+  <div id="adminDashboardShell" class="rn-admin-shell rn-hidden">
+    <div id="sidebarBackdrop" class="rn-sidebar-backdrop rn-hidden"></div>
+
+    <!-- Sidebar -->
+    <aside id="adminSidebar" class="rn-sidebar" aria-label="Admin Navigation">
+      <div class="rn-sidebar-header">
+        <div class="rn-sidebar-brand">
+          <img src="./optimized-images/rohil_nextgen-removebg-preview.webp" alt="Rohil NextGen" />
+          <div>
+            <strong>Rohil NextGen</strong>
+            <span>Student Admin Portal</span>
+          </div>
+        </div>
+        <button type="button" id="closeSidebarBtn" class="rn-sidebar-close" aria-label="Close sidebar">
+          <i class="fas fa-times" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <nav class="rn-sidebar-nav">
+        <button type="button" class="rn-nav-btn active" data-tab="overviewTab">
+          <i class="fas fa-chart-pie" aria-hidden="true"></i> Dashboard Summary
+        </button>
+        <button type="button" class="rn-nav-btn" data-tab="studentsTab">
+          <i class="fas fa-user-graduate" aria-hidden="true"></i> Registered Students
+        </button>
+        <button type="button" class="rn-nav-btn" data-tab="attemptsTab">
+          <i class="fas fa-clipboard-list" aria-hidden="true"></i> Assessment History
+        </button>
+        <button type="button" class="rn-nav-btn" data-tab="coursesTab">
+          <i class="fas fa-layer-group" aria-hidden="true"></i> Course Breakdown
+        </button>
+        <button type="button" class="rn-nav-btn" data-tab="questionsTab">
+          <i class="fas fa-circle-question" aria-hidden="true"></i> Question Management
+        </button>
+      </nav>
+
+      <div class="rn-sidebar-footer">
+        <div id="adminIdentityText" class="rn-admin-identity">Signed in</div>
+        <button type="button" id="adminLogoutBtn" class="rn-btn rn-btn-secondary rn-btn-sm rn-btn-block">
+          <i class="fas fa-sign-out-alt" aria-hidden="true"></i> Sign Out
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="rn-main">
+      <header class="rn-topbar">
+        <div class="rn-topbar-left">
+          <button type="button" id="openSidebarBtn" class="rn-menu-btn" aria-label="Open menu">
+            <i class="fas fa-bars" aria-hidden="true"></i>
+          </button>
+          <div>
+            <h1 id="topbarTitle">Dashboard Summary</h1>
+            <p id="topbarSubtitle">Manage registered students and monitor Basic, Intermediate &amp; Advanced performance
+            </p>
+          </div>
+        </div>
+        <div class="rn-topbar-actions">
+          <button type="button" id="refreshDataBtn" class="rn-btn rn-btn-secondary">
+            <i class="fas fa-rotate" aria-hidden="true"></i> Refresh Data
+          </button>
+          <button type="button" id="exportExcelBtn" class="rn-btn rn-btn-primary">
+            <i class="fas fa-file-excel" aria-hidden="true"></i> Export to Excel
+          </button>
+        </div>
+      </header>
+
+      <main class="rn-content">
+        <div id="dashboardErrorBanner" class="rn-alert rn-alert-error rn-hidden" role="alert"></div>
+        <div id="dashboardInfoBanner" class="rn-alert rn-alert-info rn-hidden" role="status"></div>
+
+        <!-- KPI Summary Strip -->
+        <section id="studentKpiSection" class="rn-kpi-grid" aria-label="Summary Metrics">
+          <div class="rn-kpi-card">
+            <div class="rn-kpi-label"><span>Total Students</span><i class="fas fa-users" aria-hidden="true"></i></div>
+            <div id="kpiTotalStudents" class="rn-kpi-value">0</div>
+          </div>
+          <div class="rn-kpi-card">
+            <div class="rn-kpi-label"><span>Active Students</span><i class="fas fa-user-check" aria-hidden="true"></i>
+            </div>
+            <div id="kpiActiveStudents" class="rn-kpi-value">0</div>
+          </div>
+          <div class="rn-kpi-card">
+            <div class="rn-kpi-label"><span>Inactive Students</span><i class="fas fa-user-slash" aria-hidden="true"></i>
+            </div>
+            <div id="kpiInactiveStudents" class="rn-kpi-value">0</div>
+          </div>
+          <div class="rn-kpi-card">
+            <div class="rn-kpi-label"><span>Total Attempts</span><i class="fas fa-file-pen" aria-hidden="true"></i>
+            </div>
+            <div id="kpiTotalAttempts" class="rn-kpi-value">0</div>
+          </div>
+          <div class="rn-kpi-card">
+            <div class="rn-kpi-label"><span>Evaluated Assessments</span><i class="fas fa-check-double"
+                aria-hidden="true"></i></div>
+            <div id="kpiCompletedAssessments" class="rn-kpi-value">0</div>
+          </div>
+          <div class="rn-kpi-card">
+            <div class="rn-kpi-label"><span>Pending Evaluation</span><i class="fas fa-hourglass-half"
+                aria-hidden="true"></i></div>
+            <div id="kpiPendingAssessments" class="rn-kpi-value">0</div>
+          </div>
+        </section>
+
+        <!-- Shared Search & Filter Bar -->
+        <section id="studentFiltersSection" class="rn-panel" aria-label="Search and Filters">
+          <div class="rn-filters-grid">
+            <div class="rn-form-group">
+              <label for="searchInput">Search by Name or Email</label>
+              <input type="search" id="searchInput" class="rn-control" placeholder="Search full name or email..." />
+            </div>
+            <div class="rn-form-group">
+              <label for="courseFilter">Filter by Course</label>
+              <select id="courseFilter" class="rn-control">
+                <option value="">All Courses</option>
+              </select>
+            </div>
+            <div class="rn-form-group">
+              <label for="dateFromFilter">Registered From</label>
+              <input type="date" id="dateFromFilter" class="rn-control" />
+            </div>
+            <div class="rn-form-group">
+              <label for="dateToFilter">Registered To</label>
+              <input type="date" id="dateToFilter" class="rn-control" />
+            </div>
+            <div>
+              <button type="button" id="clearFiltersBtn" class="rn-btn rn-btn-secondary">Reset</button>
+            </div>
+          </div>
+          <p id="filterSummaryText" style="font-size: 0.84rem; color: var(--rn-muted);"></p>
+        </section>
+
+        <!-- Tab 1: Overview / Course Counts + Recent -->
+        <section id="overviewTab" class="rn-tab-section">
+          <div class="rn-panel">
+            <div class="rn-panel-head">
+              <div>
+                <h2>Course-wise Student Distribution</h2>
+                <p>Registered student count across the 21 approved courses</p>
+              </div>
+            </div>
+            <div id="overviewCourseCounts" class="rn-course-counts-grid"></div>
+          </div>
+
+          <div class="rn-panel">
+            <div class="rn-panel-head">
+              <div>
+                <h2>Registered Students Overview</h2>
+                <p>Click any student to open their full profile and Basic / Intermediate / Advanced history</p>
+              </div>
+            </div>
+            <div id="overviewStudentsWrap" class="rn-table-wrap"></div>
+          </div>
+        </section>
+
+        <!-- Tab 2: Full Registered Students Table -->
+        <section id="studentsTab" class="rn-tab-section rn-hidden">
+          <div class="rn-panel">
+            <div class="rn-panel-head">
+              <div>
+                <h2>All Registered Students</h2>
+                <p>Complete profile details, status, and level-wise attempt summaries</p>
+              </div>
+            </div>
+            <div id="fullStudentsWrap" class="rn-table-wrap"></div>
+          </div>
+        </section>
+
+        <!-- Tab 3: Complete Assessment Attempts History -->
+        <section id="attemptsTab" class="rn-tab-section rn-hidden">
+          <div class="rn-panel">
+            <div class="rn-panel-head">
+              <div>
+                <h2>Complete Assessment History</h2>
+                <p>Ungraded submissions show Pending until evaluated. Stored values are shown as-is without inventing
+                  marks.</p>
+              </div>
+            </div>
+            <div id="allAttemptsWrap" class="rn-table-wrap"></div>
+          </div>
+        </section>
+
+        <!-- Tab 4: Course Breakdown -->
+        <section id="coursesTab" class="rn-tab-section rn-hidden">
+          <div class="rn-panel">
+            <div class="rn-panel-head">
+              <div>
+                <h2>Course-wise Enrollment &amp; Attempt Summary</h2>
+                <p>Student counts and assessment volume per course</p>
+              </div>
+            </div>
+            <div id="courseBreakdownWrap" class="rn-table-wrap"></div>
+          </div>
+        </section>
+
+        <!-- Tab 5: Question Management -->
+        <section id="questionsTab" class="rn-tab-section rn-hidden">
+          <div id="questionsPermissionNotice" class="rn-alert rn-alert-warning rn-hidden" role="status"></div>
+          <div id="questionsLoadingBanner" class="rn-alert rn-alert-info rn-hidden" role="status"></div>
+
+          <!-- Selected Course Breadcrumb & Back Navigation -->
+          <div id="qSelectedCourseBar" class="rn-q-breadcrumb-bar rn-hidden">
+            <div class="rn-q-breadcrumb-trail">
+              <span class="rn-q-breadcrumb-root">Question Management</span>
+              <span aria-hidden="true">/</span>
+              <strong id="qBreadcrumbCourseName">Selected Course</strong>
+            </div>
+            <button type="button" id="qBackToAllCoursesBtn" class="rn-btn rn-btn-secondary rn-btn-sm">
+              &larr; Back to All Courses
+            </button>
+          </div>
+
+          <!-- Question Summary KPI Strip -->
+          <section class="rn-kpi-grid" aria-label="Question Bank Metrics">
+            <div class="rn-kpi-card">
+              <div class="rn-kpi-label"><span>Total Questions</span><i class="fas fa-database" aria-hidden="true"></i>
+              </div>
+              <div id="qKpiTotal" class="rn-kpi-value">0</div>
+            </div>
+            <div class="rn-kpi-card">
+              <div class="rn-kpi-label"><span>Active Questions</span><i class="fas fa-circle-check"
+                  aria-hidden="true"></i></div>
+              <div id="qKpiActive" class="rn-kpi-value">0</div>
+            </div>
+            <div class="rn-kpi-card">
+              <div class="rn-kpi-label"><span>Inactive Questions</span><i class="fas fa-circle-pause"
+                  aria-hidden="true"></i></div>
+              <div id="qKpiInactive" class="rn-kpi-value">0</div>
+            </div>
+            <div class="rn-kpi-card">
+              <div class="rn-kpi-label"><span>Basic Questions</span><i class="fas fa-seedling" aria-hidden="true"></i>
+              </div>
+              <div id="qKpiBasic" class="rn-kpi-value">0</div>
+            </div>
+            <div class="rn-kpi-card">
+              <div class="rn-kpi-label"><span>Intermediate Questions</span><i class="fas fa-layer-group"
+                  aria-hidden="true"></i></div>
+              <div id="qKpiIntermediate" class="rn-kpi-value">0</div>
+            </div>
+            <div class="rn-kpi-card">
+              <div class="rn-kpi-label"><span>Advanced Questions</span><i class="fas fa-trophy" aria-hidden="true"></i>
+              </div>
+              <div id="qKpiAdvanced" class="rn-kpi-value">0</div>
+            </div>
+          </section>
+
+          <!-- All 21 Courses Clickable Selection Cards -->
+          <section id="qCoursesCardsSection" class="rn-panel" aria-label="Course Selection">
+            <div class="rn-panel-head">
+              <div>
+                <h2>Select a Course to Manage Questions (21 Approved Courses)</h2>
+                <p>Click any course card to view and manage only that course's questions, counts, and bulk uploads.</p>
+              </div>
+            </div>
+            <div id="qCourseCardsGrid" class="rn-q-course-cards-grid"></div>
+          </section>
+
+          <!-- Question Action Toolbar & Filters -->
+          <section id="qToolbarFiltersSection" class="rn-panel" aria-label="Question Search and Filters">
+            <div class="rn-panel-head">
+              <div>
+                <h2 id="qBankHeading">Question Bank &amp; Filters</h2>
+                <p id="qBankSubheading">Manage MCQs across all 21 courses and Basic (15), Intermediate (15), and
+                  Advanced (20) levels. Answer keys are stored separately in <code>questionKeys</code>.</p>
+              </div>
+              <div class="rn-question-toolbar-actions">
+                <button type="button" id="downloadQuestionTemplateBtn" class="rn-btn rn-btn-secondary">
+                  <i class="fas fa-file-arrow-down" aria-hidden="true"></i> Download Template
+                </button>
+                <button type="button" id="openBulkUploadBtn" class="rn-btn rn-btn-secondary">
+                  <i class="fas fa-file-import" aria-hidden="true"></i> Bulk Upload
+                </button>
+                <button type="button" id="openAddQuestionBtn" class="rn-btn rn-btn-primary">
+                  <i class="fas fa-plus" aria-hidden="true"></i> Add Question
+                </button>
+              </div>
+            </div>
+
+            <div class="rn-q-filters-grid">
+              <div class="rn-form-group">
+                <label for="qSearchInput">Search Question Text</label>
+                <input type="search" id="qSearchInput" class="rn-control" placeholder="Search question wording..." />
+              </div>
+              <div class="rn-form-group">
+                <label for="qCourseFilter">Filter by Course</label>
+                <select id="qCourseFilter" class="rn-control">
+                  <option value="">All 21 Courses</option>
+                </select>
+              </div>
+              <div class="rn-form-group">
+                <label for="qLevelFilter">Filter by Level</label>
+                <select id="qLevelFilter" class="rn-control">
+                  <option value="">All Levels</option>
+                  <option value="basic">Basic</option>
+                  <option value="intermediate">Intermediate</option>
+                  <option value="advanced">Advanced</option>
+                </select>
+              </div>
+              <div class="rn-form-group">
+                <label for="qStatusFilter">Filter by Status</label>
+                <select id="qStatusFilter" class="rn-control">
+                  <option value="all">All</option>
+                  <option value="active">Active</option>
+                  <option value="inactive">Inactive</option>
+                </select>
+              </div>
+              <div>
+                <button type="button" id="qClearFiltersBtn" class="rn-btn rn-btn-secondary">Reset</button>
+              </div>
+            </div>
+            <p id="qFilterSummaryText" style="font-size: 0.84rem; color: var(--rn-muted);"></p>
+          </section>
+
+          <!-- Questions List Table -->
+          <section class="rn-panel" aria-label="Questions List">
+            <div class="rn-panel-head">
+              <div>
+                <h2>Questions List</h2>
+                <p>View, edit, activate/deactivate, or permanently delete questions and paired answer keys</p>
+              </div>
+            </div>
+            <div id="questionsTableWrap" class="rn-table-wrap"></div>
+          </section>
+
+          <!-- Course-wise Question Coverage -->
+          <section id="qCourseCoverageSection" class="rn-panel" aria-label="Course-wise Question Coverage">
+            <div class="rn-panel-head">
+              <div>
+                <h2>Course-wise Question Coverage (21 Courses)</h2>
+                <p>A course is <strong>Ready</strong> only when active question counts meet Basic (15), Intermediate
+                  (15), and Advanced (20) targets (50 total).</p>
+              </div>
+            </div>
+            <div id="courseCoverageWrap" class="rn-table-wrap"></div>
+          </section>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Individual Student Profile & History Modal -->
+  <div id="studentDetailModal" class="rn-modal-backdrop rn-hidden" role="dialog" aria-modal="true"
+    aria-labelledby="studentModalTitle">
+    <div class="rn-modal-panel">
+      <div class="rn-modal-head">
+        <div>
+          <h3 id="studentModalTitle">Student Profile</h3>
+          <p id="studentModalSubtitle" style="font-size: 0.84rem; color: var(--rn-muted);"></p>
+        </div>
+        <button type="button" id="closeStudentModalBtn" class="rn-btn rn-btn-secondary rn-btn-sm">
+          <i class="fas fa-times" aria-hidden="true"></i> Close
+        </button>
+      </div>
+      <div class="rn-modal-body">
+        <div id="studentModalDetailsGrid" class="rn-detail-grid"></div>
+        <h4 style="margin-bottom: 10px; font-size: 1rem;">Performance by Difficulty Level</h4>
+        <div id="studentModalLevelsGrid" class="rn-level-perf-grid"></div>
+        <h4 style="margin-bottom: 10px; font-size: 1rem;">Assessment Attempt History</h4>
+        <div id="studentModalAttemptsWrap" class="rn-table-wrap"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Edit Question Modal -->
+  <div id="questionEditorModal" class="rn-modal-backdrop rn-hidden" role="dialog" aria-modal="true"
+    aria-labelledby="questionEditorTitle">
+    <div class="rn-modal-panel rn-modal-panel-md">
+      <div class="rn-modal-head">
+        <div>
+          <h3 id="questionEditorTitle">Add New Question</h3>
+          <p id="questionEditorSubtitle" style="font-size: 0.84rem; color: var(--rn-muted);">Question details save to
+            <code>questions</code> and correct index saves atomically to <code>questionKeys</code>.</p>
+        </div>
+        <button type="button" id="closeQuestionEditorBtn" class="rn-btn rn-btn-secondary rn-btn-sm">
+          <i class="fas fa-times" aria-hidden="true"></i> Close
+        </button>
+      </div>
+      <div class="rn-modal-body">
+        <div id="questionEditorError" class="rn-alert rn-alert-error rn-hidden" role="alert"></div>
+        <form id="questionEditorForm" novalidate>
+          <input type="hidden" id="qEditId" value="" />
+          <div class="rn-modal-form-grid">
+            <div class="rn-form-group">
+              <label for="qCourse">Course <span class="rn-required">*</span></label>
+              <select id="qCourse" class="rn-control" required></select>
+            </div>
+            <div class="rn-form-group">
+              <label for="qLevel">Assessment Level <span class="rn-required">*</span></label>
+              <select id="qLevel" class="rn-control" required>
+                <option value="basic">Basic (15 Questions target)</option>
+                <option value="intermediate">Intermediate (15 Questions target)</option>
+                <option value="advanced">Advanced (20 Questions target)</option>
+              </select>
+            </div>
+            <div class="rn-form-group">
+              <label for="qNumber">Question Number <span class="rn-required">*</span></label>
+              <input type="number" id="qNumber" class="rn-control" min="1" step="1" required />
+            </div>
+            <div class="rn-form-group">
+              <label for="qMarks">Marks <span class="rn-required">*</span></label>
+              <input type="number" id="qMarks" class="rn-control" min="1" step="1" value="1" required />
+            </div>
+          </div>
+
+          <div class="rn-form-group">
+            <label for="qText">Question Text <span class="rn-required">*</span></label>
+            <textarea id="qText" class="rn-control rn-textarea" rows="3" placeholder="Enter the MCQ question stem..."
+              required></textarea>
+          </div>
+
+          <div class="rn-modal-form-grid">
+            <div class="rn-form-group">
+              <label for="qOptionA">Option A <span class="rn-required">*</span></label>
+              <input type="text" id="qOptionA" class="rn-control" placeholder="Enter Option A" required />
+            </div>
+            <div class="rn-form-group">
+              <label for="qOptionB">Option B <span class="rn-required">*</span></label>
+              <input type="text" id="qOptionB" class="rn-control" placeholder="Enter Option B" required />
+            </div>
+            <div class="rn-form-group">
+              <label for="qOptionC">Option C <span class="rn-required">*</span></label>
+              <input type="text" id="qOptionC" class="rn-control" placeholder="Enter Option C" required />
+            </div>
+            <div class="rn-form-group">
+              <label for="qOptionD">Option D <span class="rn-required">*</span></label>
+              <input type="text" id="qOptionD" class="rn-control" placeholder="Enter Option D" required />
+            </div>
+            <div class="rn-form-group">
+              <label for="qCorrectOption">Correct Answer <span class="rn-required">*</span></label>
+              <select id="qCorrectOption" class="rn-control" required>
+                <option value="">-- Select Correct Option --</option>
+                <option value="0">A</option>
+                <option value="1">B</option>
+                <option value="2">C</option>
+                <option value="3">D</option>
+              </select>
+            </div>
+            <div class="rn-form-group">
+              <label for="qStatus">Status <span class="rn-required">*</span></label>
+              <select id="qStatus" class="rn-control" required>
+                <option value="true">Active</option>
+                <option value="false">Inactive</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="rn-modal-actions">
+            <button type="button" id="cancelQuestionEditorBtn" class="rn-btn rn-btn-secondary">Cancel</button>
+            <button type="submit" id="saveQuestionBtn" class="rn-btn rn-btn-primary">
+              <i class="fas fa-floppy-disk" aria-hidden="true"></i> Save Question
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- View Question Detail Modal -->
+  <div id="questionViewModal" class="rn-modal-backdrop rn-hidden" role="dialog" aria-modal="true"
+    aria-labelledby="questionViewTitle">
+    <div class="rn-modal-panel rn-modal-panel-md">
+      <div class="rn-modal-head">
+        <div>
+          <h3 id="questionViewTitle">Question Details</h3>
+          <p id="questionViewSubtitle" style="font-size: 0.84rem; color: var(--rn-muted);"></p>
+        </div>
+        <button type="button" id="closeQuestionViewBtn" class="rn-btn rn-btn-secondary rn-btn-sm">
+          <i class="fas fa-times" aria-hidden="true"></i> Close
+        </button>
+      </div>
+      <div id="questionViewBody" class="rn-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Delete Question Confirmation Modal -->
+  <div id="questionDeleteModal" class="rn-modal-backdrop rn-hidden" role="dialog" aria-modal="true"
+    aria-labelledby="questionDeleteTitle">
+    <div class="rn-modal-panel rn-modal-panel-sm">
+      <div class="rn-modal-head">
+        <div>
+          <h3 id="questionDeleteTitle">Confirm Question Deletion</h3>
+          <p style="font-size: 0.84rem; color: var(--rn-muted);">Review impact before deleting permanently</p>
+        </div>
+        <button type="button" id="closeQuestionDeleteBtn" class="rn-btn rn-btn-secondary rn-btn-sm">
+          <i class="fas fa-times" aria-hidden="true"></i> Close
+        </button>
+      </div>
+      <div class="rn-modal-body">
+        <div id="questionDeleteError" class="rn-alert rn-alert-error rn-hidden" role="alert"></div>
+        <div id="questionDeleteHistoryWarn" class="rn-alert rn-alert-warning rn-hidden" role="alert"></div>
+        <p id="questionDeleteSummary" style="margin-bottom: 14px; font-size: 0.92rem;"></p>
+        <p style="font-size: 0.86rem; color: var(--rn-muted); margin-bottom: 18px;">
+          Deleting this question permanently removes <strong>both</strong> the question document in
+          <code>questions</code> and its answer key in <code>questionKeys</code> inside a single batch.
+        </p>
+        <div class="rn-modal-actions">
+          <button type="button" id="cancelQuestionDeleteBtn" class="rn-btn rn-btn-secondary">Cancel</button>
+          <button type="button" id="deactivateInsteadBtn" class="rn-btn rn-btn-secondary rn-hidden">
+            <i class="fas fa-circle-pause" aria-hidden="true"></i> Deactivate Instead
+          </button>
+          <button type="button" id="confirmQuestionDeleteBtn" class="rn-btn rn-btn-danger">
+            <i class="fas fa-trash" aria-hidden="true"></i> Delete Permanently
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bulk Question Upload Modal -->
+  <div id="bulkUploadModal" class="rn-modal-backdrop rn-hidden" role="dialog" aria-modal="true"
+    aria-labelledby="bulkUploadTitle">
+    <div class="rn-modal-panel">
+      <div class="rn-modal-head">
+        <div>
+          <h3 id="bulkUploadTitle">Bulk Question Upload (XLSX / XLS / CSV)</h3>
+          <p style="font-size: 0.84rem; color: var(--rn-muted);">Validate all rows first, preview results, then commit
+            in atomic <code>questions</code> + <code>questionKeys</code> batches (max 200 per batch).</p>
+        </div>
+        <button type="button" id="closeBulkUploadBtn" class="rn-btn rn-btn-secondary rn-btn-sm">
+          <i class="fas fa-times" aria-hidden="true"></i> Close
+        </button>
+      </div>
+      <div class="rn-modal-body">
+        <div id="bulkUploadScopeNotice" class="rn-alert rn-alert-info rn-hidden" role="status"></div>
+        <div id="bulkUploadError" class="rn-alert rn-alert-error rn-hidden" role="alert"></div>
+        <div id="bulkUploadSuccess" class="rn-alert rn-alert-info rn-hidden" role="status"></div>
+
+        <div class="rn-bulk-controls">
+          <div class="rn-form-group" style="flex: 1; margin-bottom: 0;">
+            <label for="bulkUploadFileInput">Select Spreadsheet (.xlsx, .xls, .csv)</label>
+            <input type="file" id="bulkUploadFileInput" class="rn-control" accept=".xlsx,.xls,.csv" />
+          </div>
+          <button type="button" id="bulkTemplateModalBtn" class="rn-btn rn-btn-secondary">
+            <i class="fas fa-file-excel" aria-hidden="true"></i> Download Template
+          </button>
+        </div>
+
+        <div id="bulkSummaryStrip" class="rn-bulk-summary rn-hidden">
+          <div class="rn-detail-box"><span>Total Rows</span><strong id="bulkTotalCount">0</strong></div>
+          <div class="rn-detail-box"><span>Valid Rows</span><strong id="bulkValidCount"
+              style="color: #065F46;">0</strong></div>
+          <div class="rn-detail-box"><span>Invalid Rows</span><strong id="bulkInvalidCount"
+              style="color: #991B1B;">0</strong></div>
+        </div>
+
+        <div id="bulkErrorsSection" class="rn-hidden" style="margin-bottom: 18px;">
+          <h4 style="margin-bottom: 8px; font-size: 0.96rem; color: #991B1B;">Invalid Rows (Will Not Be Uploaded)</h4>
+          <div id="bulkErrorsWrap" class="rn-table-wrap rn-bulk-preview-wrap"></div>
+        </div>
+
+        <div id="bulkPreviewSection" class="rn-hidden" style="margin-bottom: 18px;">
+          <h4 style="margin-bottom: 8px; font-size: 0.96rem;">Valid Rows Preview</h4>
+          <div id="bulkPreviewWrap" class="rn-table-wrap rn-bulk-preview-wrap"></div>
+        </div>
+
+        <div id="bulkConfirmBox" class="rn-bulk-confirm rn-hidden">
+          <label class="rn-checkbox-label">
+            <input type="checkbox" id="bulkConfirmCheckbox" />
+            <span id="bulkConfirmLabel">I have reviewed the validation preview and confirm uploading the valid
+              rows.</span>
+          </label>
+        </div>
+
+        <div id="bulkProgressWrap" class="rn-hidden" style="margin-bottom: 16px;">
+          <div class="rn-progress-meta">
+            <span id="bulkProgressText">Uploading...</span>
+            <span id="bulkProgressPct">0%</span>
+          </div>
+          <div class="rn-progress-track">
+            <div id="bulkProgressBar" class="rn-progress-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <div class="rn-modal-actions">
+          <button type="button" id="cancelBulkUploadBtn" class="rn-btn rn-btn-secondary">Close</button>
+          <button type="button" id="confirmBulkUploadBtn" class="rn-btn rn-btn-primary" disabled>
+            <i class="fas fa-cloud-arrow-up" aria-hidden="true"></i> Upload Valid Questions
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./assessment/students-admin.js"></script>
+</body>
+
+</html>
