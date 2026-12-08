@@ -682,6 +682,7 @@
             overflow: hidden;
             position: relative;
             margin-bottom: 50px;
+            background: var(--white);
         }
 
         .section-title {
@@ -697,21 +698,38 @@
             overflow: hidden;
             white-space: nowrap;
             position: relative;
+            padding: 10px 0;
         }
 
         .logos {
             display: flex;
+            flex: 0 0 auto;
             align-items: center;
-            justify-content: center;
-            min-width: 200%;
-            animation: scroll-left 25s linear infinite;
+            width: max-content;
+            will-change: transform;
+            transform: translate3d(0, 0, 0);
+            backface-visibility: hidden;
+        }
+
+        .logos-group {
+            display: flex;
+            flex: 0 0 auto;
+            align-items: center;
+            gap: 36px;
+            padding-right: 36px;
         }
 
         .logos img {
-            width: 100px;
-            margin: 0 15px;
+            flex: 0 0 auto;
+            display: block;
+            width: auto;
+            height: auto;
+            max-width: 120px;
+            max-height: 55px;
+            object-fit: contain;
+            object-position: center;
             filter: grayscale(50%);
-            transition: 0.3s;
+            transition: filter 0.3s ease, transform 0.3s ease;
         }
 
         .logos img:hover {
@@ -719,37 +737,66 @@
             transform: scale(1.1);
         }
 
+        .logo-slider:hover .logos.is-ready {
+            animation-play-state: paused;
+        }
+
         @keyframes scroll-left {
             from {
-                transform: translateX(0);
+                transform: translate3d(0, 0, 0);
             }
 
             to {
-                transform: translateX(-50%);
+                transform: translate3d(var(--marquee-shift, -50%), 0, 0);
             }
         }
 
         @keyframes scroll-right {
             from {
-                transform: translateX(-50%);
+                transform: translate3d(var(--marquee-shift, -50%), 0, 0);
             }
 
             to {
-                transform: translateX(0);
+                transform: translate3d(0, 0, 0);
             }
         }
 
-
         .row-1 .logos {
-            animation: scroll-left 30s linear infinite;
+            animation: scroll-left 30s linear infinite paused;
         }
 
         .row-2 .logos {
-            animation: scroll-right 40s linear infinite;
+            animation: scroll-right 34s linear infinite paused;
         }
 
         .row-3 .logos {
-            animation: scroll-left 30s linear infinite;
+            animation: scroll-left 32s linear infinite paused;
+        }
+
+        .row-4 .logos {
+            animation: scroll-right 36s linear infinite paused;
+        }
+
+        .row-1 .logos.is-ready,
+        .row-2 .logos.is-ready,
+        .row-3 .logos.is-ready,
+        .row-4 .logos.is-ready {
+            animation-play-state: running;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .logos {
+                animation: none !important;
+                transform: none !important;
+            }
+
+            .logos-group[aria-hidden="true"] {
+                display: none;
+            }
+
+            .logo-slider {
+                overflow-x: auto;
+            }
         }
 
         /*Classic Courses*/
@@ -1203,6 +1250,16 @@
 
             .carousel {
                 height: 400px;
+            }
+
+            .logos-group {
+                gap: 24px;
+                padding-right: 24px;
+            }
+
+            .logos img {
+                max-width: 95px;
+                max-height: 45px;
             }
 
             .top-bar-container {

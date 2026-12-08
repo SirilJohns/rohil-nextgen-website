@@ -3,7 +3,10 @@
 
 <head>
 
-  <link rel="preload" as="image" href="./carosuel/carosuel.webp" fetchpriority="high" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <link rel="preload" as="image" imagesrcset="./carosuel/carosuel-960.avif 960w, ./carosuel/carosuel.avif 1600w" imagesizes="100vw" type="image/avif" fetchpriority="high" />
   <!-- Google tag (Google Analytics) -->
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KJV3FQS2"></script>
   <script>
@@ -13,9 +16,6 @@
     }
     gtag("js", new Date());
   </script>
-
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
   <!-- Title (Optimized - Primary Keyword | Brand) -->
   <title>Software Training Institute in Virudhunagar | Rohil NextGen</title>
@@ -60,16 +60,12 @@
   <!-- Icons -->
   <link rel="icon" type="image/webp" href="./optimized-images/rohil_nextgen-removebg-preview.webp" />
   <link rel="apple-touch-icon" href="./optimized-images/rohil_nextgen-removebg-preview.webp" />
-  <!-- Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet" />
-
   <!-- CSS -->
   <link rel="stylesheet" href="./style.css" />
 
-  <!-- Font Awesome -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <!-- Font Awesome (non-blocking for faster FCP/LCP) -->
+  <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" /></noscript>
 
   <!-- Structured Data -->
   <script type="application/ld+json">
@@ -103,8 +99,8 @@
       }
     </script>
 
-  <!-- EmailJS SDK -->
-  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+  <!-- EmailJS SDK (deferred so it never blocks first paint) -->
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js" defer></script>
 
   <style>
     :root {
@@ -2507,6 +2503,32 @@
     .tech-footer .footer-links a:hover {
       color: #ffb3be;
     }
+
+    /* Prevent CSS background-image eager download of all 7 hero slides during LCP */
+    #home.carousel .carousel-item:nth-child(1),
+    #home.carousel .carousel-item:nth-child(2),
+    #home.carousel .carousel-item:nth-child(3),
+    #home.carousel .carousel-item:nth-child(4),
+    #home.carousel .carousel-item:nth-child(5),
+    #home.carousel .carousel-item:nth-child(6),
+    #home.carousel .carousel-item:nth-child(7) {
+      background-image: none;
+    }
+
+    #home.carousel .carousel-slide-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+      z-index: 0;
+    }
+
+    #home.carousel .carousel-controls {
+      z-index: 4;
+    }
   </style>
   <script src="./components.js"></script>
 </head>
@@ -2554,24 +2576,33 @@
   <section class="carousel" id="home">
     <div class="carousel-inner">
       <div class="carousel-item active">
+        <picture>
+          <source srcset="./carosuel/carosuel-960.avif 960w, ./carosuel/carosuel.avif 1600w" sizes="100vw" type="image/avif" />
+          <source srcset="./carosuel/carosuel-960.webp 960w, ./carosuel/carosuel.webp 1600w" sizes="100vw" type="image/webp" />
+          <img src="./carosuel/carosuel.webp"
+            alt="Rohil NextGen Software Training Institute in Virudhunagar"
+            class="carousel-slide-img"
+            width="1600" height="896"
+            fetchpriority="high" loading="eager" decoding="sync" />
+        </picture>
         <div class="carousel-content"></div>
       </div>
-      <div class="carousel-item">
+      <div class="carousel-item" data-bg="./carosuel/carosuel1.webp">
         <div class="carousel-content"></div>
       </div>
-      <div class="carousel-item">
+      <div class="carousel-item" data-bg="./carosuel/carosuel2.webp">
         <div class="carousel-content"></div>
       </div>
-      <div class="carousel-item">
+      <div class="carousel-item" data-bg="./carosuel/carosuel3.webp">
         <div class="carousel-content"></div>
       </div>
-      <div class="carousel-item">
+      <div class="carousel-item" data-bg="./carosuel/carosuel4.webp">
         <div class="carousel-content"></div>
       </div>
-      <div class="carousel-item">
+      <div class="carousel-item" data-bg="./carosuel/carosuel5.webp">
         <div class="carousel-content"></div>
       </div>
-      <div class="carousel-item">
+      <div class="carousel-item" data-bg="./carosuel/carosuel6.webp">
         <div class="carousel-content"></div>
       </div>
     </div>
@@ -3819,6 +3850,7 @@
       <!-- First Row (Left to Right) -->
       <div class="logo-slider row-1">
         <div class="logos">
+          <div class="logos-group">
           <img src="./optimized-images/img1.webp" alt="IT Company Partner 1 - Rohil NextGen Placement" loading="lazy"
             decoding="async" width="250" height="100">
           <img src="./optimized-images/img2.webp" alt="IT Company Partner 2 - Rohil NextGen Placement" loading="lazy"
@@ -3851,12 +3883,14 @@
             decoding="async" width="200" height="200">
           <img src="./optimized-logos/infosys.webp" alt="Infosys - Rohil NextGen Placement Partner" loading="lazy"
             decoding="async" width="1024" height="410">
+          </div>
         </div>
       </div>
 
       <!-- Second Row (Right to Left) -->
       <div class="logo-slider row-2 mt-2">
         <div class="logos">
+          <div class="logos-group">
           <img src="./optimized-images/img20.webp" alt="IT Company Partner 20 - Rohil NextGen Placement" loading="lazy"
             decoding="async" width="740" height="740">
           <img src="./optimized-images/img21.webp" alt="IT Company Partner 21 - Rohil NextGen Placement" loading="lazy"
@@ -3891,12 +3925,14 @@
             decoding="async" width="103" height="55">
           <img src="./optimized-images/l4.webp" alt="IT Company Partner 39 - Rohil NextGen Placement" loading="lazy"
             decoding="async" width="134" height="55">
+          </div>
         </div>
       </div>
 
       <!-- Third Row (Left to Right) -->
       <div class="logo-slider row-3 mt-2">
         <div class="logos">
+          <div class="logos-group">
           <img src="./optimized-images/l5.webp" alt="IT Company Partner 40 - Rohil NextGen Placement" loading="lazy"
             decoding="async" width="134" height="59">
           <img src="./optimized-images/l6.webp" alt="IT Company Partner 41 - Rohil NextGen Placement" loading="lazy"
@@ -3937,12 +3973,14 @@
             decoding="async" width="87" height="83">
           <img src="./optimized-images/l24.webp" alt="IT Company Partner 59 - Rohil NextGen Placement" loading="lazy"
             decoding="async" width="87" height="83">
+          </div>
         </div>
       </div>
 
       <!-- Fourth Row (Right to Left) -->
-      <div class="logo-slider row-2 mt-2">
+      <div class="logo-slider row-4 mt-2">
         <div class="logos">
+          <div class="logos-group">
           <img src="./optimized-logos/adobe.webp" alt="Adobe - Rohil NextGen Placement Partner" loading="lazy"
             decoding="async" width="3840" height="2160">
           <img src="./optimized-logos/acl digital.webp" alt="ACL Digital - Rohil NextGen Placement Partner"
@@ -3983,6 +4021,7 @@
             decoding="async" width="200" height="200">
           <img src="./optimized-logos/esales.webp" alt="Esales - Rohil NextGen Placement Partner" loading="lazy"
             decoding="async" width="200" height="200">
+          </div>
         </div>
       </div>
     </div>
@@ -4307,10 +4346,12 @@
   </aside>
 
   <script>
-    // Initialize EmailJS with your public key
-    (function () {
-      emailjs.init("zImWs-QBwGe-B-JT3");
-    })();
+    // Initialize EmailJS safely after deferred SDK loads
+    document.addEventListener("DOMContentLoaded", function () {
+      if (window.emailjs) {
+        emailjs.init("zImWs-QBwGe-B-JT3");
+      }
+    });
 
     // Dropdown Menu Functionality
     document.addEventListener("DOMContentLoaded", function () {
@@ -4851,12 +4892,24 @@
           );
       });
 
-    // Carousel Functionality
+    // Carousel Functionality (defer secondary slides until after initial load / on interaction)
     const carouselItems = document.querySelectorAll(".carousel-item");
     const carouselDots = document.querySelectorAll(".carousel-dot");
     let currentIndex = 0;
+    let carouselInterval = null;
+
+    function ensureSlideLoaded(item) {
+      if (!item || item.dataset.bgLoaded === "true") return;
+      const bg = item.getAttribute("data-bg");
+      if (bg) {
+        item.style.backgroundImage = `url('${bg}')`;
+        item.dataset.bgLoaded = "true";
+      }
+    }
 
     function showSlide(index) {
+      ensureSlideLoaded(carouselItems[index]);
+
       // Hide all slides
       carouselItems.forEach((item) => item.classList.remove("active"));
       carouselDots.forEach((dot) => dot.classList.remove("active"));
@@ -4867,6 +4920,14 @@
       currentIndex = index;
     }
 
+    function startCarouselAutoplay() {
+      if (carouselInterval) clearInterval(carouselInterval);
+      carouselInterval = setInterval(() => {
+        const nextIndex = (currentIndex + 1) % carouselItems.length;
+        showSlide(nextIndex);
+      }, 3000);
+    }
+
     // Add click event to dots
     carouselDots.forEach((dot, index) => {
       dot.addEventListener("click", () => {
@@ -4874,23 +4935,19 @@
       });
     });
 
-    // Auto slide change
-    let carouselInterval = setInterval(() => {
-      let nextIndex = (currentIndex + 1) % carouselItems.length;
-      showSlide(nextIndex);
-    }, 2000);
+    // Delay autoplay until page load completes so slide 2+ never compete with LCP
+    window.addEventListener("load", () => {
+      startCarouselAutoplay();
+    });
 
     // Pause carousel on hover
     carouselItems.forEach((item) => {
       item.addEventListener("mouseenter", () => {
-        clearInterval(carouselInterval);
+        if (carouselInterval) clearInterval(carouselInterval);
       });
 
       item.addEventListener("mouseleave", () => {
-        carouselInterval = setInterval(() => {
-          let nextIndex = (currentIndex + 1) % carouselItems.length;
-          showSlide(nextIndex);
-        }, 2000);
+        startCarouselAutoplay();
       });
     });
 
@@ -5154,10 +5211,7 @@
       }
     })();
   </script>
-  <script src="./script.js"></script>
-  <script src="./common.js"></script>
-  <script src="./script.js"></script>
-  <script src="./common.js"></script>
+  <script src="./common.js" defer></script>
 
   <!-- Logo fixer: fail aana cards-ku mattum -->
   <script>
@@ -5369,7 +5423,80 @@
     })();
   </script>
 
-  <script src="/image-optimizer.js" defer></script>
+  <script>
+    (function () {
+      var prefersReducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      function waitForRowImages(group) {
+        var imgs = Array.prototype.slice.call(group.querySelectorAll("img"));
+        return Promise.all(imgs.map(function (img) {
+          img.loading = "eager";
+          var loadPromise = (img.complete && img.naturalWidth > 0)
+            ? Promise.resolve()
+            : new Promise(function (resolve) {
+                var done = function () { resolve(); };
+                img.addEventListener("load", done, { once: true });
+                img.addEventListener("error", done, { once: true });
+                setTimeout(done, 4000);
+              });
+          return loadPromise.then(function () {
+            if (typeof img.decode === "function") {
+              return img.decode().catch(function () {});
+            }
+          });
+        }));
+      }
+
+      function syncTrackShift(track, group) {
+        var width = group.getBoundingClientRect().width;
+        if (width > 0) {
+          track.style.setProperty("--marquee-shift", "-" + width.toFixed(3) + "px");
+        }
+      }
+
+      function initPartnerLogoMarquees() {
+        var tracks = Array.prototype.slice.call(document.querySelectorAll(".partnership-section .logos"));
+        if (!tracks.length) return;
+
+        tracks.forEach(function (track) {
+          var primaryGroup = track.querySelector(".logos-group");
+          if (!primaryGroup) return;
+
+          waitForRowImages(primaryGroup).then(function () {
+            if (prefersReducedMotion) return;
+
+            if (!track.querySelector('.logos-group[aria-hidden="true"]')) {
+              var cloneGroup = primaryGroup.cloneNode(true);
+              cloneGroup.setAttribute("aria-hidden", "true");
+              Array.prototype.forEach.call(cloneGroup.querySelectorAll("img"), function (img) {
+                img.setAttribute("alt", "");
+                img.loading = "eager";
+              });
+              track.appendChild(cloneGroup);
+            }
+
+            syncTrackShift(track, primaryGroup);
+            track.classList.add("is-ready");
+
+            if (typeof ResizeObserver === "function") {
+              var ro = new ResizeObserver(function () {
+                syncTrackShift(track, primaryGroup);
+              });
+              ro.observe(primaryGroup);
+            } else {
+              window.addEventListener("resize", function () {
+                syncTrackShift(track, primaryGroup);
+              });
+            }
+          });
+        });
+      }
+
+      window.addEventListener("load", function () {
+        setTimeout(initPartnerLogoMarquees, 50);
+      });
+    })();
+  </script>
 
 </body>
 
