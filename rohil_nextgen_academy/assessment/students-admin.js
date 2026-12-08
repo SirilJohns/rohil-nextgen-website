@@ -15,9 +15,11 @@ import {
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 import { auth, db } from "./firebase-config.js";
 import { APPROVED_COURSES, ASSESSMENT_LEVELS, COLLECTIONS } from "./firestore-service.js";
-import { requestAttemptEvaluation } from "./evaluator-client.js";
+import { requestAttemptEvaluation, fetchSupportedCompilers } from "./evaluator-client.js";
 
 const QUESTION_KEYS_COLLECTION = "questionKeys";
+const CODING_KEYS_COLLECTION = "codingQuestionKeys";
+const MAX_ONLINE_COMPILER_TESTS = 32;
 const OPTION_LETTERS = ["A", "B", "C", "D"];
 const MAX_QUESTIONS_PER_BATCH = 200;
 const COURSE_BY_ID = new Map(APPROVED_COURSES.map((c) => [c.courseId, c]));
@@ -28,14 +30,20 @@ const state = {
   students: [],
   attempts: [],
   attemptsByUid: new Map(),
+  questionMode: "mcq",
   questions: [],
   questionKeysById: new Map(),
+  codingQuestions: [],
+  codingQuestionKeysById: new Map(),
+  availableCompilers: [],
   questionsActiveOnlyFallback: false,
   selectedQuestionCourseId: null,
   attemptEvalStateById: new Map(),
   bulkPreview: null,
   pendingDeleteQuestionId: null,
+  pendingDeleteType: "mcq",
   isSavingQuestion: false,
+  isSavingCodingQuestion: false,
   isBulkUploading: false,
   activeTab: "overviewTab",
   selectedStudentUid: null
@@ -117,9 +125,22 @@ function formatAttemptMetrics(attempt) {
   const evaluated = isAttemptEvaluated(attempt);
   const evalState = attempt?.attemptId ? state.attemptEvalStateById.get(attempt.attemptId) : null;
   const totalQ = Number(attempt?.totalQuestions) || ASSESSMENT_LEVELS[attempt?.level]?.questionCount || 0;
+  const isCombined =
+    attempt?.assessmentFormat === "combined" ||
+    (Array.isArray(attempt?.codingQuestionIds) && attempt.codingQuestionIds.length > 0) ||
+    typeof attempt?.codingMaxScore === "number";
+  const codingCount = Array.isArray(attempt?.codingQuestionIds) ? attempt.codingQuestionIds.length : 0;
   const maxScore = typeof attempt?.maxScore === "number" ? attempt.maxScore : totalQ;
   const answered = typeof attempt?.answeredCount === "number" ? attempt.answeredCount : "—";
   const unanswered = typeof attempt?.unansweredCount === "number" ? attempt.unansweredCount : "—";
+
+  const codingSubStatusText = isCombined
+    ? evaluated
+      ? `${attempt?.codingSubmittedCount ?? codingCount}/${codingCount || 3} Evaluated`
+      : typeof attempt?.codingSubmittedCount === "number" && attempt.codingSubmittedCount > 0
+        ? `${attempt.codingSubmittedCount}/${codingCount || 3} Submitted`
+        : "Pending Coding"
+    : "MCQ Only";
 
   if (!evaluated) {
     let statusLabel = "Pending Evaluation";
@@ -138,6 +159,13 @@ function formatAttemptMetrics(attempt) {
       badgeCls,
       errorMessage: evalState?.message || "",
       scoreText: "Pending",
+      mcqScoreText: "Pending",
+      codingScoreText: isCombined
+        ? typeof attempt?.codingScore === "number"
+          ? `${attempt.codingScore} / ${attempt.codingMaxScore ?? codingCount * 10}`
+          : "Pending"
+        : "—",
+      codingSubStatusText,
       maxScoreText: maxScore > 0 ? String(maxScore) : "—",
       correctText: "Pending",
       incorrectText: "Pending",
@@ -148,7 +176,14 @@ function formatAttemptMetrics(attempt) {
   }
 
   const scoreVal = typeof attempt.score === "number" ? attempt.score : null;
-  const scoreText = scoreVal !== null ? `${scoreVal}` : "Evaluated";
+  const scoreText = scoreVal !== null ? `${scoreVal} / ${maxScore}` : "Evaluated";
+  const mcqScoreText =
+    isCombined && typeof attempt.mcqScore === "number"
+      ? `${attempt.mcqScore} / ${attempt.mcqMaxScore ?? totalQ}`
+      : scoreText;
+  const codingScoreText = isCombined
+    ? `${attempt.codingScore ?? 0} / ${attempt.codingMaxScore ?? (codingCount * 10 || 30)}`
+    : "—";
   const maxScoreText = maxScore > 0 ? String(maxScore) : "—";
   const correctText = typeof attempt.correctCount === "number" ? String(attempt.correctCount) : "—";
   const incorrectText = typeof attempt.incorrectCount === "number" ? String(attempt.incorrectCount) : "—";
@@ -167,6 +202,9 @@ function formatAttemptMetrics(attempt) {
     badgeCls: "rn-badge-evaluated",
     errorMessage: "",
     scoreText,
+    mcqScoreText,
+    codingScoreText,
+    codingSubStatusText,
     maxScoreText,
     correctText,
     incorrectText,
@@ -207,6 +245,8 @@ function sanitizeAttemptDoc(docSnap) {
     courseTitle: String(d.courseTitle || d.courseId || ""),
     level: String(d.level || "basic").toLowerCase(),
     questionIds: Array.isArray(d.questionIds) ? d.questionIds.map(String) : [],
+    codingQuestionIds: Array.isArray(d.codingQuestionIds) ? d.codingQuestionIds.map(String) : [],
+    assessmentFormat: String(d.assessmentFormat || "mcq").toLowerCase(),
     totalQuestions: typeof d.totalQuestions === "number" ? d.totalQuestions : 0,
     answeredCount: typeof d.answeredCount === "number" ? d.answeredCount : 0,
     unansweredCount: typeof d.unansweredCount === "number" ? d.unansweredCount : 0,
@@ -215,6 +255,13 @@ function sanitizeAttemptDoc(docSnap) {
     submittedAt: d.submittedAt || null,
     score: typeof d.score === "number" ? d.score : null,
     maxScore: typeof d.maxScore === "number" ? d.maxScore : (typeof d.totalQuestions === "number" ? d.totalQuestions : 0),
+    mcqScore: typeof d.mcqScore === "number" ? d.mcqScore : null,
+    mcqMaxScore: typeof d.mcqMaxScore === "number" ? d.mcqMaxScore : null,
+    codingScore: typeof d.codingScore === "number" ? d.codingScore : null,
+    codingMaxScore: typeof d.codingMaxScore === "number" ? d.codingMaxScore : null,
+    codingPassedCases: typeof d.codingPassedCases === "number" ? d.codingPassedCases : null,
+    codingTotalCases: typeof d.codingTotalCases === "number" ? d.codingTotalCases : null,
+    codingSubmittedCount: typeof d.codingSubmittedCount === "number" ? d.codingSubmittedCount : null,
     correctCount: typeof d.correctCount === "number" ? d.correctCount : null,
     incorrectCount: typeof d.incorrectCount === "number" ? d.incorrectCount : null,
     percentage: typeof d.percentage === "number" ? d.percentage : null,
@@ -473,12 +520,11 @@ function buildAttemptsTableHtml(attempts, includeStudentCols = true) {
           ${includeStudentCols ? `<td><strong>${escapeHtml(a.studentName || "—")}</strong><br><small style="color: var(--rn-muted);">${escapeHtml(a.studentEmail)}</small></td>` : ""}
           <td>${escapeHtml(a.courseTitle || a.courseId)}</td>
           <td>${escapeHtml(levelLabel)} (${levelMax}q)</td>
-          <td>${escapeHtml(m.scoreText)}</td>
-          <td>${escapeHtml(m.maxScoreText)}</td>
+          <td>${escapeHtml(m.mcqScoreText)}</td>
+          <td>${escapeHtml(m.codingScoreText)}</td>
+          <td><strong>${escapeHtml(m.scoreText)}</strong></td>
           <td>${escapeHtml(m.percentageText)}</td>
-          <td>${escapeHtml(m.correctText)}</td>
-          <td>${escapeHtml(m.incorrectText)}</td>
-          <td>${escapeHtml(m.unansweredText)}</td>
+          <td><span class="rn-badge rn-badge-neutral">${escapeHtml(m.codingSubStatusText)}</span></td>
           <td>${escapeHtml(formatDuration(a.durationSeconds))}</td>
           <td>${escapeHtml(formatDateTime(a.submittedAt || a.startedAtIso))}</td>
           <td><span class="rn-badge ${m.badgeCls}"${m.errorMessage ? ` title="${escapeHtml(m.errorMessage)}"` : ""}>${escapeHtml(m.statusLabel)}</span></td>
@@ -495,12 +541,11 @@ function buildAttemptsTableHtml(attempts, includeStudentCols = true) {
           ${includeStudentCols ? "<th>Student</th>" : ""}
           <th>Course</th>
           <th>Level</th>
-          <th>Score</th>
-          <th>Max Marks</th>
+          <th>MCQ Score</th>
+          <th>Coding Score</th>
+          <th>Combined Score</th>
           <th>Percentage</th>
-          <th>Correct</th>
-          <th>Incorrect</th>
-          <th>Unanswered</th>
+          <th>Coding Status</th>
           <th>Time Taken</th>
           <th>Assessment Date</th>
           <th>Evaluation Status</th>
@@ -658,8 +703,11 @@ function exportFilteredDataToExcel() {
       "Total Questions": a.totalQuestions,
       "Answered": m.answeredText,
       "Unanswered": m.unansweredText,
-      "Score": m.scoreText,
+      "MCQ Score": m.mcqScoreText,
+      "Coding Score": m.codingScoreText,
+      "Combined Score": m.scoreText,
       "Maximum Marks": m.maxScoreText,
+      "Coding Submission Status": m.codingSubStatusText,
       "Correct Answers": m.correctText,
       "Incorrect Answers": m.incorrectText,
       "Percentage": m.percentageText,
@@ -863,6 +911,77 @@ function populateQuestionCourseSelects() {
     editorSel.innerHTML = opts.join("");
     if (current && COURSE_BY_ID.has(current)) editorSel.value = current;
   }
+
+  const codingEditorSel = $("cqCourse");
+  if (codingEditorSel) {
+    const current = codingEditorSel.value;
+    const opts = ['<option value="">-- Select Course --</option>'];
+    APPROVED_COURSES.forEach((c) => {
+      opts.push(`<option value="${escapeHtml(c.courseId)}">${escapeHtml(c.title)}</option>`);
+    });
+    codingEditorSel.innerHTML = opts.join("");
+    if (current && COURSE_BY_ID.has(current)) codingEditorSel.value = current;
+  }
+}
+
+function sanitizeCodingQuestionDoc(docSnap) {
+  const d = docSnap.data() || {};
+  const sampleCases = Array.isArray(d.sampleCases)
+    ? d.sampleCases.map((tc) => ({
+        input: String(tc?.input ?? ""),
+        expectedOutput: String(tc?.expectedOutput ?? tc?.expected_output ?? ""),
+        weight: typeof tc?.weight === "number" && tc.weight > 0 ? tc.weight : 1
+      }))
+    : [];
+  return {
+    id: docSnap.id,
+    courseId: String(d.courseId || ""),
+    courseTitle: String(d.courseTitle || COURSE_BY_ID.get(d.courseId)?.title || d.courseId || ""),
+    level: String(d.level || "basic").toLowerCase(),
+    questionNumber: Number(d.questionNumber) || 0,
+    title: String(d.title || ""),
+    questionText: String(d.title || ""),
+    description: String(d.description || ""),
+    inputFormat: String(d.inputFormat || ""),
+    outputFormat: String(d.outputFormat || ""),
+    constraints: String(d.constraints || ""),
+    sampleCases,
+    allowedCompilers: Array.isArray(d.allowedCompilers) ? d.allowedCompilers.map(String) : [],
+    marks: typeof d.marks === "number" && d.marks > 0 ? d.marks : 10,
+    cpuTimeLimitSec: typeof d.cpuTimeLimitSec === "number" && d.cpuTimeLimitSec > 0 ? d.cpuTimeLimitSec : 2,
+    memoryLimitKb: typeof d.memoryLimitKb === "number" && d.memoryLimitKb > 0 ? d.memoryLimitKb : 128000,
+    isActive: d.isActive !== false,
+    createdAt: d.createdAt || null,
+    updatedAt: d.updatedAt || null
+  };
+}
+
+function sanitizeCodingKeyDoc(docSnap) {
+  const d = docSnap.data() || {};
+  const hiddenCases = Array.isArray(d.hiddenCases)
+    ? d.hiddenCases.map((tc) => ({
+        input: String(tc?.input ?? ""),
+        expectedOutput: String(tc?.expectedOutput ?? tc?.expected_output ?? ""),
+        weight: typeof tc?.weight === "number" && tc.weight > 0 ? tc.weight : 1
+      }))
+    : [];
+  return {
+    codingQuestionId: String(d.codingQuestionId || docSnap.id),
+    courseId: String(d.courseId || ""),
+    level: String(d.level || "basic").toLowerCase(),
+    hiddenCases,
+    updatedAt: d.updatedAt || null
+  };
+}
+
+function getNextCodingQuestionNumber(courseId, level) {
+  let maxNum = 0;
+  state.codingQuestions.forEach((q) => {
+    if (q.courseId === courseId && q.level === level && Number(q.questionNumber) > maxNum) {
+      maxNum = Number(q.questionNumber);
+    }
+  });
+  return maxNum + 1;
 }
 
 function resolveCourseInput(rawCourse) {
@@ -1087,6 +1206,49 @@ async function loadQuestionsData() {
     state.questions = questions;
     state.questionKeysById = keysMap;
 
+    // Also load Coding Questions & Coding Hidden Keys cleanly
+    let codingSnap;
+    try {
+      codingSnap = await getDocs(collection(db, COLLECTIONS.codingQuestions));
+    } catch (cErr) {
+      if (cErr?.code === "permission-denied") {
+        codingSnap = await getDocs(
+          query(collection(db, COLLECTIONS.codingQuestions), where("isActive", "==", true))
+        ).catch(() => ({ docs: [] }));
+      } else {
+        codingSnap = { docs: [] };
+      }
+    }
+
+    const codingKeysSnap = await getDocs(collection(db, CODING_KEYS_COLLECTION)).catch(() => ({ docs: [] }));
+    const codingKeysMap = new Map();
+    (codingKeysSnap.docs || []).forEach((d) => {
+      codingKeysMap.set(d.id, sanitizeCodingKeyDoc(d));
+    });
+
+    const codingQuestions = (codingSnap.docs || []).map(sanitizeCodingQuestionDoc);
+    codingQuestions.sort((a, b) => {
+      const courseCmp = a.courseTitle.localeCompare(b.courseTitle);
+      if (courseCmp !== 0) return courseCmp;
+      const lvlOrder = { basic: 1, intermediate: 2, advanced: 3 };
+      const lvlCmp = (lvlOrder[a.level] || 9) - (lvlOrder[b.level] || 9);
+      if (lvlCmp !== 0) return lvlCmp;
+      return a.questionNumber - b.questionNumber;
+    });
+    state.codingQuestions = codingQuestions;
+    state.codingQuestionKeysById = codingKeysMap;
+
+    // Optionally prefetch dynamic compilers from Worker for coding editor UI
+    try {
+      const adm = auth.currentUser;
+      if (adm?.getIdToken) {
+        const compRes = await fetchSupportedCompilers(await adm.getIdToken());
+        if (Array.isArray(compRes?.compilers)) state.availableCompilers = compRes.compilers;
+      }
+    } catch {
+      // Optional UI convenience only; fallback comma-separated compiler IDs remain usable
+    }
+
     showInfo($("questionsLoadingBanner"), "");
     if (state.questionsActiveOnlyFallback) {
       showWarning(
@@ -1108,8 +1270,30 @@ async function loadQuestionsData() {
   }
 }
 
+function getActiveQuestionDataset() {
+  return state.questionMode === "coding" ? state.codingQuestions : state.questions;
+}
+
+function setQuestionMode(mode) {
+  state.questionMode = mode === "coding" ? "coding" : "mcq";
+  const isCoding = state.questionMode === "coding";
+
+  $("qModeMcqBtn")?.classList.toggle("rn-btn-primary", !isCoding);
+  $("qModeMcqBtn")?.classList.toggle("rn-btn-secondary", isCoding);
+  $("qModeCodingBtn")?.classList.toggle("rn-btn-primary", isCoding);
+  $("qModeCodingBtn")?.classList.toggle("rn-btn-secondary", !isCoding);
+
+  $("downloadQuestionTemplateBtn")?.classList.toggle("rn-hidden", isCoding);
+  $("openBulkUploadBtn")?.classList.toggle("rn-hidden", isCoding);
+  $("openAddQuestionBtn")?.classList.toggle("rn-hidden", isCoding);
+  $("openAddCodingQuestionBtn")?.classList.toggle("rn-hidden", !isCoding);
+
+  renderQuestionViewMode();
+}
+
 function computeCourseQuestionStats(courseId = null) {
-  const list = courseId ? state.questions.filter((q) => q.courseId === courseId) : state.questions;
+  const dataset = getActiveQuestionDataset();
+  const list = courseId ? dataset.filter((q) => q.courseId === courseId) : dataset;
   const stats = { total: list.length, active: 0, inactive: 0, basic: 0, intermediate: 0, advanced: 0 };
   list.forEach((q) => {
     if (q.isActive) stats.active += 1;
@@ -1154,6 +1338,7 @@ function renderQuestionViewMode() {
   if (state.selectedQuestionCourseId && !selectedCourse) {
     state.selectedQuestionCourseId = null;
   }
+  const isCoding = state.questionMode === "coding";
 
   $("qSelectedCourseBar")?.classList.toggle("rn-hidden", !selectedCourse);
   $("qCoursesCardsSection")?.classList.toggle("rn-hidden", Boolean(selectedCourse));
@@ -1161,20 +1346,26 @@ function renderQuestionViewMode() {
 
   if (selectedCourse) {
     if ($("qBreadcrumbCourseName")) $("qBreadcrumbCourseName").textContent = selectedCourse.title;
-    if ($("qBankHeading")) $("qBankHeading").textContent = `${selectedCourse.title} — Question Bank`;
+    if ($("qBankHeading")) {
+      $("qBankHeading").textContent = `${selectedCourse.title} — ${isCoding ? "Coding Question Bank" : "Question Bank"}`;
+    }
     if ($("qBankSubheading")) {
-      $("qBankSubheading").textContent =
-        `Showing questions, counts, and filters exclusively for ${selectedCourse.title}.`;
+      $("qBankSubheading").textContent = isCoding
+        ? `Showing coding challenges, test case counts, and filters exclusively for ${selectedCourse.title}.`
+        : `Showing questions, counts, and filters exclusively for ${selectedCourse.title}.`;
     }
     if ($("qCourseFilter")) {
       $("qCourseFilter").value = selectedCourse.courseId;
       $("qCourseFilter").disabled = true;
     }
   } else {
-    if ($("qBankHeading")) $("qBankHeading").textContent = "Question Bank & Filters";
+    if ($("qBankHeading")) {
+      $("qBankHeading").textContent = isCoding ? "Coding Question Bank & Filters" : "Question Bank & Filters";
+    }
     if ($("qBankSubheading")) {
-      $("qBankSubheading").innerHTML =
-        "Manage MCQs across all 21 courses and Basic (15), Intermediate (15), and Advanced (20) levels. Answer keys are stored separately in <code>questionKeys</code>.";
+      $("qBankSubheading").innerHTML = isCoding
+        ? "Manage multi-language coding challenges across all 21 courses (Basic: 3, Intermediate: 3, Advanced: 3). Hidden test cases are stored separately in <code>codingQuestionKeys</code>."
+        : "Manage MCQs across all 21 courses and Basic (15), Intermediate (15), and Advanced (20) levels. Answer keys are stored separately in <code>questionKeys</code>.";
     }
     if ($("qCourseFilter")) {
       $("qCourseFilter").disabled = false;
@@ -1212,9 +1403,16 @@ function getFilteredQuestions() {
   const courseFilter = state.selectedQuestionCourseId || $("qCourseFilter")?.value || "";
   const levelFilter = $("qLevelFilter")?.value || "";
   const statusFilter = $("qStatusFilter")?.value || "all";
+  const isCoding = state.questionMode === "coding";
+  const dataset = getActiveQuestionDataset();
 
-  return state.questions.filter((q) => {
-    if (search && !q.questionText.toLowerCase().includes(search)) return false;
+  return dataset.filter((q) => {
+    if (search) {
+      const hay = isCoding
+        ? `${q.title || ""} ${q.description || ""}`.toLowerCase()
+        : String(q.questionText || "").toLowerCase();
+      if (!hay.includes(search)) return false;
+    }
     if (courseFilter && q.courseId !== courseFilter) return false;
     if (levelFilter && q.level !== levelFilter) return false;
     if (statusFilter === "active" && !q.isActive) return false;
@@ -1225,15 +1423,18 @@ function getFilteredQuestions() {
 
 function renderFilteredQuestions() {
   const filtered = getFilteredQuestions();
+  const isCoding = state.questionMode === "coding";
+  const dataset = getActiveQuestionDataset();
   const selectedCourse = state.selectedQuestionCourseId ? COURSE_BY_ID.get(state.selectedQuestionCourseId) : null;
   const scopedTotal = selectedCourse
-    ? state.questions.filter((q) => q.courseId === selectedCourse.courseId).length
-    : state.questions.length;
+    ? dataset.filter((q) => q.courseId === selectedCourse.courseId).length
+    : dataset.length;
+  const noun = isCoding ? "coding questions" : "questions";
 
   if ($("qFilterSummaryText")) {
     $("qFilterSummaryText").textContent = selectedCourse
-      ? `Showing ${filtered.length} of ${scopedTotal} questions for ${selectedCourse.title}.`
-      : `Showing ${filtered.length} of ${state.questions.length} loaded questions.`;
+      ? `Showing ${filtered.length} of ${scopedTotal} ${noun} for ${selectedCourse.title}.`
+      : `Showing ${filtered.length} of ${dataset.length} loaded ${noun}.`;
   }
 
   const wrap = $("questionsTableWrap");
@@ -1241,12 +1442,13 @@ function renderFilteredQuestions() {
 
   if (!filtered.length) {
     if (selectedCourse && scopedTotal === 0) {
-      wrap.innerHTML = '<div class="rn-empty-state">No questions added for this course yet.</div>';
+      wrap.innerHTML = `<div class="rn-empty-state">No ${noun} added for this course yet.</div>`;
     } else if (selectedCourse) {
-      wrap.innerHTML = `<div class="rn-empty-state">No questions match the current filters for ${escapeHtml(selectedCourse.title)}.</div>`;
+      wrap.innerHTML = `<div class="rn-empty-state">No ${noun} match the current filters for ${escapeHtml(selectedCourse.title)}.</div>`;
     } else {
-      wrap.innerHTML =
-        '<div class="rn-empty-state">No questions match the current filters, or no questions have been added yet. Use <strong>Add Question</strong> or <strong>Bulk Upload</strong> to create questions.</div>';
+      wrap.innerHTML = isCoding
+        ? '<div class="rn-empty-state">No coding questions match the current filters, or none have been added yet. Use <strong>Add Coding Question</strong> to create one.</div>'
+        : '<div class="rn-empty-state">No questions match the current filters, or no questions have been added yet. Use <strong>Add Question</strong> or <strong>Bulk Upload</strong> to create questions.</div>';
     }
     return;
   }
@@ -1258,14 +1460,30 @@ function renderFilteredQuestions() {
         ? '<span class="rn-badge rn-badge-active">Active</span>'
         : '<span class="rn-badge rn-badge-inactive">Inactive</span>';
       const toggleLabel = q.isActive ? "Deactivate" : "Activate";
-      const snippet = q.questionText.length > 110 ? `${q.questionText.slice(0, 110)}...` : q.questionText;
+
+      let previewCellHtml = "";
+      if (isCoding) {
+        const keyDoc = state.codingQuestionKeysById.get(q.id);
+        const hiddenCount = Array.isArray(keyDoc?.hiddenCases)
+          ? keyDoc.hiddenCases.length
+          : q.hiddenCaseCount || 0;
+        const sampleCount = Array.isArray(q.sampleCases) ? q.sampleCases.length : 0;
+        const titleSnippet = q.title.length > 90 ? `${q.title.slice(0, 90)}...` : q.title;
+        previewCellHtml = `
+          <div><strong>${escapeHtml(titleSnippet)}</strong></div>
+          <small style="color: var(--rn-muted);">${sampleCount} sample · ${hiddenCount} hidden case(s)</small>
+        `;
+      } else {
+        const snippet = q.questionText.length > 110 ? `${q.questionText.slice(0, 110)}...` : q.questionText;
+        previewCellHtml = escapeHtml(snippet);
+      }
 
       return `
         <tr>
           <td><strong>#${q.questionNumber}</strong></td>
           <td>${escapeHtml(q.courseTitle)}</td>
           <td><span class="rn-badge rn-badge-neutral">${escapeHtml(levelLabel)}</span></td>
-          <td class="rn-q-preview-cell">${escapeHtml(snippet)}</td>
+          <td class="rn-q-preview-cell">${previewCellHtml}</td>
           <td>${escapeHtml(q.marks)}</td>
           <td>${statusBadge}</td>
           <td>
@@ -1288,7 +1506,7 @@ function renderFilteredQuestions() {
           <th>Question #</th>
           <th>Course</th>
           <th>Level</th>
-          <th>Question</th>
+          <th>${isCoding ? "Coding Challenge" : "Question"}</th>
           <th>Marks</th>
           <th>Status</th>
           <th>Actions</th>
@@ -1303,11 +1521,13 @@ function renderCourseCoverage() {
   const wrap = $("courseCoverageWrap");
   if (!wrap) return;
 
+  const isCoding = state.questionMode === "coding";
+  const dataset = getActiveQuestionDataset();
   const countsByCourse = new Map(
     APPROVED_COURSES.map((c) => [c.courseId, { basic: 0, intermediate: 0, advanced: 0, inactive: 0 }])
   );
 
-  state.questions.forEach((q) => {
+  dataset.forEach((q) => {
     const entry = countsByCourse.get(q.courseId);
     if (!entry) return;
     if (!q.isActive) {
@@ -1319,9 +1539,15 @@ function renderCourseCoverage() {
     else if (q.level === "advanced") entry.advanced += 1;
   });
 
-  const reqBasic = ASSESSMENT_LEVELS.basic.questionCount;
-  const reqInt = ASSESSMENT_LEVELS.intermediate.questionCount;
-  const reqAdv = ASSESSMENT_LEVELS.advanced.questionCount;
+  const reqBasic = isCoding
+    ? ASSESSMENT_LEVELS.basic.codingQuestionCount || 3
+    : ASSESSMENT_LEVELS.basic.questionCount;
+  const reqInt = isCoding
+    ? ASSESSMENT_LEVELS.intermediate.codingQuestionCount || 3
+    : ASSESSMENT_LEVELS.intermediate.questionCount;
+  const reqAdv = isCoding
+    ? ASSESSMENT_LEVELS.advanced.codingQuestionCount || 3
+    : ASSESSMENT_LEVELS.advanced.questionCount;
   const reqTotal = reqBasic + reqInt + reqAdv;
 
   const rowsHtml = APPROVED_COURSES.map((course) => {
@@ -1504,7 +1730,64 @@ async function handleQuestionEditorSubmit(e) {
   }
 }
 
+function openCodingQuestionViewModal(q) {
+  const keyDoc = state.codingQuestionKeysById.get(q.id);
+  const levelLabel = ASSESSMENT_LEVELS[q.level]?.label || q.level;
+  const hiddenCases = Array.isArray(keyDoc?.hiddenCases) ? keyDoc.hiddenCases : [];
+  const sampleCases = Array.isArray(q.sampleCases) ? q.sampleCases : [];
+
+  if ($("questionViewTitle")) $("questionViewTitle").textContent = `Coding #${q.questionNumber}: ${q.title} (${levelLabel})`;
+  if ($("questionViewSubtitle")) $("questionViewSubtitle").textContent = `${q.courseTitle} · ID: ${q.id}`;
+
+  const renderCasesHtml = (list, labelPrefix) =>
+    list.length
+      ? list
+          .map(
+            (tc, idx) => `
+          <div class="rn-q-option-item" style="flex-direction: column; align-items: flex-start; gap: 4px;">
+            <div><strong>${labelPrefix} #${idx + 1}</strong> · Weight: ${escapeHtml(tc.weight ?? 1)}</div>
+            <div><small><strong>Input:</strong></small> <code style="white-space: pre-wrap;">${escapeHtml(tc.input || "(empty)")}</code></div>
+            <div><small><strong>Expected Output:</strong></small> <code style="white-space: pre-wrap;">${escapeHtml(tc.expectedOutput || "")}</code></div>
+            ${tc.explanation ? `<div><small><strong>Explanation:</strong> ${escapeHtml(tc.explanation)}</small></div>` : ""}
+          </div>`
+          )
+          .join("")
+      : '<div class="rn-empty-state" style="padding: 12px;">None configured.</div>';
+
+  if ($("questionViewBody")) {
+    $("questionViewBody").innerHTML = `
+      <div class="rn-detail-grid" style="margin-bottom: 16px;">
+        <div class="rn-detail-box"><span>Course</span><strong>${escapeHtml(q.courseTitle)}</strong></div>
+        <div class="rn-detail-box"><span>Level</span><strong>${escapeHtml(levelLabel)}</strong></div>
+        <div class="rn-detail-box"><span>Marks</span><strong>${escapeHtml(q.marks)}</strong></div>
+        <div class="rn-detail-box"><span>Status</span><strong>${q.isActive ? "Active" : "Inactive"}</strong></div>
+        <div class="rn-detail-box"><span>CPU / Memory Limit</span><strong>${escapeHtml(q.cpuLimit)}s / ${escapeHtml(q.memoryLimit)} MB</strong></div>
+        <div class="rn-detail-box"><span>Allowed Compilers</span><strong>${q.allowedCompilers?.length ? escapeHtml(q.allowedCompilers.join(", ")) : "All OnlineCompiler languages"}</strong></div>
+      </div>
+      <div class="rn-detail-box" style="margin-bottom: 12px;">
+        <span>Problem Statement</span>
+        <strong style="white-space: pre-wrap;">${escapeHtml(q.description)}</strong>
+      </div>
+      ${q.inputFormat ? `<div class="rn-detail-box" style="margin-bottom: 10px;"><span>Input Format</span><strong style="white-space: pre-wrap;">${escapeHtml(q.inputFormat)}</strong></div>` : ""}
+      ${q.outputFormat ? `<div class="rn-detail-box" style="margin-bottom: 10px;"><span>Output Format</span><strong style="white-space: pre-wrap;">${escapeHtml(q.outputFormat)}</strong></div>` : ""}
+      ${q.constraints ? `<div class="rn-detail-box" style="margin-bottom: 12px;"><span>Constraints</span><strong style="white-space: pre-wrap;">${escapeHtml(q.constraints)}</strong></div>` : ""}
+      <h4 style="font-size: 0.95rem; margin-bottom: 6px;">Sample Test Cases (${sampleCases.length})</h4>
+      <div class="rn-q-options-list" style="margin-bottom: 14px;">${renderCasesHtml(sampleCases, "Sample")}</div>
+      <h4 style="font-size: 0.95rem; margin-bottom: 6px;">Hidden Test Cases (${hiddenCases.length}) — Stored in <code>codingQuestionKeys</code></h4>
+      <div class="rn-q-options-list">${renderCasesHtml(hiddenCases, "Hidden")}</div>
+    `;
+  }
+
+  $("questionViewModal")?.classList.remove("rn-hidden");
+}
+
 function openQuestionViewModal(questionId) {
+  if (state.questionMode === "coding") {
+    const cq = state.codingQuestions.find((item) => item.id === questionId);
+    if (cq) openCodingQuestionViewModal(cq);
+    return;
+  }
+
   const q = state.questions.find((item) => item.id === questionId);
   if (!q) return;
   const keyDoc = state.questionKeysById.get(q.id);
@@ -1551,7 +1834,333 @@ function closeQuestionViewModal() {
   $("questionViewModal")?.classList.add("rn-hidden");
 }
 
-async function toggleQuestionStatus(questionId, forcedNextState = null) {
+function createTestCaseRowElement(kind, tc = {}) {
+  const row = document.createElement("div");
+  row.className = "rn-tc-row";
+  row.dataset.tcKind = kind;
+  const isSample = kind === "sample";
+
+  row.innerHTML = `
+    <div class="rn-tc-row-grid">
+      <div class="rn-field" style="margin-bottom:0;">
+        <label>${isSample ? "Sample" : "Hidden"} Input (stdin)</label>
+        <textarea data-tc-field="input" rows="2" placeholder="Input lines (optional)">${escapeHtml(tc.input ?? "")}</textarea>
+      </div>
+      <div class="rn-field" style="margin-bottom:0;">
+        <label>Expected Output (stdout) *</label>
+        <textarea data-tc-field="expectedOutput" rows="2" placeholder="Expected stdout">${escapeHtml(tc.expectedOutput ?? "")}</textarea>
+      </div>
+      <div class="rn-field" style="margin-bottom:0;">
+        <label>Weight</label>
+        <input type="number" data-tc-field="weight" min="1" step="1" value="${escapeHtml(tc.weight ?? 1)}" />
+      </div>
+      <div class="rn-tc-remove-wrap">
+        <button type="button" class="rn-btn rn-btn-danger rn-btn-sm" data-tc-remove="true">Remove</button>
+      </div>
+    </div>
+    ${
+      isSample
+        ? `<div class="rn-field" style="margin-top:6px; margin-bottom:0;">
+             <label>Explanation (Optional)</label>
+             <input type="text" data-tc-field="explanation" value="${escapeHtml(tc.explanation ?? "")}" placeholder="Brief explanation for student" />
+           </div>`
+        : ""
+    }
+  `;
+
+  row.querySelector("[data-tc-remove]")?.addEventListener("click", () => {
+    row.remove();
+  });
+  return row;
+}
+
+function addTestCaseRow(kind, tc = {}) {
+  const container = kind === "sample" ? $("cqSampleCasesList") : $("cqHiddenCasesList");
+  if (!container) return;
+  container.appendChild(createTestCaseRowElement(kind, tc));
+}
+
+function readTestCaseRows(kind) {
+  const container = kind === "sample" ? $("cqSampleCasesList") : $("cqHiddenCasesList");
+  if (!container) return [];
+  const rows = Array.from(container.querySelectorAll(".rn-tc-row"));
+  return rows.map((row) => {
+    const input = String(row.querySelector('[data-tc-field="input"]')?.value ?? "");
+    const expectedOutput = String(row.querySelector('[data-tc-field="expectedOutput"]')?.value ?? "");
+    const rawWeight = Number(row.querySelector('[data-tc-field="weight"]')?.value || 1);
+    const weight = Number.isFinite(rawWeight) && rawWeight > 0 ? Math.round(rawWeight) : 1;
+    const tc = { input, expectedOutput, weight };
+    if (kind === "sample") {
+      const explanation = String(row.querySelector('[data-tc-field="explanation"]')?.value ?? "").trim();
+      if (explanation) tc.explanation = explanation;
+    }
+    return tc;
+  });
+}
+
+function renderAllowedCompilersChecklist(selectedIds = []) {
+  const box = $("cqAllowedCompilersChecklist");
+  if (!box) return;
+  const selectedSet = new Set((selectedIds || []).map((id) => String(id).trim()).filter(Boolean));
+  if (!state.availableCompilers.length) {
+    box.innerHTML =
+      '<small style="color: var(--rn-muted);">Dynamic compiler list unavailable locally — leave blank to allow all configured OnlineCompiler languages, or enter IDs below.</small>';
+    return;
+  }
+  box.innerHTML = state.availableCompilers
+    .map((c) => {
+      const cid = String(c.id || c.compiler || "").trim();
+      const label = c.name || cid;
+      const checked = selectedSet.has(cid) ? "checked" : "";
+      return `
+        <label style="display:inline-flex; align-items:center; gap:6px; margin-right:12px; margin-bottom:6px; font-weight:500;">
+          <input type="checkbox" data-compiler-checkbox="true" value="${escapeHtml(cid)}" ${checked} />
+          <span>${escapeHtml(label)}</span>
+        </label>
+      `;
+    })
+    .join("");
+}
+
+function updateSuggestedCodingNumberIfAdding() {
+  if ($("cqEditId")?.value) return;
+  const courseId = $("cqCourse")?.value || "";
+  const level = $("cqLevel")?.value || "basic";
+  if ($("cqNumber") && courseId) {
+    $("cqNumber").value = String(getNextCodingQuestionNumber(courseId, level));
+  }
+}
+
+function openCodingEditorModal(questionId = null) {
+  const isEdit = Boolean(questionId);
+  const existing = isEdit ? state.codingQuestions.find((q) => q.id === questionId) : null;
+  const existingKey = existing ? state.codingQuestionKeysById.get(existing.id) : null;
+  const selectedCourse = state.selectedQuestionCourseId
+    ? COURSE_BY_ID.get(state.selectedQuestionCourseId) || null
+    : null;
+
+  showError($("codingEditorError"), "");
+  if ($("cqEditId")) $("cqEditId").value = existing ? existing.id : "";
+  if ($("codingEditorTitle")) {
+    $("codingEditorTitle").textContent = existing
+      ? `Edit Coding Question #${existing.questionNumber}`
+      : selectedCourse
+        ? `Add Coding Question — ${selectedCourse.title}`
+        : "Add Coding Question";
+  }
+
+  const defaultCourseId = existing?.courseId || selectedCourse?.courseId || APPROVED_COURSES[0].courseId;
+  const defaultLevel = existing?.level || "basic";
+
+  if ($("cqCourse")) {
+    $("cqCourse").value = defaultCourseId;
+    $("cqCourse").disabled = !existing && Boolean(selectedCourse);
+  }
+  if ($("cqLevel")) $("cqLevel").value = defaultLevel;
+  if ($("cqNumber")) {
+    $("cqNumber").value = existing
+      ? String(existing.questionNumber)
+      : String(getNextCodingQuestionNumber(defaultCourseId, defaultLevel));
+  }
+  if ($("cqMarks")) $("cqMarks").value = existing ? String(existing.marks) : "10";
+  if ($("cqCpuLimit")) $("cqCpuLimit").value = existing ? String(existing.cpuLimit || 5) : "5";
+  if ($("cqMemoryLimit")) $("cqMemoryLimit").value = existing ? String(existing.memoryLimit || 256) : "256";
+  if ($("cqTitle")) $("cqTitle").value = existing?.title || "";
+  if ($("cqStatus")) $("cqStatus").value = existing ? (existing.isActive ? "true" : "false") : "true";
+  if ($("cqDescription")) $("cqDescription").value = existing?.description || "";
+  if ($("cqInputFormat")) $("cqInputFormat").value = existing?.inputFormat || "";
+  if ($("cqOutputFormat")) $("cqOutputFormat").value = existing?.outputFormat || "";
+  if ($("cqConstraints")) $("cqConstraints").value = existing?.constraints || "";
+
+  const allowed = existing?.allowedCompilers || existingKey?.allowedCompilers || [];
+  renderAllowedCompilersChecklist(allowed);
+  const knownIds = new Set(state.availableCompilers.map((c) => String(c.id || c.compiler || "").trim()));
+  const extraAllowed = allowed.filter((id) => !knownIds.has(id));
+  if ($("cqAllowedCompilers")) $("cqAllowedCompilers").value = extraAllowed.join(", ");
+
+  if ($("cqSampleCasesList")) $("cqSampleCasesList").innerHTML = "";
+  const sampleList = existing?.sampleCases?.length ? existing.sampleCases : [{ input: "", expectedOutput: "", weight: 1, explanation: "" }];
+  sampleList.forEach((tc) => addTestCaseRow("sample", tc));
+
+  if ($("cqHiddenCasesList")) $("cqHiddenCasesList").innerHTML = "";
+  const hiddenList = existingKey?.hiddenCases?.length ? existingKey.hiddenCases : [{ input: "", expectedOutput: "", weight: 2 }];
+  hiddenList.forEach((tc) => addTestCaseRow("hidden", tc));
+
+  $("codingEditorModal")?.classList.remove("rn-hidden");
+}
+
+function closeCodingEditorModal() {
+  $("codingEditorModal")?.classList.add("rn-hidden");
+  showError($("codingEditorError"), "");
+}
+
+async function handleCodingEditorSubmit(e) {
+  e.preventDefault();
+  if (state.isSavingCodingQuestion) return;
+  showError($("codingEditorError"), "");
+
+  const editId = ($("cqEditId")?.value || "").trim();
+  const courseId = (!editId && state.selectedQuestionCourseId) ? state.selectedQuestionCourseId : ($("cqCourse")?.value || "").trim();
+  const level = ($("cqLevel")?.value || "").trim();
+  const questionNumber = Number($("cqNumber")?.value);
+  const marks = Number($("cqMarks")?.value);
+  const cpuLimit = Number($("cqCpuLimit")?.value || 5);
+  const memoryLimit = Number($("cqMemoryLimit")?.value || 256);
+  const title = ($("cqTitle")?.value || "").trim();
+  const isActive = ($("cqStatus")?.value || "true") === "true";
+  const description = ($("cqDescription")?.value || "").trim();
+  const inputFormat = ($("cqInputFormat")?.value || "").trim();
+  const outputFormat = ($("cqOutputFormat")?.value || "").trim();
+  const constraints = ($("cqConstraints")?.value || "").trim();
+
+  if (!COURSE_BY_ID.has(courseId)) {
+    return showError($("codingEditorError"), "Select an approved course.");
+  }
+  if (!ASSESSMENT_LEVELS[level]) {
+    return showError($("codingEditorError"), "Select a valid level.");
+  }
+  if (!Number.isInteger(questionNumber) || questionNumber < 1) {
+    return showError($("codingEditorError"), "Question number must be a positive integer.");
+  }
+  if (!Number.isFinite(marks) || marks <= 0) {
+    return showError($("codingEditorError"), "Marks must be greater than 0.");
+  }
+  if (!title || !description) {
+    return showError($("codingEditorError"), "Problem title and problem statement are required.");
+  }
+
+  const sampleCases = readTestCaseRows("sample");
+  const hiddenCases = readTestCaseRows("hidden");
+  if (sampleCases.length < 1 || sampleCases.some((tc) => !tc.expectedOutput.trim())) {
+    return showError($("codingEditorError"), "Add at least 1 sample test case with an expected output.");
+  }
+  if (hiddenCases.length < 1 || hiddenCases.some((tc) => !tc.expectedOutput.trim())) {
+    return showError($("codingEditorError"), "Add at least 1 hidden test case with an expected output.");
+  }
+  if (sampleCases.length + hiddenCases.length > MAX_ONLINE_COMPILER_TESTS) {
+    return showError(
+      $("codingEditorError"),
+      `Total sample + hidden test cases cannot exceed ${MAX_ONLINE_COMPILER_TESTS} (OnlineCompiler.io Free Plan limit).`
+    );
+  }
+
+  const duplicate = state.codingQuestions.find(
+    (q) => q.id !== editId && q.courseId === courseId && q.level === level && q.questionNumber === questionNumber
+  );
+  if (duplicate) {
+    return showError(
+      $("codingEditorError"),
+      `Coding Question #${questionNumber} already exists for ${COURSE_BY_ID.get(courseId)?.title} (${level}).`
+    );
+  }
+
+  const checkedCompilers = Array.from(
+    document.querySelectorAll('#cqAllowedCompilersChecklist [data-compiler-checkbox="true"]:checked')
+  ).map((el) => String(el.value || "").trim());
+  const typedCompilers = ($("cqAllowedCompilers")?.value || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const allowedCompilers = Array.from(new Set([...checkedCompilers, ...typedCompilers]));
+
+  const course = COURSE_BY_ID.get(courseId);
+  const saveBtn = $("saveCodingQuestionBtn");
+  state.isSavingCodingQuestion = true;
+  if (saveBtn) {
+    saveBtn.disabled = true;
+    saveBtn.textContent = "Saving...";
+  }
+
+  try {
+    await requireAdminUser();
+
+    const docRef = editId
+      ? doc(db, COLLECTIONS.codingQuestions, editId)
+      : doc(collection(db, COLLECTIONS.codingQuestions));
+    const keyRef = doc(db, CODING_KEYS_COLLECTION, docRef.id);
+
+    const questionPayload = {
+      courseId,
+      courseTitle: course.title,
+      level,
+      questionNumber,
+      title,
+      description,
+      inputFormat,
+      outputFormat,
+      constraints,
+      sampleCases,
+      hiddenCaseCount: hiddenCases.length,
+      allowedCompilers,
+      marks,
+      cpuLimit: Number.isFinite(cpuLimit) && cpuLimit > 0 ? cpuLimit : 5,
+      memoryLimit: Number.isFinite(memoryLimit) && memoryLimit > 0 ? memoryLimit : 256,
+      isActive,
+      updatedAt: serverTimestamp()
+    };
+    if (!editId) {
+      questionPayload.createdAt = serverTimestamp();
+    }
+
+    const keyPayload = {
+      hiddenCases,
+      marks,
+      cpuLimit: questionPayload.cpuLimit,
+      memoryLimit: questionPayload.memoryLimit,
+      allowedCompilers,
+      updatedAt: serverTimestamp()
+    };
+    if (!editId) {
+      keyPayload.createdAt = serverTimestamp();
+    }
+
+    const batch = writeBatch(db);
+    batch.set(docRef, questionPayload, { merge: true });
+    batch.set(keyRef, keyPayload, { merge: true });
+    await batch.commit();
+
+    closeCodingEditorModal();
+    await loadQuestionsData();
+    showInfo(
+      $("dashboardInfoBanner"),
+      editId
+        ? `Coding Question #${questionNumber} (${course.title}) updated.`
+        : `Coding Question #${questionNumber} (${course.title}) added cleanly.`
+    );
+  } catch (err) {
+    showError($("codingEditorError"), err?.message || "Failed to save coding question.");
+  } finally {
+    state.isSavingCodingQuestion = false;
+    if (saveBtn) {
+      saveBtn.disabled = false;
+      saveBtn.textContent = "Save Coding Question";
+    }
+  }
+}
+
+async function toggleQuestionStatus(questionId, forcedNextState = null, explicitType = null) {
+  const mode = explicitType || state.questionMode;
+  if (mode === "coding") {
+    const cq = state.codingQuestions.find((item) => item.id === questionId);
+    if (!cq) return;
+    const nextActive = forcedNextState !== null ? Boolean(forcedNextState) : !cq.isActive;
+    try {
+      await requireAdminUser();
+      await updateDoc(doc(db, COLLECTIONS.codingQuestions, questionId), {
+        isActive: nextActive,
+        updatedAt: serverTimestamp()
+      });
+      await loadQuestionsData();
+      showInfo(
+        $("dashboardInfoBanner"),
+        `Coding Question #${cq.questionNumber} (${cq.courseTitle}) is now ${nextActive ? "Active" : "Inactive"}.`
+      );
+    } catch (err) {
+      showError($("dashboardErrorBanner"), err?.message || "Failed to update coding question status.");
+    }
+    return;
+  }
+
   const q = state.questions.find((item) => item.id === questionId);
   if (!q) return;
   const nextActive = forcedNextState !== null ? Boolean(forcedNextState) : !q.isActive;
@@ -1573,14 +2182,20 @@ async function toggleQuestionStatus(questionId, forcedNextState = null) {
 }
 
 function openQuestionDeleteModal(questionId) {
-  const q = state.questions.find((item) => item.id === questionId);
+  const isCoding = state.questionMode === "coding";
+  const q = isCoding
+    ? state.codingQuestions.find((item) => item.id === questionId)
+    : state.questions.find((item) => item.id === questionId);
   if (!q) return;
 
   state.pendingDeleteQuestionId = questionId;
+  state.pendingDeleteType = isCoding ? "coding" : "mcq";
   showError($("questionDeleteError"), "");
 
-  const historicalRefs = state.attempts.filter(
-    (a) => Array.isArray(a.questionIds) && a.questionIds.includes(questionId)
+  const historicalRefs = state.attempts.filter((a) =>
+    isCoding
+      ? Array.isArray(a.codingQuestionIds) && a.codingQuestionIds.includes(questionId)
+      : Array.isArray(a.questionIds) && a.questionIds.includes(questionId)
   ).length;
 
   const warnEl = $("questionDeleteHistoryWarn");
@@ -1597,8 +2212,9 @@ function openQuestionDeleteModal(questionId) {
   }
 
   if ($("questionDeleteSummary")) {
-    $("questionDeleteSummary").textContent =
-      `Are you sure you want to delete Question #${q.questionNumber} (${q.courseTitle} · ${ASSESSMENT_LEVELS[q.level]?.label || q.level})?`;
+    $("questionDeleteSummary").textContent = isCoding
+      ? `Are you sure you want to delete Coding Question #${q.questionNumber}: "${q.title}" (${q.courseTitle} · ${ASSESSMENT_LEVELS[q.level]?.label || q.level})?`
+      : `Are you sure you want to delete Question #${q.questionNumber} (${q.courseTitle} · ${ASSESSMENT_LEVELS[q.level]?.label || q.level})?`;
   }
 
   $("questionDeleteModal")?.classList.remove("rn-hidden");
@@ -1607,11 +2223,13 @@ function openQuestionDeleteModal(questionId) {
 function closeQuestionDeleteModal() {
   $("questionDeleteModal")?.classList.add("rn-hidden");
   state.pendingDeleteQuestionId = null;
+  state.pendingDeleteType = "mcq";
   showError($("questionDeleteError"), "");
 }
 
 async function confirmQuestionDeletion() {
   const questionId = state.pendingDeleteQuestionId;
+  const deleteType = state.pendingDeleteType || "mcq";
   if (!questionId) return;
 
   const btn = $("confirmQuestionDeleteBtn");
@@ -1624,13 +2242,23 @@ async function confirmQuestionDeletion() {
   try {
     await requireAdminUser();
     const batch = writeBatch(db);
-    batch.delete(doc(db, COLLECTIONS.questions, questionId));
-    batch.delete(doc(db, QUESTION_KEYS_COLLECTION, questionId));
+    if (deleteType === "coding") {
+      batch.delete(doc(db, COLLECTIONS.codingQuestions, questionId));
+      batch.delete(doc(db, CODING_KEYS_COLLECTION, questionId));
+    } else {
+      batch.delete(doc(db, COLLECTIONS.questions, questionId));
+      batch.delete(doc(db, QUESTION_KEYS_COLLECTION, questionId));
+    }
     await batch.commit();
 
     closeQuestionDeleteModal();
     await loadQuestionsData();
-    showInfo($("dashboardInfoBanner"), "Question and corresponding answer key deleted permanently.");
+    showInfo(
+      $("dashboardInfoBanner"),
+      deleteType === "coding"
+        ? "Coding question and hidden test cases deleted permanently."
+        : "Question and corresponding answer key deleted permanently."
+    );
   } catch (err) {
     showError(
       $("questionDeleteError"),
@@ -1956,6 +2584,7 @@ async function executeBulkUpload() {
 
 function closeAllQuestionModals() {
   closeQuestionEditorModal();
+  closeCodingEditorModal();
   closeQuestionViewModal();
   closeQuestionDeleteModal();
   if (!state.isBulkUploading) closeBulkUploadModal();
@@ -2085,7 +2714,11 @@ function bindEvents() {
     selectQuestionCourse(null);
   });
 
+  $("qModeMcqBtn")?.addEventListener("click", () => setQuestionMode("mcq"));
+  $("qModeCodingBtn")?.addEventListener("click", () => setQuestionMode("coding"));
+
   $("openAddQuestionBtn")?.addEventListener("click", () => openQuestionEditorModal(null));
+  $("openAddCodingQuestionBtn")?.addEventListener("click", () => openCodingEditorModal(null));
   $("downloadQuestionTemplateBtn")?.addEventListener("click", downloadQuestionTemplate);
   $("openBulkUploadBtn")?.addEventListener("click", openBulkUploadModal);
 
@@ -2096,9 +2729,23 @@ function bindEvents() {
     const qid = btn.getAttribute("data-qid");
     if (!qid) return;
     if (action === "view") openQuestionViewModal(qid);
-    else if (action === "edit") openQuestionEditorModal(qid);
-    else if (action === "toggle") toggleQuestionStatus(qid);
+    else if (action === "edit") {
+      if (state.questionMode === "coding") openCodingEditorModal(qid);
+      else openQuestionEditorModal(qid);
+    } else if (action === "toggle") toggleQuestionStatus(qid);
     else if (action === "delete") openQuestionDeleteModal(qid);
+  });
+
+  // Add/Edit Coding Question Modal
+  $("cqCourse")?.addEventListener("change", updateSuggestedCodingNumberIfAdding);
+  $("cqLevel")?.addEventListener("change", updateSuggestedCodingNumberIfAdding);
+  $("cqAddSampleCaseBtn")?.addEventListener("click", () => addTestCaseRow("sample", {}));
+  $("cqAddHiddenCaseBtn")?.addEventListener("click", () => addTestCaseRow("hidden", {}));
+  $("codingEditorForm")?.addEventListener("submit", handleCodingEditorSubmit);
+  $("closeCodingEditorBtn")?.addEventListener("click", closeCodingEditorModal);
+  $("cancelCodingEditorBtn")?.addEventListener("click", closeCodingEditorModal);
+  $("codingEditorModal")?.addEventListener("click", (e) => {
+    if (e.target === $("codingEditorModal")) closeCodingEditorModal();
   });
 
   // Add/Edit Question Modal
@@ -2123,8 +2770,9 @@ function bindEvents() {
   $("confirmQuestionDeleteBtn")?.addEventListener("click", confirmQuestionDeletion);
   $("deactivateInsteadBtn")?.addEventListener("click", async () => {
     const qid = state.pendingDeleteQuestionId;
+    const dtype = state.pendingDeleteType;
     closeQuestionDeleteModal();
-    if (qid) await toggleQuestionStatus(qid, false);
+    if (qid) await toggleQuestionStatus(qid, false, dtype);
   });
   $("questionDeleteModal")?.addEventListener("click", (e) => {
     if (e.target === $("questionDeleteModal")) closeQuestionDeleteModal();
@@ -2184,10 +2832,14 @@ function initAdminStudentsModule() {
       state.attemptsByUid = new Map();
       state.questions = [];
       state.questionKeysById = new Map();
+      state.codingQuestions = [];
+      state.codingQuestionKeysById = new Map();
+      state.availableCompilers = [];
       state.selectedQuestionCourseId = null;
       state.attemptEvalStateById = new Map();
       state.bulkPreview = null;
       state.pendingDeleteQuestionId = null;
+      state.pendingDeleteType = "mcq";
       closeStudentDetailModal();
       closeAllQuestionModals();
       showAdminGate("");

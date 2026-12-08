@@ -1,2 +1,14 @@
 /syllabus/*
   Content-Disposition: attachment
+
+/students.html
+  X-Robots-Tag: noindex, nofollow
+
+/assessment.html
+  X-Robots-Tag: noindex, nofollow
+
+/New folder/*
+  X-Robots-Tag: noindex, nofollow
+
+/New%20folder/*
+  X-Robots-Tag: noindex, nofollow

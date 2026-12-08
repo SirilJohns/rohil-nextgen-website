@@ -8,7 +8,7 @@
   <meta name="description"
     content="Official Rohil NextGen Student Skill Assessment Portal. Sign in or register to access course assessments across Basic, Intermediate, and Advanced levels." />
   <meta name="robots" content="noindex, nofollow" />
-  <meta name="rn-evaluator-endpoint" content="" />
+  <meta name="rn-evaluator-endpoint" content="https://rohil-nextgen-assessment-evaluator.rohil-nextgen.workers.dev/evaluate" />
   <link rel="icon" type="image/webp" href="./optimized-images/rohil_nextgen-removebg-preview.webp" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <link rel="stylesheet" href="./style.css" />
@@ -274,9 +274,10 @@
                 <tr>
                   <th>Course</th>
                   <th>Level</th>
-                  <th>Score</th>
+                  <th>MCQ Score</th>
+                  <th>Coding Score</th>
+                  <th>Combined Score</th>
                   <th>Percentage</th>
-                  <th>Correct / Incorrect</th>
                   <th>Evaluation Status</th>
                   <th>Assessment Date</th>
                 </tr>
@@ -335,6 +336,105 @@
               <button type="button" id="openSubmitModalBtn" class="rn-btn rn-btn-primary">
                 Submit Assessment
               </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3B. VS Code-Style Coding Assessment Section -->
+      <section id="codingSection" class="rn-hidden" aria-label="Coding Assessment Workspace">
+        <div class="rn-coding-shell">
+          <div class="rn-coding-topbar">
+            <div class="rn-coding-topbar-left">
+              <div id="codingQuestionTabs" class="rn-coding-qtabs" role="tablist" aria-label="Coding Questions"></div>
+              <span id="codingProgressSummary" class="rn-coding-progress-pill">0 / 3 Coding Submitted</span>
+            </div>
+            <div class="rn-coding-topbar-actions">
+              <button type="button" id="codingFinishAssessmentBtn" class="rn-btn rn-btn-primary">
+                <i class="fas fa-flag-checkered" aria-hidden="true"></i> Submit Final Assessment
+              </button>
+            </div>
+          </div>
+
+          <div id="codingStatusBanner" class="rn-alert rn-hidden" role="status"></div>
+
+          <div class="rn-coding-panes">
+            <!-- Left Panel: Problem Statement -->
+            <aside class="rn-coding-left-pane" aria-label="Problem Statement">
+              <div class="rn-coding-problem-head">
+                <h2 id="codingProblemTitle">Coding Problem</h2>
+                <span id="codingProblemMarks" class="rn-pill rn-pill-accent">10 Marks</span>
+              </div>
+              <div class="rn-coding-doc-block">
+                <h4>Description</h4>
+                <p id="codingProblemDescription" style="white-space: pre-wrap;"></p>
+              </div>
+              <div class="rn-coding-doc-block">
+                <h4>Input Format</h4>
+                <p id="codingInputFormat" style="white-space: pre-wrap;"></p>
+              </div>
+              <div class="rn-coding-doc-block">
+                <h4>Output Format</h4>
+                <p id="codingOutputFormat" style="white-space: pre-wrap;"></p>
+              </div>
+              <div class="rn-coding-doc-block">
+                <h4>Constraints</h4>
+                <p id="codingConstraints" style="white-space: pre-wrap;"></p>
+              </div>
+              <div class="rn-coding-samples-grid">
+                <div>
+                  <h4>Sample Input</h4>
+                  <pre id="codingSampleInput" class="rn-sample-pre"></pre>
+                </div>
+                <div>
+                  <h4>Sample Output</h4>
+                  <pre id="codingSampleOutput" class="rn-sample-pre"></pre>
+                </div>
+              </div>
+            </aside>
+
+            <!-- Right Panel: Monaco Code Editor & Actions -->
+            <div class="rn-coding-right-pane">
+              <div class="rn-editor-toolbar">
+                <div class="rn-editor-lang-wrap">
+                  <label for="codingLanguageSelect">Language:</label>
+                  <select id="codingLanguageSelect" class="rn-coding-select"></select>
+                </div>
+                <div class="rn-editor-run-actions">
+                  <label class="rn-stdin-toggle">
+                    <input type="checkbox" id="codingUseCustomStdin" />
+                    <span>Custom Input</span>
+                  </label>
+                  <button type="button" id="codingRunBtn" class="rn-btn rn-btn-secondary">
+                    <i class="fas fa-play" aria-hidden="true"></i> Run Code
+                  </button>
+                  <button type="button" id="codingSubmitBtn" class="rn-btn rn-btn-primary">
+                    <i class="fas fa-paper-plane" aria-hidden="true"></i> Submit Code
+                  </button>
+                </div>
+              </div>
+
+              <div id="codingCustomStdinWrap" class="rn-custom-stdin rn-hidden">
+                <label for="codingCustomStdinInput">Custom Standard Input (stdin):</label>
+                <textarea id="codingCustomStdinInput" rows="2" placeholder="Enter custom stdin for Run Code..."></textarea>
+              </div>
+
+              <div class="rn-monaco-wrap">
+                <div id="monacoEditorMount" class="rn-monaco-mount"></div>
+                <textarea id="codingFallbackTextarea" class="rn-monaco-fallback rn-hidden"
+                  spellcheck="false" aria-label="Code Editor"></textarea>
+              </div>
+
+              <!-- Bottom Panel: Console, Test Cases, Errors, Metrics -->
+              <div class="rn-coding-console">
+                <div class="rn-console-tabs">
+                  <button type="button" class="rn-console-tab active" data-console-tab="output">Output Console</button>
+                  <button type="button" class="rn-console-tab" data-console-tab="tests">Test Case Results</button>
+                  <button type="button" class="rn-console-tab" data-console-tab="errors">Errors</button>
+                  <button type="button" class="rn-console-tab" data-console-tab="metrics">Time &amp; Memory</button>
+                </div>
+                <div id="codingConsoleBody" class="rn-console-body"></div>
+              </div>
             </div>
           </div>
         </div>

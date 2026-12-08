@@ -1,9 +1,10 @@
 /**
- * Shared client helper for calling the Rohil NextGen Assessment Evaluator Cloudflare Worker.
- * Never embeds credentials, admin keys, or answer keys.
+ * Shared client helper for calling the Rohil NextGen Assessment Evaluator Cloudflare Worker
+ * (`/evaluate`, `/code/compilers`, `/code/run`, `/code/submit`).
+ * Never embeds credentials, admin keys, provider API keys, or answer keys.
  */
 
-const DEFAULT_TIMEOUT_MS = 15_000;
+const DEFAULT_TIMEOUT_MS = 20_000;
 
 /**
  * Resolves the configured Cloudflare Worker `/evaluate` endpoint URL from page metadata
@@ -23,49 +24,43 @@ export function getEvaluatorEndpoint() {
 }
 
 /**
- * Calls `POST /evaluate` on the Cloudflare Worker with `{ attemptId }` and the user's Firebase ID token.
- * @param {string} attemptId
- * @param {string} idToken
- * @param {{ fetchFn?: typeof fetch, endpoint?: string, timeoutMs?: number }} [options]
+ * Derives a Worker route URL sharing the same origin/base as `/evaluate`.
  */
-export async function requestAttemptEvaluation(attemptId, idToken, options = {}) {
-  const cleanId = String(attemptId || "").trim();
-  if (!cleanId) {
-    const err = new Error("Missing attemptId for evaluation.");
-    err.code = "INVALID_ATTEMPT_ID";
-    throw err;
-  }
+export function buildWorkerRouteUrl(routePath, baseOverride = "") {
+  const endpoint = String(baseOverride || getEvaluatorEndpoint()).trim();
+  if (!endpoint) return "";
+  const cleanBase = endpoint.replace(/\/evaluate\/?$/, "");
+  const cleanRoute = routePath.startsWith("/") ? routePath : `/${routePath}`;
+  return `${cleanBase}${cleanRoute}`;
+}
+
+async function callWorkerApi(routeUrl, { method = "POST", idToken, body = null, fetchFn = fetch, timeoutMs = DEFAULT_TIMEOUT_MS }) {
   if (!idToken) {
-    const err = new Error("Missing Firebase ID token for evaluation.");
+    const err = new Error("Missing Firebase ID token.");
     err.code = "MISSING_ID_TOKEN";
     throw err;
   }
-
-  const endpoint = String(options.endpoint ?? getEvaluatorEndpoint()).trim();
-  if (!endpoint) {
-    const err = new Error(
-      "Automatic evaluator endpoint is not configured yet. Your submission is safely saved as Pending Evaluation."
-    );
+  if (!routeUrl) {
+    const err = new Error("Assessment evaluator Worker URL is not configured yet.");
     err.code = "EVALUATOR_NOT_CONFIGURED";
     throw err;
   }
 
-  const fetchImpl = options.fetchFn || fetch;
-  const timeoutMs = Number(options.timeoutMs) || DEFAULT_TIMEOUT_MS;
   const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
   const timerId = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
 
   try {
-    const resp = await fetchImpl(endpoint, {
-      method: "POST",
+    const init = {
+      method,
       headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${idToken}`
+        Authorization: `Bearer ${idToken}`,
+        ...(body !== null ? { "Content-Type": "application/json" } : {})
       },
-      body: JSON.stringify({ attemptId: cleanId }),
+      ...(body !== null ? { body: JSON.stringify(body) } : {}),
       ...(controller ? { signal: controller.signal } : {})
-    });
+    };
 
+    const resp = await fetchFn(routeUrl, init);
     let data = null;
     try {
       data = await resp.json();
@@ -74,21 +69,96 @@ export async function requestAttemptEvaluation(attemptId, idToken, options = {})
     }
 
     if (!resp.ok || !data?.ok) {
-      const err = new Error(data?.error || `Evaluation request failed (HTTP ${resp.status}).`);
+      const retryHeader = resp.headers?.get?.("Retry-After");
+      const retryAfterSec =
+        typeof data?.retryAfterSec === "number"
+          ? data.retryAfterSec
+          : retryHeader && Number.isFinite(Number(retryHeader))
+            ? Number(retryHeader)
+            : null;
+      const err = new Error(data?.error || `Worker request failed (HTTP ${resp.status}).`);
       err.code = data?.code || `HTTP_${resp.status}`;
       err.status = resp.status;
+      err.retryAfterSec = retryAfterSec;
       throw err;
     }
 
     return data;
   } catch (err) {
     if (err?.name === "AbortError") {
-      const timeoutErr = new Error("Evaluation request timed out. Please click Retry Evaluation.");
+      const timeoutErr = new Error("Request timed out waiting for the execution service. Your work is preserved safely.");
       timeoutErr.code = "EVALUATION_TIMEOUT";
+      timeoutErr.retryAfterSec = 3;
       throw timeoutErr;
     }
     throw err;
   } finally {
     if (timerId) clearTimeout(timerId);
   }
+}
+
+export async function requestAttemptEvaluation(attemptId, idToken, options = {}) {
+  const cleanId = String(attemptId || "").trim();
+  if (!cleanId) {
+    const err = new Error("Missing attemptId for evaluation.");
+    err.code = "INVALID_ATTEMPT_ID";
+    throw err;
+  }
+  const url = String(options.endpoint ?? getEvaluatorEndpoint()).trim();
+  return callWorkerApi(url, {
+    method: "POST",
+    idToken,
+    body: { attemptId: cleanId },
+    fetchFn: options.fetchFn,
+    timeoutMs: options.timeoutMs
+  });
+}
+
+export async function fetchSupportedCompilers(idToken, questionId = "", options = {}) {
+  const baseUrl = buildWorkerRouteUrl("/code/compilers", options.endpoint);
+  if (!baseUrl) {
+    const err = new Error("Coding compiler service endpoint is not configured yet.");
+    err.code = "EVALUATOR_NOT_CONFIGURED";
+    throw err;
+  }
+  const url = questionId ? `${baseUrl}?questionId=${encodeURIComponent(questionId)}` : baseUrl;
+  return callWorkerApi(url, {
+    method: "GET",
+    idToken,
+    body: null,
+    fetchFn: options.fetchFn,
+    timeoutMs: options.timeoutMs
+  });
+}
+
+export async function runCodingSandbox(payload, idToken, options = {}) {
+  const url = buildWorkerRouteUrl("/code/run", options.endpoint);
+  return callWorkerApi(url, {
+    method: "POST",
+    idToken,
+    body: {
+      codingQuestionId: payload.codingQuestionId,
+      compiler: payload.compiler,
+      sourceCode: payload.sourceCode,
+      ...(typeof payload.customInput === "string" ? { customInput: payload.customInput } : {})
+    },
+    fetchFn: options.fetchFn,
+    timeoutMs: options.timeoutMs || 25_000
+  });
+}
+
+export async function submitCodingSolution(payload, idToken, options = {}) {
+  const url = buildWorkerRouteUrl("/code/submit", options.endpoint);
+  return callWorkerApi(url, {
+    method: "POST",
+    idToken,
+    body: {
+      attemptId: payload.attemptId,
+      codingQuestionId: payload.codingQuestionId,
+      compiler: payload.compiler,
+      sourceCode: payload.sourceCode
+    },
+    fetchFn: options.fetchFn,
+    timeoutMs: options.timeoutMs || 25_000
+  });
 }

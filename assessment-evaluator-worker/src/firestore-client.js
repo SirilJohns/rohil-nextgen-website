@@ -25,6 +25,11 @@ export function buildDocumentPath(projectId, databaseId = "(default)", collectio
   return `projects/${projectId}/databases/${databaseId}/documents/${collectionName}/${docId}`;
 }
 
+export function extractDocIdFromPath(docPath) {
+  const parts = String(docPath || "").split("/");
+  return parts[parts.length - 1] || "";
+}
+
 function buildDocumentsBaseUrl(projectId, databaseId = "(default)") {
   return `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/databases/${encodeURIComponent(databaseId)}/documents`;
 }
@@ -234,4 +239,70 @@ export async function rollbackTransaction(projectId, databaseId, transaction, ac
     },
     body: JSON.stringify({ transaction })
   }).catch(() => {});
+}
+
+/**
+ * Generic atomic commit helper supporting multiple document updates/deletes + REQUEST_TIME transforms
+ * inside an active Firestore REST transaction.
+ */
+export async function commitTransactionWrites(
+  projectId,
+  databaseId,
+  transaction,
+  writes,
+  accessToken,
+  fetchFn = fetch
+) {
+  const url = `${buildDocumentsBaseUrl(projectId, databaseId)}:commit`;
+  const resp = await fetchFn(url, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ transaction, writes })
+  });
+
+  if (resp.status === 409) {
+    throw new FirestoreConflictError("Concurrent update conflict during Firestore commit.");
+  }
+  if (!resp.ok) {
+    const errText = await resp.text().catch(() => "");
+    if (/ABORTED|FAILED_PRECONDITION/i.test(errText)) {
+      throw new FirestoreConflictError("Firestore transaction contention detected.");
+    }
+    throw new FirestoreRequestError(`Firestore commit failed (${resp.status}).`, 502);
+  }
+  return resp.json();
+}
+
+export function buildUpsertWriteOp(docPath, plainFields, { expectedUpdateTime = null, serverTimeFields = [], requireMissing = false } = {}) {
+  const fields = {};
+  for (const [k, v] of Object.entries(plainFields)) {
+    fields[k] = encodeFirestoreValue(v);
+  }
+
+  const writeOp = {
+    update: { name: docPath, fields },
+    updateMask: { fieldPaths: Object.keys(fields) }
+  };
+
+  if (serverTimeFields.length > 0) {
+    writeOp.updateTransforms = serverTimeFields.map((fieldPath) => ({
+      fieldPath,
+      setToServerValue: "REQUEST_TIME"
+    }));
+  }
+
+  if (requireMissing) {
+    writeOp.currentDocument = { exists: false };
+  } else if (expectedUpdateTime) {
+    writeOp.currentDocument = { updateTime: expectedUpdateTime };
+  }
+
+  return writeOp;
+}
+
+export function buildDeleteWriteOp(docPath) {
+  return { delete: docPath };
 }

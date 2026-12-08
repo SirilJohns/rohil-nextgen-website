@@ -170,26 +170,111 @@ export function evaluateSubmittedAttempt(
   };
 }
 
+function round2(n) {
+  return Math.round(Number(n || 0) * 100) / 100;
+}
+
+/**
+ * Combines MCQ evaluation metrics with server-graded coding submission totals.
+ * Preserves pure MCQ compatibility when no codingQuestionIds are assigned.
+ */
+export function computeCombinedAttemptMetrics(mcqEval, codingQuestionIds = [], codingQuestionDocsById = new Map(), codingSubDocsById = new Map()) {
+  const uniqueCodingIds = [...new Set((Array.isArray(codingQuestionIds) ? codingQuestionIds : []).map((id) => String(id || "").trim()).filter(Boolean))];
+  const mcqScore = round2(mcqEval.score ?? 0);
+  const mcqMaxScore = round2(mcqEval.maxScore ?? 0);
+
+  if (!uniqueCodingIds.length) {
+    const pct = mcqMaxScore > 0 ? round2((mcqScore / mcqMaxScore) * 100) : 0;
+    return {
+      ...mcqEval,
+      assessmentFormat: "mcq",
+      mcqScore,
+      mcqMaxScore,
+      codingScore: 0,
+      codingMaxScore: 0,
+      codingPassedCases: 0,
+      codingTotalCases: 0,
+      codingSubmittedCount: 0,
+      score: mcqScore,
+      maxScore: mcqMaxScore,
+      percentage: pct
+    };
+  }
+
+  let codingScore = 0;
+  let codingMaxScore = 0;
+  let codingPassedCases = 0;
+  let codingTotalCases = 0;
+  let codingSubmittedCount = 0;
+
+  for (const cqId of uniqueCodingIds) {
+    const qDoc = codingQuestionDocsById.get(cqId) || null;
+    const subDoc = codingSubDocsById.get(cqId) || null;
+    const qMax = typeof qDoc?.marks === "number" && qDoc.marks > 0 ? qDoc.marks : 10;
+    codingMaxScore = round2(codingMaxScore + qMax);
+
+    if (subDoc && subDoc.status && subDoc.status !== "evaluating") {
+      codingSubmittedCount += 1;
+      const earned = typeof subDoc.score === "number" && Number.isFinite(subDoc.score) ? Math.min(qMax, Math.max(0, subDoc.score)) : 0;
+      codingScore = round2(codingScore + earned);
+      codingPassedCases += Number(subDoc.passedCount) || 0;
+      codingTotalCases += Number(subDoc.totalCases) || 0;
+    }
+  }
+
+  const combinedScore = round2(mcqScore + codingScore);
+  const combinedMax = round2(mcqMaxScore + codingMaxScore);
+  const combinedPct = combinedMax > 0 ? round2((combinedScore / combinedMax) * 100) : 0;
+
+  return {
+    ...mcqEval,
+    assessmentFormat: "combined",
+    mcqScore,
+    mcqMaxScore,
+    codingScore,
+    codingMaxScore,
+    codingPassedCases,
+    codingTotalCases,
+    codingSubmittedCount,
+    score: combinedScore,
+    maxScore: combinedMax,
+    percentage: combinedPct
+  };
+}
+
 /**
  * Strips any answers, questionIds, or internal data before returning API responses.
- * Students and responses NEVER receive answer keys.
+ * Students and responses NEVER receive answer keys or hidden test cases.
  */
 export function buildSafeEvaluationResponse(attemptId, evaluation, { alreadyEvaluated = false } = {}) {
+  const safeEval = {
+    status: "evaluated",
+    assessmentFormat: evaluation.assessmentFormat || (Array.isArray(evaluation.codingQuestionIds) && evaluation.codingQuestionIds.length ? "combined" : "mcq"),
+    score: evaluation.score ?? 0,
+    maxScore: evaluation.maxScore ?? 0,
+    percentage: evaluation.percentage ?? 0,
+    correctCount: evaluation.correctCount ?? 0,
+    incorrectCount: evaluation.incorrectCount ?? 0,
+    answeredCount: evaluation.answeredCount ?? 0,
+    unansweredCount: evaluation.unansweredCount ?? 0,
+    totalQuestions: evaluation.totalQuestions ?? 0,
+    durationSeconds: evaluation.durationSeconds ?? 0
+  };
+
+  if (safeEval.assessmentFormat === "combined" || typeof evaluation.codingMaxScore === "number") {
+    safeEval.mcqScore = evaluation.mcqScore ?? 0;
+    safeEval.mcqMaxScore = evaluation.mcqMaxScore ?? 0;
+    safeEval.codingScore = evaluation.codingScore ?? 0;
+    safeEval.codingMaxScore = evaluation.codingMaxScore ?? 0;
+    safeEval.codingPassedCases = evaluation.codingPassedCases ?? 0;
+    safeEval.codingTotalCases = evaluation.codingTotalCases ?? 0;
+    safeEval.codingSubmittedCount = evaluation.codingSubmittedCount ?? 0;
+  }
+
   return {
     ok: true,
     attemptId,
     alreadyEvaluated: Boolean(alreadyEvaluated),
-    evaluation: {
-      status: "evaluated",
-      score: evaluation.score ?? 0,
-      maxScore: evaluation.maxScore ?? 0,
-      percentage: evaluation.percentage ?? 0,
-      correctCount: evaluation.correctCount ?? 0,
-      incorrectCount: evaluation.incorrectCount ?? 0,
-      answeredCount: evaluation.answeredCount ?? 0,
-      unansweredCount: evaluation.unansweredCount ?? 0,
-      totalQuestions: evaluation.totalQuestions ?? 0,
-      durationSeconds: evaluation.durationSeconds ?? 0
-    }
+    evaluation: safeEval
   };
 }

@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /New%20folder/
 
 Sitemap: https://www.rohilnextgen.com/sitemap.xml

@@ -8,7 +8,7 @@
   <meta name="description"
     content="Authorized Administrator Dashboard for managing Rohil NextGen Assessment students, performance, and reports." />
   <meta name="robots" content="noindex, nofollow" />
-  <meta name="rn-evaluator-endpoint" content="" />
+  <meta name="rn-evaluator-endpoint" content="https://rohil-nextgen-assessment-evaluator.rohil-nextgen.workers.dev/evaluate" />
   <link rel="icon" type="image/webp" href="./optimized-images/rohil_nextgen-removebg-preview.webp" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
@@ -267,6 +267,16 @@
           <div id="questionsPermissionNotice" class="rn-alert rn-alert-warning rn-hidden" role="status"></div>
           <div id="questionsLoadingBanner" class="rn-alert rn-alert-info rn-hidden" role="status"></div>
 
+          <!-- Question Mode Switcher (MCQ vs Coding Challenges) -->
+          <div class="rn-q-mode-bar" role="group" aria-label="Question Management Mode">
+            <button type="button" id="qModeMcqBtn" class="rn-btn rn-btn-primary" data-q-mode="mcq">
+              <i class="fas fa-list-check" aria-hidden="true"></i> MCQ Questions
+            </button>
+            <button type="button" id="qModeCodingBtn" class="rn-btn rn-btn-secondary" data-q-mode="coding">
+              <i class="fas fa-code" aria-hidden="true"></i> Coding Questions (OnlineCompiler.io)
+            </button>
+          </div>
+
           <!-- Selected Course Breadcrumb & Back Navigation -->
           <div id="qSelectedCourseBar" class="rn-q-breadcrumb-bar rn-hidden">
             <div class="rn-q-breadcrumb-trail">
@@ -341,6 +351,9 @@
                 </button>
                 <button type="button" id="openAddQuestionBtn" class="rn-btn rn-btn-primary">
                   <i class="fas fa-plus" aria-hidden="true"></i> Add Question
+                </button>
+                <button type="button" id="openAddCodingQuestionBtn" class="rn-btn rn-btn-primary rn-hidden">
+                  <i class="fas fa-code" aria-hidden="true"></i> Add Coding Question
                 </button>
               </div>
             </div>
@@ -646,6 +659,141 @@
             <i class="fas fa-cloud-arrow-up" aria-hidden="true"></i> Upload Valid Questions
           </button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Edit Coding Question Modal -->
+  <div id="codingEditorModal" class="rn-modal-backdrop rn-hidden" role="dialog" aria-modal="true"
+    aria-labelledby="codingEditorTitle">
+    <div class="rn-modal-panel">
+      <div class="rn-modal-head">
+        <div>
+          <h3 id="codingEditorTitle">Add Coding Question</h3>
+          <p style="font-size: 0.84rem; color: var(--rn-muted);">
+            Problem metadata &amp; sample cases save to <code>codingQuestions</code> and hidden test cases save
+            atomically to <code>codingQuestionKeys</code>.
+          </p>
+        </div>
+        <button type="button" id="closeCodingEditorBtn" class="rn-btn rn-btn-secondary rn-btn-sm">
+          <i class="fas fa-times" aria-hidden="true"></i> Close
+        </button>
+      </div>
+      <div class="rn-modal-body">
+        <div id="codingEditorError" class="rn-alert rn-alert-error rn-hidden" role="alert"></div>
+        <form id="codingEditorForm" novalidate>
+          <input type="hidden" id="cqEditId" value="" />
+          <div class="rn-modal-form-grid">
+            <div class="rn-form-group">
+              <label for="cqCourse">Course <span class="rn-required">*</span></label>
+              <select id="cqCourse" class="rn-control" required></select>
+            </div>
+            <div class="rn-form-group">
+              <label for="cqLevel">Assessment Level <span class="rn-required">*</span></label>
+              <select id="cqLevel" class="rn-control" required>
+                <option value="basic">Basic (3 Coding targets)</option>
+                <option value="intermediate">Intermediate (3 Coding targets)</option>
+                <option value="advanced">Advanced (3 Coding targets)</option>
+              </select>
+            </div>
+            <div class="rn-form-group">
+              <label for="cqNumber">Coding Question # <span class="rn-required">*</span></label>
+              <input type="number" id="cqNumber" class="rn-control" min="1" step="1" required />
+            </div>
+            <div class="rn-form-group">
+              <label for="cqMarks">Marks <span class="rn-required">*</span></label>
+              <input type="number" id="cqMarks" class="rn-control" min="1" step="1" value="10" required />
+            </div>
+            <div class="rn-form-group">
+              <label for="cqCpuLimit">CPU Time Limit (sec)</label>
+              <input type="number" id="cqCpuLimit" class="rn-control" min="1" step="1" value="5" />
+            </div>
+            <div class="rn-form-group">
+              <label for="cqMemoryLimit">Memory Limit (MB)</label>
+              <input type="number" id="cqMemoryLimit" class="rn-control" min="16" step="16" value="256" />
+            </div>
+            <div class="rn-form-group">
+              <label for="cqTitle">Problem Title <span class="rn-required">*</span></label>
+              <input type="text" id="cqTitle" class="rn-control" placeholder="e.g., Sum of Two Numbers" required />
+            </div>
+            <div class="rn-form-group">
+              <label for="cqStatus">Status <span class="rn-required">*</span></label>
+              <select id="cqStatus" class="rn-control" required>
+                <option value="true">Active</option>
+                <option value="false">Inactive</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="rn-form-group">
+            <label for="cqDescription">Problem Statement <span class="rn-required">*</span></label>
+            <textarea id="cqDescription" class="rn-control rn-textarea" rows="4"
+              placeholder="Describe the programming task, requirements, and expected behavior..." required></textarea>
+          </div>
+
+          <div class="rn-modal-form-grid">
+            <div class="rn-form-group">
+              <label for="cqInputFormat">Input Format</label>
+              <textarea id="cqInputFormat" class="rn-control rn-textarea" rows="2"
+                placeholder="Describe standard input format..."></textarea>
+            </div>
+            <div class="rn-form-group">
+              <label for="cqOutputFormat">Output Format</label>
+              <textarea id="cqOutputFormat" class="rn-control rn-textarea" rows="2"
+                placeholder="Describe expected output format..."></textarea>
+            </div>
+          </div>
+
+          <div class="rn-form-group">
+            <label for="cqConstraints">Constraints</label>
+            <textarea id="cqConstraints" class="rn-control rn-textarea" rows="2"
+              placeholder="e.g., 1 <= N <= 10^5"></textarea>
+          </div>
+
+          <div class="rn-form-group">
+            <label for="cqAllowedCompilers">Allowed Programming Compilers (Leave unchecked &amp; blank to allow all configured OnlineCompiler languages)</label>
+            <div id="cqAllowedCompilersChecklist" class="rn-compilers-checklist"></div>
+            <input type="text" id="cqAllowedCompilers" class="rn-control"
+              placeholder="Optional extra comma-separated compiler IDs (e.g., java-17, python-3.12)" />
+          </div>
+
+          <!-- Sample Test Cases (Visible to Students) -->
+          <div class="rn-cases-section">
+            <div class="rn-cases-head">
+              <div>
+                <strong>Sample Test Cases (Public)</strong>
+                <div style="font-size: 0.8rem; color: var(--rn-muted);">Minimum 1 sample test case required (combined
+                  sample + hidden total max 32 for OnlineCompiler.io Free Plan).</div>
+              </div>
+              <button type="button" id="cqAddSampleCaseBtn" class="rn-btn rn-btn-secondary rn-btn-sm">
+                <i class="fas fa-plus" aria-hidden="true"></i> Add Sample Case
+              </button>
+            </div>
+            <div id="cqSampleCasesList" class="rn-cases-list"></div>
+          </div>
+
+          <!-- Hidden Test Cases (Private in codingQuestionKeys) -->
+          <div class="rn-cases-section">
+            <div class="rn-cases-head">
+              <div>
+                <strong>Hidden Evaluation Test Cases (Private)</strong>
+                <div style="font-size: 0.8rem; color: var(--rn-muted);">Stored strictly in <code>codingQuestionKeys</code>;
+                  never exposed to students. Minimum 1 required.</div>
+              </div>
+              <button type="button" id="cqAddHiddenCaseBtn" class="rn-btn rn-btn-secondary rn-btn-sm">
+                <i class="fas fa-plus" aria-hidden="true"></i> Add Hidden Case
+              </button>
+            </div>
+            <div id="cqHiddenCasesList" class="rn-cases-list"></div>
+          </div>
+
+          <div class="rn-modal-actions">
+            <button type="button" id="cancelCodingEditorBtn" class="rn-btn rn-btn-secondary">Cancel</button>
+            <button type="submit" id="saveCodingQuestionBtn" class="rn-btn rn-btn-primary">
+              <i class="fas fa-floppy-disk" aria-hidden="true"></i> Save Coding Question
+            </button>
+          </div>
+        </form>
       </div>
     </div>
   </div>

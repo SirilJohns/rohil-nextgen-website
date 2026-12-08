@@ -14,11 +14,13 @@ import {
   getStudentProfile,
   getCoursesWithMetadata,
   getAssessmentQuestions,
+  getCodingQuestions,
   submitAssessmentAttempt,
   getStudentAttempts,
   subscribeToAttemptResult
 } from "./firestore-service.js";
 import { requestAttemptEvaluation } from "./evaluator-client.js";
+import { createCodingWorkspaceController } from "./coding-workspace.js";
 
 const QUESTION_DURATION_SECONDS = 60;
 
@@ -30,6 +32,9 @@ const state = {
   selectedLevel: "basic",
   attempts: [],
   questions: [],
+  codingQuestions: [],
+  activeAttemptId: null,
+  codingController: null,
   currentQuestionIndex: 0,
   answers: {},
   questionTimers: {},
@@ -136,7 +141,7 @@ function showRetryBar(message) {
 
 function setActiveSection(sectionId) {
   state.activeView = sectionId;
-  ["authLoadingSection", "authSection", "dashboardSection", "quizSection", "resultSection"].forEach((id) => {
+  ["authLoadingSection", "authSection", "dashboardSection", "quizSection", "codingSection", "resultSection"].forEach((id) => {
     const el = $(id);
     if (el) el.classList.toggle("rn-hidden", id !== sectionId);
   });
@@ -345,7 +350,7 @@ function renderLevelCards() {
       return `
         <button type="button" class="rn-level-card${isSelected ? " selected" : ""}" data-level-id="${escapeHtml(lvl.id)}">
           <div class="rn-level-name">${escapeHtml(lvl.label)}</div>
-          <div class="rn-level-count">${lvl.questionCount} Questions · ${lvl.timePerQuestionSec}s / question</div>
+          <div class="rn-level-count">${lvl.questionCount} MCQ + ${lvl.codingQuestionCount || 3} Coding</div>
           <div class="rn-level-desc">${escapeHtml(lvl.description)}</div>
         </button>
       `;
@@ -368,7 +373,7 @@ function updateSelectedAssessmentSummary() {
   const labelEl = $("selectedAssessmentLabel");
   if (labelEl) {
     labelEl.textContent = course
-      ? `${course.title} — ${level.label} (${level.questionCount} Questions, ${level.timePerQuestionSec}s per question)`
+      ? `${course.title} — ${level.label} (${level.questionCount} MCQ + ${level.codingQuestionCount || 3} Coding)`
       : "No active registered course available";
   }
 }
@@ -397,8 +402,21 @@ function renderAttemptsHistory() {
           ? new Date(attempt.startedAtIso).toLocaleString()
           : "Just now";
       const evaluated = isAttemptEvaluated(attempt);
+      const isCombined = attempt.assessmentFormat === "combined" || (Array.isArray(attempt.codingQuestionIds) && attempt.codingQuestionIds.length > 0);
       const maxScore = typeof attempt.maxScore === "number" ? attempt.maxScore : (attempt.totalQuestions ?? 0);
-      const scoreText = evaluated && typeof attempt.score === "number" ? `${attempt.score} / ${maxScore}` : "Pending";
+      const combinedScoreText = evaluated && typeof attempt.score === "number" ? `${attempt.score} / ${maxScore}` : "Pending";
+      const mcqText = evaluated
+        ? isCombined && typeof attempt.mcqScore === "number"
+          ? `${attempt.mcqScore} / ${attempt.mcqMaxScore ?? attempt.totalQuestions ?? 0}`
+          : `${attempt.score ?? 0} / ${attempt.maxScore ?? attempt.totalQuestions ?? 0}`
+        : "Pending";
+      const codingText = isCombined
+        ? typeof attempt.codingScore === "number"
+          ? `${attempt.codingScore} / ${attempt.codingMaxScore ?? 30}`
+          : evaluated
+            ? `0 / ${attempt.codingMaxScore ?? 30}`
+            : "Pending"
+        : "—";
       const pctVal =
         typeof attempt.percentage === "number"
           ? attempt.percentage
@@ -406,10 +424,6 @@ function renderAttemptsHistory() {
             ? Math.round((attempt.score / maxScore) * 10000) / 100
             : null;
       const pctText = evaluated && pctVal !== null ? `${Math.round(pctVal * 100) / 100}%` : "Pending";
-      const correctIncorrectText =
-        evaluated && typeof attempt.correctCount === "number" && typeof attempt.incorrectCount === "number"
-          ? `${attempt.correctCount} / ${attempt.incorrectCount}`
-          : "Pending";
       const statusBadge = evaluated
         ? '<span class="rn-status-badge evaluated">Evaluated</span>'
         : '<span class="rn-status-badge pending">Pending Evaluation</span>';
@@ -418,9 +432,10 @@ function renderAttemptsHistory() {
         <tr>
           <td>${escapeHtml(attempt.courseTitle || attempt.courseId)}</td>
           <td>${escapeHtml(ASSESSMENT_LEVELS[attempt.level]?.label || attempt.level)}</td>
-          <td>${escapeHtml(scoreText)}</td>
+          <td>${escapeHtml(mcqText)}</td>
+          <td>${escapeHtml(codingText)}</td>
+          <td>${escapeHtml(combinedScoreText)}</td>
           <td>${escapeHtml(pctText)}</td>
-          <td>${escapeHtml(correctIncorrectText)}</td>
           <td>${statusBadge}</td>
           <td>${escapeHtml(dateStr)}</td>
         </tr>
@@ -598,7 +613,14 @@ function openSubmitConfirmation() {
   const total = state.questions.length;
   const answered = Object.keys(state.answers).length;
   const unanswered = Math.max(0, total - answered);
-  textEl.textContent = `You have answered ${answered} of ${total} questions (${unanswered} unanswered). Once submitted, your responses will be recorded and cannot be edited.`;
+  const hasCoding = state.codingQuestions.length > 0;
+  textEl.textContent = hasCoding
+    ? `You have answered ${answered} of ${total} MCQ questions (${unanswered} unanswered). Once saved, your MCQ responses cannot be edited and you will enter the ${state.codingQuestions.length}-problem Coding Assessment.`
+    : `You have answered ${answered} of ${total} questions (${unanswered} unanswered). Once submitted, your responses will be recorded and cannot be edited.`;
+  const confirmBtn = $("confirmSubmitBtn");
+  if (confirmBtn) {
+    confirmBtn.textContent = hasCoding ? "Save MCQ & Start Coding" : "Confirm & Submit";
+  }
   modal.classList.remove("rn-hidden");
 }
 
@@ -735,6 +757,7 @@ async function finalizeAndSubmitAssessment(autoSubmitted = false) {
     const elapsedSeconds = Math.max(1, Math.round((Date.now() - state.quizStartedEpochMs) / 1000));
 
     stopAttemptListener();
+    const hasCoding = state.codingQuestions.length > 0;
     const result = await submitAssessmentAttempt({
       studentUid: state.user.uid,
       studentName: state.profile?.fullName || state.user.displayName || "Student",
@@ -746,46 +769,29 @@ async function finalizeAndSubmitAssessment(autoSubmitted = false) {
       answeredCount,
       answers: state.answers,
       questionIds: state.questions.map((q) => q.id),
+      ...(hasCoding
+        ? {
+            assessmentFormat: "combined",
+            codingQuestionIds: state.codingQuestions.map((q) => q.id)
+          }
+        : {}),
       durationSeconds: elapsedSeconds,
       startedAtIso: state.quizStartedAtIso
     });
 
-    state.lastResult = { ...result, autoSubmitted };
-    state.attemptEvalState = isAttemptEvaluated(result) ? "evaluated" : "evaluating";
-    state.attemptEvalError = "";
-    renderResultSummary();
-    setActiveSection("resultSection");
-    await refreshStudentAttempts();
+    state.activeAttemptId = result.attemptId;
 
-    if (!isAttemptEvaluated(result) && result.attemptId) {
-      state.attemptUnsubscribe = subscribeToAttemptResult(
-        result.attemptId,
-        async (updated) => {
-          if (!state.user || state.lastResult?.attemptId !== (updated.attemptId || result.attemptId)) return;
-          const wasEvaluated = isAttemptEvaluated(state.lastResult);
-          state.lastResult = {
-            ...state.lastResult,
-            ...updated,
-            attemptId: updated.attemptId || result.attemptId,
-            autoSubmitted
-          };
-          if (isAttemptEvaluated(state.lastResult)) {
-            state.attemptEvalState = "evaluated";
-            state.attemptEvalError = "";
-          }
-          renderResultSummary();
-          if (!wasEvaluated && isAttemptEvaluated(state.lastResult)) {
-            await refreshStudentAttempts();
-          }
-        },
-        (err) => {
-          console.warn("Unable to listen for live evaluation update:", err?.code || err?.message);
-        }
-      );
-
-      // Fire Cloudflare Worker /evaluate request with only attemptId
-      triggerWorkerEvaluationForResult(result.attemptId);
+    if (hasCoding && state.codingController) {
+      setActiveSection("codingSection");
+      await state.codingController.openWorkspace({
+        questions: state.codingQuestions,
+        existingSubmissions: []
+      });
+      await refreshStudentAttempts();
+      return;
     }
+
+    enterResultEvaluationPhase(result, autoSubmitted);
   } catch (err) {
     const errMsg = formatFirebaseError(err);
     showBanner($("quizErrorBanner"), "error", errMsg);
@@ -854,18 +860,38 @@ function renderResultSummary() {
     if ($("resultHeroPctText")) $("resultHeroPctText").textContent = `${pctVal}%`;
     if ($("resultHeroProgressFill")) $("resultHeroProgressFill").style.width = `${clampedPct}%`;
 
-    grid.innerHTML = `
-      <div class="rn-result-stat"><span>Course Name</span><strong>${escapeHtml(res.courseTitle)}</strong></div>
-      <div class="rn-result-stat"><span>Assessment Level</span><strong>${escapeHtml(levelLabel)}</strong></div>
-      <div class="rn-result-stat"><span>Score</span><strong>${escapeHtml(scoreVal)}</strong></div>
-      <div class="rn-result-stat"><span>Maximum Marks</span><strong>${escapeHtml(maxScore)}</strong></div>
-      <div class="rn-result-stat"><span>Percentage</span><strong>${escapeHtml(pctVal)}%</strong></div>
-      <div class="rn-result-stat"><span>Correct Answers</span><strong>${escapeHtml(correctCount)}</strong></div>
-      <div class="rn-result-stat"><span>Incorrect Answers</span><strong>${escapeHtml(incorrectCount)}</strong></div>
-      <div class="rn-result-stat"><span>Unanswered Questions</span><strong>${escapeHtml(unanswered)}</strong></div>
-      <div class="rn-result-stat"><span>Time Taken</span><strong>${escapeHtml(durationLabel)}</strong></div>
-      <div class="rn-result-stat"><span>Evaluation Status</span><strong><span class="rn-status-badge evaluated">Evaluated</span></strong></div>
-    `;
+    const isCombined = res.assessmentFormat === "combined" || (Array.isArray(res.codingQuestionIds) && res.codingQuestionIds.length > 0) || typeof res.codingMaxScore === "number";
+    const codingPassed = typeof res.codingPassedCases === "number" ? res.codingPassedCases : 0;
+    const codingTotal = typeof res.codingTotalCases === "number" ? res.codingTotalCases : 0;
+    const codingFailed = Math.max(0, codingTotal - codingPassed);
+
+    grid.innerHTML = isCombined
+      ? `
+        <div class="rn-result-stat"><span>Course Name</span><strong>${escapeHtml(res.courseTitle)}</strong></div>
+        <div class="rn-result-stat"><span>Assessment Level</span><strong>${escapeHtml(levelLabel)}</strong></div>
+        <div class="rn-result-stat"><span>MCQ Score</span><strong>${escapeHtml(res.mcqScore ?? 0)} / ${escapeHtml(res.mcqMaxScore ?? totalQ)}</strong></div>
+        <div class="rn-result-stat"><span>Coding Score</span><strong>${escapeHtml(res.codingScore ?? 0)} / ${escapeHtml(res.codingMaxScore ?? 30)}</strong></div>
+        <div class="rn-result-stat"><span>Combined Score</span><strong>${escapeHtml(scoreVal)}</strong></div>
+        <div class="rn-result-stat"><span>Maximum Marks</span><strong>${escapeHtml(maxScore)}</strong></div>
+        <div class="rn-result-stat"><span>Percentage</span><strong>${escapeHtml(pctVal)}%</strong></div>
+        <div class="rn-result-stat"><span>Test Cases Passed</span><strong>${escapeHtml(codingPassed)}</strong></div>
+        <div class="rn-result-stat"><span>Test Cases Failed</span><strong>${escapeHtml(codingFailed)}</strong></div>
+        <div class="rn-result-stat"><span>MCQ Correct / Incorrect</span><strong>${escapeHtml(correctCount)} / ${escapeHtml(incorrectCount)}</strong></div>
+        <div class="rn-result-stat"><span>Time Taken</span><strong>${escapeHtml(durationLabel)}</strong></div>
+        <div class="rn-result-stat"><span>Evaluation Status</span><strong><span class="rn-status-badge evaluated">Evaluated</span></strong></div>
+      `
+      : `
+        <div class="rn-result-stat"><span>Course Name</span><strong>${escapeHtml(res.courseTitle)}</strong></div>
+        <div class="rn-result-stat"><span>Assessment Level</span><strong>${escapeHtml(levelLabel)}</strong></div>
+        <div class="rn-result-stat"><span>Score</span><strong>${escapeHtml(scoreVal)}</strong></div>
+        <div class="rn-result-stat"><span>Maximum Marks</span><strong>${escapeHtml(maxScore)}</strong></div>
+        <div class="rn-result-stat"><span>Percentage</span><strong>${escapeHtml(pctVal)}%</strong></div>
+        <div class="rn-result-stat"><span>Correct Answers</span><strong>${escapeHtml(correctCount)}</strong></div>
+        <div class="rn-result-stat"><span>Incorrect Answers</span><strong>${escapeHtml(incorrectCount)}</strong></div>
+        <div class="rn-result-stat"><span>Unanswered Questions</span><strong>${escapeHtml(unanswered)}</strong></div>
+        <div class="rn-result-stat"><span>Time Taken</span><strong>${escapeHtml(durationLabel)}</strong></div>
+        <div class="rn-result-stat"><span>Evaluation Status</span><strong><span class="rn-status-badge evaluated">Evaluated</span></strong></div>
+      `;
   } else {
     const isFailed = state.attemptEvalState === "failed";
     if (iconWrap) iconWrap.classList.add("is-pending");
@@ -919,7 +945,10 @@ async function handleStartAssessment() {
   }
 
   try {
-    const questions = await getAssessmentQuestions(registeredCourse.courseId, state.selectedLevel);
+    const [questions, codingQuestions] = await Promise.all([
+      getAssessmentQuestions(registeredCourse.courseId, state.selectedLevel),
+      getCodingQuestions(registeredCourse.courseId, state.selectedLevel).catch(() => [])
+    ]);
     if (!questions.length) {
       const level = ASSESSMENT_LEVELS[state.selectedLevel];
       showBanner(
@@ -931,6 +960,8 @@ async function handleStartAssessment() {
     }
 
     state.questions = questions;
+    state.codingQuestions = codingQuestions;
+    state.activeAttemptId = null;
     state.currentQuestionIndex = 0;
     state.answers = {};
     state.questionTimers = {};
@@ -1213,10 +1244,79 @@ function bindEvents() {
   });
 }
 
+function enterResultEvaluationPhase(result, autoSubmitted = false) {
+  state.codingController?.cleanup();
+  const attemptId = result?.attemptId || result?.id || "";
+  state.lastResult = { ...result, ...(attemptId ? { attemptId } : {}), autoSubmitted };
+  state.attemptEvalState = isAttemptEvaluated(state.lastResult) ? "evaluated" : "evaluating";
+  state.attemptEvalError = "";
+  renderResultSummary();
+  setActiveSection("resultSection");
+  refreshStudentAttempts();
+
+  if (!isAttemptEvaluated(state.lastResult) && attemptId) {
+    state.attemptUnsubscribe = subscribeToAttemptResult(
+      attemptId,
+      async (updated) => {
+        if (!state.user || state.lastResult?.attemptId !== (updated.attemptId || updated.id || attemptId)) return;
+        const wasEvaluated = isAttemptEvaluated(state.lastResult);
+        state.lastResult = {
+          ...state.lastResult,
+          ...updated,
+          attemptId: updated.attemptId || updated.id || attemptId,
+          autoSubmitted
+        };
+        if (isAttemptEvaluated(state.lastResult)) {
+          state.attemptEvalState = "evaluated";
+          state.attemptEvalError = "";
+        }
+        renderResultSummary();
+        if (!wasEvaluated && isAttemptEvaluated(state.lastResult)) {
+          await refreshStudentAttempts();
+        }
+      },
+      (err) => {
+        console.warn("Unable to listen for live evaluation update:", err?.code || err?.message);
+      }
+    );
+
+    triggerWorkerEvaluationForResult(attemptId);
+  }
+}
+
 function initAssessmentModule() {
   populateCourseDropdown();
   bindPasswordToggles();
   bindEvents();
+  state.codingController = createCodingWorkspaceController({
+    getAuthUser: () => state.user,
+    getAttemptId: () => state.activeAttemptId,
+    onCodingSubmitted: () => {
+      refreshStudentAttempts();
+    },
+    onFinishAssessment: () => {
+      if (!state.activeAttemptId) return;
+      const targetAttemptId = state.activeAttemptId;
+      const existing = state.attempts.find((a) => a.attemptId === targetAttemptId || a.id === targetAttemptId);
+      const course = getRegisteredCourse();
+      enterResultEvaluationPhase(
+        existing
+          ? { ...existing, attemptId: existing.attemptId || existing.id || targetAttemptId }
+          : {
+              attemptId: targetAttemptId,
+              courseTitle: course?.title || state.selectedCourseId,
+              level: state.selectedLevel,
+              assessmentFormat: "combined",
+              codingQuestionIds: state.codingQuestions.map((q) => q.id),
+              totalQuestions: state.questions.length,
+              answeredCount: Object.keys(state.answers).length,
+              durationSeconds: Math.max(1, Math.round((Date.now() - state.quizStartedEpochMs) / 1000)),
+              status: "submitted"
+            },
+        state.pendingAutoSubmitted
+      );
+    }
+  });
   setActiveSection("authLoadingSection");
 
   subscribeToAuthState(async (user) => {
@@ -1227,6 +1327,7 @@ function initAssessmentModule() {
 
     stopQuestionTimer();
     stopAttemptListener();
+    state.codingController?.cleanup();
     if (user) {
       await hydrateAuthenticatedDashboard(user);
     } else {
@@ -1234,6 +1335,8 @@ function initAssessmentModule() {
       state.profile = null;
       state.attempts = [];
       state.questions = [];
+      state.codingQuestions = [];
+      state.activeAttemptId = null;
       state.answers = {};
       state.questionTimers = {};
       state.isSubmitModalOpen = false;

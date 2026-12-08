@@ -9,5 +9,6 @@ ALLOWED_ORIGINS = "https://rohilnextgen.com,https://www.rohilnextgen.com,https:/
 
 # IMPORTANT:
 # Never put credentials in wrangler.toml.
-# Set the service account secret using Wrangler:
+# Set the encrypted Cloudflare secrets using Wrangler:
 #   npx wrangler secret put FIREBASE_SERVICE_ACCOUNT_JSON
+#   npx wrangler secret put ONLINECOMPILER_API_KEY

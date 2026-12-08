@@ -25,22 +25,28 @@ export const ASSESSMENT_LEVELS = Object.freeze({
     id: "basic",
     label: "Basic",
     questionCount: 15,
+    codingQuestionCount: 3,
+    codingMarksPerQuestion: 10,
     timePerQuestionSec: 60,
-    description: "Core syntax, concepts, and foundational knowledge."
+    description: "Core syntax, concepts, and foundational knowledge (15 MCQ + 3 Coding)."
   },
   intermediate: {
     id: "intermediate",
     label: "Intermediate",
     questionCount: 15,
+    codingQuestionCount: 3,
+    codingMarksPerQuestion: 10,
     timePerQuestionSec: 60,
-    description: "Applied problem solving, debugging, and practical patterns."
+    description: "Applied problem solving, debugging, and practical patterns (15 MCQ + 3 Coding)."
   },
   advanced: {
     id: "advanced",
     label: "Advanced",
     questionCount: 20,
+    codingQuestionCount: 3,
+    codingMarksPerQuestion: 10,
     timePerQuestionSec: 60,
-    description: "Architecture, optimization, edge cases, and production scenarios."
+    description: "Architecture, optimization, edge cases, and production scenarios (20 MCQ + 3 Coding)."
   }
 });
 
@@ -82,6 +88,8 @@ export const COLLECTIONS = Object.freeze({
   students: "students",
   courses: "courses",
   questions: "questions",
+  codingQuestions: "codingQuestions",
+  codingSubmissions: "codingSubmissions",
   assessmentAttempts: "assessmentAttempts"
 });
 
@@ -214,6 +222,8 @@ export async function submitAssessmentAttempt(attemptPayload) {
     answeredCount,
     answers,
     questionIds,
+    codingQuestionIds,
+    assessmentFormat,
     durationSeconds,
     startedAtIso
   } = attemptPayload;
@@ -239,6 +249,11 @@ export async function submitAssessmentAttempt(attemptPayload) {
     maxScore: Number(totalQuestions) || 0,
     status: "submitted"
   };
+
+  if (Array.isArray(codingQuestionIds) && codingQuestionIds.length > 0) {
+    docData.assessmentFormat = assessmentFormat === "combined" ? "combined" : "mcq";
+    docData.codingQuestionIds = codingQuestionIds.map(String);
+  }
 
   const ref = await addDoc(collection(db, COLLECTIONS.assessmentAttempts), docData);
   return { attemptId: ref.id, ...docData };
@@ -292,4 +307,79 @@ export function subscribeToAttemptResult(attemptId, onUpdate, onError) {
       if (typeof onError === "function") onError(err);
     }
   );
+}
+
+/**
+ * Strips any hidden test cases defensively so only public problem statement & sampleCases reach students.
+ */
+function sanitizeCodingQuestionForStudent(id, data) {
+  const sampleCases = Array.isArray(data.sampleCases)
+    ? data.sampleCases.map((tc) => ({
+        input: String(tc?.input ?? ""),
+        expectedOutput: String(tc?.expectedOutput ?? tc?.expected_output ?? "")
+      }))
+    : [];
+  return {
+    id,
+    courseId: String(data.courseId || ""),
+    level: String(data.level || "basic").toLowerCase(),
+    questionNumber: Number(data.questionNumber) || 0,
+    title: String(data.title || ""),
+    description: String(data.description || ""),
+    inputFormat: String(data.inputFormat || ""),
+    outputFormat: String(data.outputFormat || ""),
+    constraints: String(data.constraints || ""),
+    sampleInput: String(data.sampleInput ?? sampleCases[0]?.input ?? ""),
+    sampleOutput: String(data.sampleOutput ?? sampleCases[0]?.expectedOutput ?? ""),
+    sampleCases,
+    allowedCompilers: Array.isArray(data.allowedCompilers) ? data.allowedCompilers.map(String) : [],
+    starterCodeByLanguage:
+      data.starterCodeByLanguage && typeof data.starterCodeByLanguage === "object"
+        ? { ...data.starterCodeByLanguage }
+        : {},
+    marks: typeof data.marks === "number" && data.marks > 0 ? data.marks : 10,
+    cpuTimeLimitSec: typeof data.cpuTimeLimitSec === "number" && data.cpuTimeLimitSec > 0 ? data.cpuTimeLimitSec : 2,
+    memoryLimitKb: typeof data.memoryLimitKb === "number" && data.memoryLimitKb > 0 ? data.memoryLimitKb : 128000
+  };
+}
+
+/**
+ * Fetches active coding questions for a specific course and level (up to 3 questions).
+ */
+export async function getCodingQuestions(courseId, level) {
+  const levelConfig = ASSESSMENT_LEVELS[level];
+  if (!levelConfig) {
+    throw new Error("Invalid assessment difficulty level.");
+  }
+
+  const ref = collection(db, COLLECTIONS.codingQuestions);
+  const q = query(
+    ref,
+    where("courseId", "==", courseId),
+    where("level", "==", level),
+    where("isActive", "==", true)
+  );
+
+  const snap = await getDocs(q);
+  const items = [];
+  snap.forEach((docSnap) => {
+    const sanitized = sanitizeCodingQuestionForStudent(docSnap.id, docSnap.data() || {});
+    if (sanitized.title && sanitized.description) {
+      items.push(sanitized);
+    }
+  });
+
+  items.sort((a, b) => a.questionNumber - b.questionNumber);
+  return items.slice(0, levelConfig.codingQuestionCount || 3);
+}
+
+/**
+ * Fetches coding submissions belonging ONLY to the signed-in student for an attempt.
+ */
+export async function getStudentCodingSubmissions(attemptId, uid) {
+  if (!attemptId || !uid) return [];
+  const ref = collection(db, COLLECTIONS.codingSubmissions);
+  const q = query(ref, where("attemptId", "==", attemptId), where("studentUid", "==", uid));
+  const snap = await getDocs(q);
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
 }

@@ -875,6 +875,391 @@
   }
 }
 
+/* VS Code-Style Coding Assessment Workspace */
+.rn-coding-shell {
+  background: #1e1e1e;
+  color: #e5e7eb;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid #2d2d30;
+  box-shadow: 0 18px 40px rgba(17, 24, 39, 0.22);
+}
+
+.rn-coding-topbar {
+  background: #252526;
+  border-bottom: 1px solid #3c3c3c;
+  padding: 12px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.rn-coding-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.rn-coding-qtabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.rn-coding-qtab {
+  background: #2d2d30;
+  color: #d4d4d4;
+  border: 1px solid #3e3e42;
+  border-radius: 8px;
+  padding: 7px 14px;
+  font-weight: 600;
+  font-size: 0.88rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rn-coding-qtab.active {
+  background: var(--primary-red);
+  border-color: var(--primary-red);
+  color: #ffffff;
+}
+
+.rn-coding-qtab.submitted i {
+  color: #34d399;
+}
+
+.rn-coding-progress-pill {
+  background: #2d2d30;
+  color: #cbd5e1;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 999px;
+}
+
+.rn-coding-panes {
+  display: grid;
+  grid-template-columns: minmax(300px, 40%) 1fr;
+  min-height: 640px;
+}
+
+.rn-coding-left-pane {
+  background: #252526;
+  border-right: 1px solid #3c3c3c;
+  padding: 20px;
+  overflow-y: auto;
+  max-height: 760px;
+}
+
+.rn-coding-problem-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.rn-coding-problem-head h2 {
+  font-size: 1.2rem;
+  color: #ffffff;
+}
+
+.rn-coding-doc-block {
+  margin-bottom: 16px;
+}
+
+.rn-coding-doc-block h4,
+.rn-coding-samples-grid h4 {
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #9ca3af;
+  margin-bottom: 6px;
+}
+
+.rn-coding-doc-block p {
+  font-size: 0.92rem;
+  color: #e5e7eb;
+  line-height: 1.55;
+}
+
+.rn-coding-samples-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.rn-sample-pre {
+  background: #1e1e1e;
+  border: 1px solid #3c3c3c;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 0.85rem;
+  color: #f3f4f6;
+  overflow-x: auto;
+}
+
+.rn-coding-right-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.rn-editor-toolbar {
+  background: #2d2d30;
+  border-bottom: 1px solid #3c3c3c;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.rn-editor-lang-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.86rem;
+  color: #d1d5db;
+}
+
+.rn-coding-select {
+  background: #1e1e1e;
+  color: #ffffff;
+  border: 1px solid #4b5563;
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 0.88rem;
+  min-width: 190px;
+}
+
+.rn-editor-run-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.rn-stdin-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.84rem;
+  color: #d1d5db;
+  cursor: pointer;
+}
+
+.rn-custom-stdin {
+  background: #252526;
+  border-bottom: 1px solid #3c3c3c;
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rn-custom-stdin label {
+  font-size: 0.78rem;
+  color: #9ca3af;
+}
+
+.rn-custom-stdin textarea {
+  background: #1e1e1e;
+  color: #f3f4f6;
+  border: 1px solid #4b5563;
+  border-radius: 6px;
+  padding: 8px;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 0.85rem;
+}
+
+.rn-monaco-wrap {
+  position: relative;
+  height: 360px;
+  background: #1e1e1e;
+}
+
+.rn-monaco-mount {
+  width: 100%;
+  height: 100%;
+}
+
+.rn-monaco-fallback {
+  width: 100%;
+  height: 100%;
+  background: #1e1e1e;
+  color: #f3f4f6;
+  border: none;
+  padding: 14px;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 0.9rem;
+  resize: none;
+}
+
+.rn-coding-console {
+  border-top: 1px solid #3c3c3c;
+  background: #18181b;
+  display: flex;
+  flex-direction: column;
+  min-height: 190px;
+}
+
+.rn-console-tabs {
+  display: flex;
+  gap: 2px;
+  background: #252526;
+  border-bottom: 1px solid #3c3c3c;
+  overflow-x: auto;
+}
+
+.rn-console-tab {
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: #9ca3af;
+  padding: 8px 14px;
+  font-size: 0.83rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.rn-console-tab.active {
+  color: #ffffff;
+  border-bottom-color: var(--primary-red);
+  background: #1e1e1e;
+}
+
+.rn-console-body {
+  padding: 12px 14px;
+  overflow-y: auto;
+  max-height: 220px;
+  font-size: 0.86rem;
+}
+
+.rn-console-empty {
+  color: #9ca3af;
+}
+
+.rn-console-pre {
+  background: #111827;
+  border: 1px solid #374151;
+  border-radius: 6px;
+  padding: 10px;
+  color: #e5e7eb;
+  font-family: Consolas, "Courier New", monospace;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.rn-console-pre.is-err {
+  border-color: #991b1b;
+  color: #fecaca;
+}
+
+.rn-tc-summary-bar {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.rn-hidden-tc-summary {
+  background: #1f2937;
+  border-left: 3px solid #3b82f6;
+  padding: 8px 10px;
+  border-radius: 4px;
+  margin-bottom: 10px;
+  font-size: 0.84rem;
+}
+
+.rn-tc-list {
+  display: grid;
+  gap: 8px;
+}
+
+.rn-tc-card {
+  background: #1f2937;
+  border: 1px solid #374151;
+  border-radius: 8px;
+  padding: 10px;
+}
+
+.rn-tc-card.pass {
+  border-left: 4px solid #10b981;
+}
+
+.rn-tc-card.fail {
+  border-left: 4px solid #ef4444;
+}
+
+.rn-tc-head {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.rn-tc-io {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.rn-tc-io pre {
+  background: #111827;
+  padding: 6px;
+  border-radius: 4px;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 0.8rem;
+  white-space: pre-wrap;
+}
+
+.rn-console-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.rn-console-metrics div {
+  background: #1f2937;
+  border-radius: 6px;
+  padding: 10px;
+}
+
+.rn-console-metrics span {
+  display: block;
+  font-size: 0.75rem;
+  color: #9ca3af;
+}
+
+.rn-console-metrics strong {
+  color: #ffffff;
+  font-size: 0.95rem;
+}
+
+@media (max-width: 960px) {
+  .rn-coding-panes {
+    grid-template-columns: 1fr;
+  }
+
+  .rn-coding-left-pane {
+    border-right: none;
+    border-bottom: 1px solid #3c3c3c;
+    max-height: 360px;
+  }
+
+  .rn-tc-io {
+    grid-template-columns: 1fr;
+  }
+}
+
 .rn-option-btn:disabled {
   opacity: 0.72;
   cursor: not-allowed;

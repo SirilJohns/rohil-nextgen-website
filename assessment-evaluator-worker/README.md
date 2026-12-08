@@ -70,11 +70,12 @@ The Worker includes a bounded in-isolate per-UID sliding-window limiter (`RATE_M
 ### Step 2: Create Dedicated Google Cloud Service Account (Minimum IAM Permissions)
 
 1. Open Google Cloud Console for project **`rohil-nextgen-assessment`** -> **IAM & Admin -> Roles -> Create Role**.
-2. Create a dedicated custom role (e.g., `Assessment Evaluator Firestore Minimal`) with **only these 3 permissions**:
+2. Create a dedicated custom role (e.g., `Assessment Evaluator Firestore Minimal`) with **only these 4 permissions**:
    - `datastore.databases.get` — **Required** by Firestore REST `beginTransaction` and `rollback` endpoints, which operate on the `(default)` database resource (`projects/rohil-nextgen-assessment/databases/(default)`). Without `datastore.databases.get`, `beginTransaction` / `rollback` fail with HTTP `403`.
-   - `datastore.entities.get` — Allows `batchGet` reads on `assessmentAttempts`, `questions`, and `questionKeys`.
-   - `datastore.entities.update` — Allows `commit` updates on `assessmentAttempts`.
-   *(Denies creating or deleting any Firestore documents. Do **NOT** grant `Owner`, `Editor`, or admin roles.)*
+   - `datastore.entities.get` — Allows `batchGet` reads on `assessmentAttempts`, `questions`, `questionKeys`, `codingQuestions`, `codingQuestionKeys`, and `codingSubmissions`.
+   - `datastore.entities.create` — Allows creating `codingSubmissions/{attemptId}_{codingQuestionId}` documents atomically.
+   - `datastore.entities.update` — Allows `commit` updates on `assessmentAttempts` and finalized `codingSubmissions`.
+   *(Denies deleting any Firestore documents. Do **NOT** grant `Owner`, `Editor`, or admin roles.)*
 3. Under **IAM & Admin -> Service Accounts**, create `assessment-evaluator-worker` and assign only that custom role.
 4. Generate a **JSON key** cleanly outside the repository directory (e.g. `~/secrets/rohil-evaluator-sa.json`). Delete the temporary key file once uploaded to Cloudflare secrets in Step 6.
 
@@ -108,17 +109,23 @@ npx wrangler deploy
 ```
 Note the deployed Worker URL printed by Wrangler (for example: `https://<worker-name>.<your-subdomain>.workers.dev`).
 
-### Step 6: Configure Encrypted Secret & Verify
+### Step 6: Configure Encrypted Secrets & Verify
 
-Upload the service account JSON as an encrypted Cloudflare secret (never in source code):
+Upload both the Google Service Account JSON and your OnlineCompiler.io Free Plan API key as encrypted Cloudflare secrets (never in source code):
 ```bash
 npx wrangler secret put FIREBASE_SERVICE_ACCOUNT_JSON
+npx wrangler secret put ONLINECOMPILER_API_KEY
 ```
-Paste the single-line or raw JSON contents of the service account key when prompted, then confirm the secret binding exists:
+Confirm the secret bindings exist:
 ```bash
 npx wrangler secret list
 ```
-Delete your temporary local `.dev.vars` or downloaded key file if no longer needed locally.
+Delete any temporary local `.dev.vars` or downloaded key file once safely stored.
+
+### OnlineCompiler.io Free Plan & Privacy Governance
+
+- **Free Plan Limits Enforced by Worker (`src/onlinecompiler-client.js`):** `100,000` executions/month, `4` concurrent runs, `60` submissions/minute, maximum `32` tests per `/api/run-tests/` request, maximum `100 KB` source code. Never auto-upgrades to paid plans.
+- **Privacy & Retention Policy (`onlinecompiler.io`):** Code, inputs/outputs, and Worker egress IP are stored in OnlineCompiler.io account history in the EU for **365 days** (generated files for **60 days**). Because only the Cloudflare Worker calls `https://api.onlinecompiler.io`, **student names, emails, personal IPs, and Firebase UIDs are never sent to OnlineCompiler.io**. Ensure students do not include personal information in code submissions, and review OnlineCompiler.io's terms (Docker/gVisor no-network sandbox; no SOC 2 / ISO 27001 certification) before enabling live student coding assessments.
 
 ### Step 7: Configure the Worker URL in Both Frontend Pages
 
