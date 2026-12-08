@@ -1,19 +1,58 @@
 /* Rohil NextGen Assessment Module Styles (Scoped to .rn-assessment-*) */
 
+html,
+body {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
 .rn-assessment-hero {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  height: 500px;
+  padding: 0;
+  margin: 0;
   background: linear-gradient(135deg, rgba(20, 22, 34, 0.94), rgba(165, 13, 40, 0.88));
   color: var(--white);
-  padding: 86px 20px;
-  min-height: 320px;
   display: flex;
   align-items: center;
   justify-content: center;
-  text-align: center;
+  overflow: hidden;
+}
+
+.rn-assessment-hero-img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: center;
+  z-index: 0;
+}
+
+.rn-assessment-hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(16, 18, 28, 0.72), rgba(120, 12, 32, 0.62));
+  pointer-events: none;
+  z-index: 1;
 }
 
 .rn-assessment-hero-inner {
-  max-width: 860px;
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 800px;
   margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
 }
 
 .rn-assessment-eyebrow {
@@ -27,20 +66,25 @@
   border-radius: 999px;
   font-size: 0.85rem;
   font-weight: 600;
-  margin-bottom: 16px;
+  margin-bottom: 18px;
 }
 
 .rn-assessment-hero h1 {
-  font-size: 2.4rem;
-  line-height: 1.25;
-  margin-bottom: 12px;
+  font-family: Georgia, serif;
+  font-size: 3rem;
+  font-weight: 700;
+  line-height: 1.6;
+  margin-bottom: 20px;
   color: var(--white);
+  text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.5);
 }
 
 .rn-assessment-hero p {
-  font-size: 1.05rem;
-  color: rgba(255, 255, 255, 0.9);
-  max-width: 680px;
+  font-family: Georgia, serif;
+  font-size: 1.2rem;
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--white);
   margin: 0 auto;
 }
 
@@ -571,8 +615,15 @@
 }
 
 @keyframes rnPulse {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.03); }
+
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.03);
+  }
 }
 
 .rn-progress-track {
@@ -854,14 +905,39 @@
   color: var(--dark-gray);
 }
 
+@media (max-width: 992px) {
+  .rn-assessment-hero h1 {
+    font-size: 2.2rem;
+    margin-bottom: 12px;
+  }
+
+  .rn-assessment-hero p {
+    font-size: 1.05rem;
+  }
+}
+
 @media (max-width: 768px) {
   .rn-assessment-hero {
-    padding: 62px 18px;
-    min-height: 240px;
+    height: 360px;
+  }
+
+  .rn-assessment-hero-inner {
+    padding: 0 16px;
+  }
+
+  .rn-assessment-eyebrow {
+    margin-bottom: 10px;
   }
 
   .rn-assessment-hero h1 {
-    font-size: 1.85rem;
+    font-size: 1.5rem;
+    line-height: 1.4;
+    margin-bottom: 10px;
+  }
+
+  .rn-assessment-hero p {
+    font-size: 0.96rem;
+    line-height: 1.5;
   }
 
   .rn-form-grid,

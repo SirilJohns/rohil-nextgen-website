@@ -7,14 +7,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
   <link rel="preload" as="image" imagesrcset="./carosuel/carosuel-960.avif 960w, ./carosuel/carosuel.avif 1600w" imagesizes="100vw" type="image/avif" fetchpriority="high" />
-  <!-- Google tag (Google Analytics) -->
-  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KJV3FQS2"></script>
+  <!-- Google Tag Manager (queued dataLayer preserved; script deferred until after load/idle) -->
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag() {
       dataLayer.push(arguments);
     }
     gtag("js", new Date());
+    window.dataLayer.push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
   </script>
 
   <!-- Title (Optimized - Primary Keyword | Brand) -->
@@ -2297,21 +2297,21 @@
   </style>
 
 
-  <!-- Meta Pixel Code -->
+  <!-- Meta Pixel Code (stub queues events immediately; script deferred until after load/idle) -->
   <script>
-    !function (f, b, e, v, n, t, s) {
-      if (f.fbq) return; n = f.fbq = function () {
-        n.callMethod ?
-          n.callMethod.apply(n, arguments) : n.queue.push(arguments)
+    !function (f) {
+      if (f.fbq) return;
+      var n = f.fbq = function () {
+        n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);
       };
-      if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0';
-      n.queue = []; t = b.createElement(e); t.async = !0;
-      t.src = v; s = b.getElementsByTagName(e)[0];
-      s.parentNode.insertBefore(t, s)
-    }(window, document, 'script',
-      'https://connect.facebook.net/en_US/fbevents.js');
-    fbq('init', '2068205667229556');
-    fbq('track', 'PageView');
+      if (!f._fbq) f._fbq = n;
+      n.push = n;
+      n.loaded = !0;
+      n.version = "2.0";
+      n.queue = [];
+    }(window);
+    fbq("init", "2068205667229556");
+    fbq("track", "PageView");
   </script>
   <noscript><img alt="" height="1" width="1" style="display:none"
       src="https://www.facebook.com/tr?id=2068205667229556&ev=PageView&noscript=1" /></noscript>
@@ -5494,6 +5494,67 @@
 
       window.addEventListener("load", function () {
         setTimeout(initPartnerLogoMarquees, 50);
+      });
+    })();
+  </script>
+
+  <!-- Deferred Third-Party Analytics & Tracking Loader -->
+  <script>
+    (function () {
+      var gtmInjected = false;
+      var fbInjected = false;
+
+      function appendScriptOnce(id, src) {
+        if (document.getElementById(id) || document.querySelector('script[src="' + src + '"]')) {
+          return;
+        }
+        var script = document.createElement("script");
+        script.id = id;
+        script.async = true;
+        script.src = src;
+        document.head.appendChild(script);
+      }
+
+      function scheduleIdle(fn, fallbackMs) {
+        if ("requestIdleCallback" in window) {
+          requestIdleCallback(fn, { timeout: fallbackMs });
+        } else {
+          setTimeout(fn, fallbackMs);
+        }
+      }
+
+      function loadThirdPartyTracking() {
+        if (!gtmInjected) {
+          gtmInjected = true;
+          appendScriptOnce("rn-gtm-script", "https://www.googletagmanager.com/gtm.js?id=GTM-KJV3FQS2");
+        }
+        if (!fbInjected) {
+          fbInjected = true;
+          // Yield to next idle frame so Meta Pixel does not contend with GTM main-thread evaluation
+          scheduleIdle(function () {
+            appendScriptOnce("rn-fbq-script", "https://connect.facebook.net/en_US/fbevents.js");
+          }, 300);
+        }
+      }
+
+      if (document.readyState === "complete") {
+        setTimeout(function () {
+          scheduleIdle(loadThirdPartyTracking, 2000);
+        }, 200);
+      } else {
+        window.addEventListener("load", function () {
+          setTimeout(function () {
+            scheduleIdle(loadThirdPartyTracking, 2000);
+          }, 200);
+        }, { once: true });
+      }
+
+      ["pointerdown", "touchstart", "keydown", "visibilitychange"].forEach(function (evtName) {
+        window.addEventListener(evtName, function () {
+          if (document.readyState === "complete") {
+            loadThirdPartyTracking();
+          }
+        }, { once: true, passive: true });
       });
     })();
   </script>

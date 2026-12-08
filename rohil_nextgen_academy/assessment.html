@@ -8,12 +8,13 @@
   <meta name="description"
     content="Official Rohil NextGen Student Skill Assessment Portal. Sign in or register to access course assessments across Basic, Intermediate, and Advanced levels." />
   <meta name="robots" content="noindex, nofollow" />
-  <meta name="rn-evaluator-endpoint" content="https://rohil-nextgen-assessment-evaluator.rohil-nextgen.workers.dev/evaluate" />
+  <meta name="rn-evaluator-endpoint"
+    content="https://rohil-nextgen-assessment-evaluator.rohil-nextgen.workers.dev/evaluate" />
   <link rel="icon" type="image/webp" href="./optimized-images/rohil_nextgen-removebg-preview.webp" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <link rel="stylesheet" href="./style.css" />
   <link rel="stylesheet" href="./components.css" />
-  <link rel="stylesheet" href="./assessment/assessment.css" />
+  <link rel="stylesheet" href="./assessment/assessment.css?v=20261208" />
   <script src="./components.js"></script>
 </head>
 
@@ -47,6 +48,9 @@
 
   <!-- Hero Banner -->
   <section class="rn-assessment-hero">
+    <img src="./New%20folder/assessment.png" alt="Student Skill Assessment Portal at Rohil NextGen"
+      class="rn-assessment-hero-img" width="2172" height="724" fetchpriority="high" decoding="async" />
+    <div class="rn-assessment-hero-overlay" aria-hidden="true"></div>
     <div class="rn-assessment-hero-inner">
       <div class="rn-assessment-eyebrow">
         <i class="fas fa-clipboard-check" aria-hidden="true"></i>
@@ -98,8 +102,7 @@
                 <div class="rn-input-wrap">
                   <input type="password" id="loginPassword" class="rn-form-control" placeholder="Enter your password"
                     autocomplete="current-password" required />
-                  <button type="button" class="rn-toggle-pass" data-target="loginPassword"
-                    aria-label="Show password">
+                  <button type="button" class="rn-toggle-pass" data-target="loginPassword" aria-label="Show password">
                     <i class="fas fa-eye" aria-hidden="true"></i>
                   </button>
                 </div>
@@ -140,8 +143,7 @@
                   <div class="rn-input-wrap">
                     <input type="password" id="regPassword" class="rn-form-control"
                       placeholder="Create a strong password" autocomplete="new-password" minlength="6" required />
-                    <button type="button" class="rn-toggle-pass" data-target="regPassword"
-                      aria-label="Show password">
+                    <button type="button" class="rn-toggle-pass" data-target="regPassword" aria-label="Show password">
                       <i class="fas fa-eye" aria-hidden="true"></i>
                     </button>
                   </div>
@@ -304,7 +306,8 @@
               <div class="rn-field-hint" style="margin-top: 4px;">
                 <span id="quizProgressText">Question 1 of 15</span> ·
                 <span id="quizAnsweredText">0 / 15 Answered</span>
-                <span id="quizTimerHint" class="rn-hidden" style="color: #991b1b; font-weight: 600;"> · Time Expired</span>
+                <span id="quizTimerHint" class="rn-hidden" style="color: #991b1b; font-weight: 600;"> · Time
+                  Expired</span>
               </div>
             </div>
             <div style="display: flex; align-items: center; gap: 10px;">
@@ -416,13 +419,14 @@
 
               <div id="codingCustomStdinWrap" class="rn-custom-stdin rn-hidden">
                 <label for="codingCustomStdinInput">Custom Standard Input (stdin):</label>
-                <textarea id="codingCustomStdinInput" rows="2" placeholder="Enter custom stdin for Run Code..."></textarea>
+                <textarea id="codingCustomStdinInput" rows="2"
+                  placeholder="Enter custom stdin for Run Code..."></textarea>
               </div>
 
               <div class="rn-monaco-wrap">
                 <div id="monacoEditorMount" class="rn-monaco-mount"></div>
-                <textarea id="codingFallbackTextarea" class="rn-monaco-fallback rn-hidden"
-                  spellcheck="false" aria-label="Code Editor"></textarea>
+                <textarea id="codingFallbackTextarea" class="rn-monaco-fallback rn-hidden" spellcheck="false"
+                  aria-label="Code Editor"></textarea>
               </div>
 
               <!-- Bottom Panel: Console, Test Cases, Errors, Metrics -->
@@ -466,7 +470,8 @@
             </div>
           </div>
           <div id="resultStatsGrid" class="rn-result-grid"></div>
-          <div id="resultEvalError" class="rn-alert rn-alert-warning rn-hidden" role="alert" style="text-align: left;"></div>
+          <div id="resultEvalError" class="rn-alert rn-alert-warning rn-hidden" role="alert" style="text-align: left;">
+          </div>
           <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
             <button type="button" id="retryEvaluationBtn" class="rn-btn rn-btn-secondary rn-hidden">
               <i class="fas fa-rotate-right" aria-hidden="true"></i> Retry Evaluation
