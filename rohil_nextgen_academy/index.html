@@ -186,6 +186,19 @@
       }
     }
 
+    /* Visually Hidden Utility for Accessible Labels */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
     /* Chat Widget Styles - LEFT SIDE */
     .chat-widget {
       position: fixed;
@@ -201,6 +214,7 @@
           var(--primary-red));
       width: 60px;
       height: 60px;
+      border: none;
       color: white;
       border-radius: 50%;
       display: flex;
@@ -209,8 +223,13 @@
       cursor: pointer;
       box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
       transition: all 0.3s ease;
-      color: white;
       font-size: 24px;
+    }
+
+    .chat-toggle:focus-visible,
+    .back-to-top:focus-visible {
+      outline: 3px solid var(--dark-red);
+      outline-offset: 3px;
     }
 
     .chat-toggle:hover {
@@ -377,7 +396,7 @@
       display: none;
       padding: 10px 15px;
       font-style: italic;
-      color: #777;
+      color: #595959;
       font-size: 12px;
     }
 
@@ -387,7 +406,7 @@
 
     .typing-dots span {
       animation: typing 1.4s infinite;
-      opacity: 0.6;
+      opacity: 0.85;
     }
 
     .typing-dots span:nth-child(2) {
@@ -403,7 +422,7 @@
       0%,
       60%,
       100% {
-        opacity: 0.6;
+        opacity: 0.85;
       }
 
       30% {
@@ -443,7 +462,7 @@
 
     .course-duration {
       font-size: 12px;
-      color: #777;
+      color: #595959;
     }
 
     .course-details {
@@ -955,7 +974,8 @@
       margin-bottom: 16px;
     }
 
-    .enquiry-field label {
+    .enquiry-field label,
+    .enquiry-field .enquiry-group-label {
       display: block;
       font-size: 0.9rem;
       font-weight: 600;
@@ -977,7 +997,7 @@
     }
 
     .enquiry-field input::placeholder {
-      color: #aaa;
+      color: #595959;
     }
 
     .enquiry-field input:focus,
@@ -1139,9 +1159,9 @@
 
     .newsletter-content p {
       font-size: 16px;
-      opacity: 0.9;
+      opacity: 1;
       margin-bottom: 0;
-      color: white;
+      color: #ffffff;
     }
 
     .newsletter-form {
@@ -1196,15 +1216,15 @@
     }
 
     .newsletter-success {
-      background-color: rgba(46, 204, 113, 0.2);
-      color: white;
-      border: 1px solid #2ecc71;
+      background-color: #14532d;
+      color: #ffffff;
+      border: 1px solid #86efac;
     }
 
     .newsletter-error {
-      background-color: rgba(231, 76, 60, 0.2);
-      color: #ffcccb;
-      border: 1px solid #e74c3c;
+      background-color: #7f1d1d;
+      color: #ffffff;
+      border: 1px solid #fecaca;
     }
 
     /* Responsive adjustments for newsletter */
@@ -1483,7 +1503,7 @@
     }
 
     .student-info span {
-      color: #777;
+      color: #595959;
       font-size: 12px;
     }
 
@@ -2105,7 +2125,7 @@
     }
 
     .rn-code .c {
-      color: #8a8a8a
+      color: #b0b0b0
     }
 
     .rn-out {
@@ -2469,45 +2489,67 @@
     }
   </style>
   <link rel="stylesheet" href="./components.css" />
+  <style>
+    /* WCAG 2 AA contrast override for shared footer on homepage */
+    .tech-footer {
+      background: linear-gradient(rgba(38, 38, 42, 0.95), rgba(52, 46, 48, 0.98)),
+        url("https://images.unsplash.com/photo-1550745165-9bc0b252726f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80");
+      background-size: cover;
+      background-position: center;
+    }
+
+    .tech-footer .footer-column p,
+    .tech-footer .footer-links a,
+    .tech-footer .footer-bottom p {
+      color: rgba(255, 255, 255, 0.96);
+    }
+
+    .tech-footer .footer-links a:hover {
+      color: #ffb3be;
+    }
+  </style>
   <script src="./components.js"></script>
 </head>
 
 <body>
   <!-- Top Bar -->
-  <div class="top-bar">
-    <div class="top-bar-container">
-      <div class="contact-info">
-        <div>
-          <i class="fas fa-map-marker-alt"></i><span>Virudhunagar</span>
+  <header>
+    <div class="top-bar">
+      <div class="top-bar-container">
+        <div class="contact-info">
+          <div>
+            <i class="fas fa-map-marker-alt" aria-hidden="true"></i><span>Virudhunagar</span>
+          </div>
+          <div>
+            <i class="fas fa-envelope" aria-hidden="true"></i><span>admin@rohiltechnologies.com</span>
+          </div>
+          <div><i class="fas fa-phone" aria-hidden="true"></i><span>+91 97518 67879</span></div>
         </div>
-        <div>
-          <i class="fas fa-envelope"></i><span>admin@rohiltechnologies.com</span>
-        </div>
-        <div><i class="fas fa-phone"></i><span>+91 97518 67879</span></div>
-      </div>
-      <div class="social-icons">
-        <a href="https://www.facebook.com/profile.php?id=61574571321905" aria-label="Facebook"><i
-            class="fab fa-facebook-f"></i></a>
-        <a href="https://www.instagram.com/rohil_nextgen/" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
-        <a href="https://youtube.com/@rohiltechdigitalteam?si=ziFJIu4UCkfetVE1" aria-label="YouTube"><i
-            class="fab fa-youtube"></i></a>
-        <!-- LinkedIn -->
-        <a href="https://www.linkedin.com/in/sofia-deepanraj-37740a3b3/" aria-label="LinkedIn" target="_blank">
-          <i class="fab fa-linkedin-in"></i>
-        </a>
+        <div class="social-icons">
+          <a href="https://www.facebook.com/profile.php?id=61574571321905" aria-label="Facebook"><i
+              class="fab fa-facebook-f" aria-hidden="true"></i></a>
+          <a href="https://www.instagram.com/rohil_nextgen/" aria-label="Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a>
+          <a href="https://youtube.com/@rohiltechdigitalteam?si=ziFJIu4UCkfetVE1" aria-label="YouTube"><i
+              class="fab fa-youtube" aria-hidden="true"></i></a>
+          <!-- LinkedIn -->
+          <a href="https://www.linkedin.com/in/sofia-deepanraj-37740a3b3/" aria-label="LinkedIn" target="_blank" rel="noopener">
+            <i class="fab fa-linkedin-in" aria-hidden="true"></i>
+          </a>
 
-        <!-- Twitter / X -->
-        <a href="https://x.com/RNextgen86200" aria-label="Twitter" target="_blank">
-          <i class="fab fa-x-twitter"></i>
-        </a>
+          <!-- Twitter / X -->
+          <a href="https://x.com/RNextgen86200" aria-label="Twitter" target="_blank" rel="noopener">
+            <i class="fab fa-x-twitter" aria-hidden="true"></i>
+          </a>
+        </div>
       </div>
     </div>
-  </div>
+  </header>
 
   <!-- Navigation -->
   <div id="rn-navbar"></div>
   <script>RohilComponents.mountNavbar();</script>
 
+  <main id="main-content">
   <!-- Carousel - FIXED: Single H1 in overview section only -->
   <section class="carousel" id="home">
     <div class="carousel-inner">
@@ -2626,16 +2668,16 @@
                 </div>
               </div>
 
-              <div class="enquiry-field">
-                <label>Interested In</label>
+              <div class="enquiry-field" role="group" aria-labelledby="enqTypeLabel">
+                <span class="enquiry-group-label" id="enqTypeLabel">Interested In</span>
                 <div class="enquiry-choice">
-                  <label class="choice">
-                    <input type="radio" name="enqType" value="Course" />
-                    <span><i class="fas fa-graduation-cap"></i> Course</span>
+                  <label class="choice" for="enqTypeCourse">
+                    <input type="radio" id="enqTypeCourse" name="enqType" value="Course" />
+                    <span><i class="fas fa-graduation-cap" aria-hidden="true"></i> Course</span>
                   </label>
-                  <label class="choice">
-                    <input type="radio" name="enqType" value="Internship" />
-                    <span><i class="fas fa-briefcase"></i> Internship</span>
+                  <label class="choice" for="enqTypeInternship">
+                    <input type="radio" id="enqTypeInternship" name="enqType" value="Internship" />
+                    <span><i class="fas fa-briefcase" aria-hidden="true"></i> Internship</span>
                   </label>
                 </div>
               </div>
@@ -2720,6 +2762,7 @@
           <button class="rn-copy" type="button">Copy</button>
         </div>
 
+        <label for="rnEditor" class="sr-only">Interactive code snippet editor</label>
         <textarea id="rnEditor" class="rn-editor" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
 
         <pre class="rn-out" id="rnOut">Click ▶ Run to see the output</pre>
@@ -2743,8 +2786,8 @@
         <div class="trending-courses-track" id="trendingCoursesTrack">
           <!-- Course 1: UX & AI -->
           <div class="trending-course-item">
-            <a href="./expert9.html" class="course-icon-link" aria-label="UX & AI Course Details">
-              <div class="course-icon-container">
+            <a href="./expert9.html" class="course-icon-link">
+              <div class="course-icon-container" aria-hidden="true">
                 <div class="course-icon">
                   <i class="fas fa-brain"></i>
                   <!-- AI Icon -->
@@ -2757,8 +2800,8 @@
 
           <!-- Course 2: Testing -->
           <div class="trending-course-item">
-            <a href="./expert16.html" class="course-icon-link" aria-label="Software Testing Course Details">
-              <div class="course-icon-container">
+            <a href="./expert16.html" class="course-icon-link">
+              <div class="course-icon-container" aria-hidden="true">
                 <div class="course-icon">
                   <i class="fas fa-vial"></i>
                   <!-- Testing / QA Icon -->
@@ -2771,8 +2814,8 @@
 
           <!-- Course 3: Data Science -->
           <div class="trending-course-item">
-            <a href="./datascience.html" class="course-icon-link" aria-label="Data Science Course Details">
-              <div class="course-icon-container">
+            <a href="./datascience.html" class="course-icon-link">
+              <div class="course-icon-container" aria-hidden="true">
                 <div class="course-icon">
                   <i class="fas fa-chart-line"></i>
                   <!-- Data Science Icon -->
@@ -2785,8 +2828,8 @@
 
           <!-- Course 4: Data Analytics -->
           <div class="trending-course-item">
-            <a href="./data-analyse.html" class="course-icon-link" aria-label="Data Analytics Course Details">
-              <div class="course-icon-container">
+            <a href="./data-analyse.html" class="course-icon-link">
+              <div class="course-icon-container" aria-hidden="true">
                 <div class="course-icon">
                   <i class="fas fa-chart-pie"></i>
                   <!-- Data Analytics Icon -->
@@ -2799,8 +2842,8 @@
 
           <!-- Course 5: ODOO -->
           <div class="trending-course-item">
-            <a href="./expert22.html" class="course-icon-link" aria-label="ODOO ERP Course Details">
-              <div class="course-icon-container">
+            <a href="./expert22.html" class="course-icon-link">
+              <div class="course-icon-container" aria-hidden="true">
                 <div class="course-icon">ODOO</div>
               </div>
               <div class="course-name">ODOO ERP</div>
@@ -2810,8 +2853,8 @@
 
           <!-- Course 6: Digital Marketing -->
           <div class="trending-course-item">
-            <a href="./digitalmarket.html" class="course-icon-link" aria-label="Digital Marketing Course Details">
-              <div class="course-icon-container">
+            <a href="./digitalmarket.html" class="course-icon-link">
+              <div class="course-icon-container" aria-hidden="true">
                 <div class="course-icon">
                   <i class="fas fa-bullhorn"></i>
                   <!-- Digital Marketing Icon -->
@@ -2824,8 +2867,8 @@
 
           <!-- Course 7: LUA -->
           <div class="trending-course-item">
-            <a href="expert20.html" class="course-icon-link" aria-label="LUA Scripting Course Details">
-              <div class="course-icon-container">
+            <a href="expert20.html" class="course-icon-link">
+              <div class="course-icon-container" aria-hidden="true">
                 <div class="course-icon">LUA</div>
               </div>
               <div class="course-name">LUA Scripting</div>
@@ -2835,8 +2878,8 @@
 
           <!-- Course 8: Python -->
           <div class="trending-course-item">
-            <a href="./python-code.html" class="course-icon-link" aria-label="Python Programming Course Details">
-              <div class="course-icon-container">
+            <a href="./python-code.html" class="course-icon-link">
+              <div class="course-icon-container" aria-hidden="true">
                 <i class="fab fa-python course-icon"></i>
               </div>
               <div class="course-name">Python</div>
@@ -2846,8 +2889,8 @@
 
           <!-- Course 9: Java -->
           <div class="trending-course-item">
-            <a href="java-code.html" class="course-icon-link" aria-label="Java Programming Course Details">
-              <div class="course-icon-container">
+            <a href="java-code.html" class="course-icon-link">
+              <div class="course-icon-container" aria-hidden="true">
                 <i class="fab fa-java course-icon"></i>
               </div>
               <div class="course-name">Java</div>
@@ -2857,8 +2900,8 @@
 
           <!-- Course 10: JavaScript -->
           <div class="trending-course-item">
-            <a href="frontend.html" class="course-icon-link" aria-label="JavaScript Course Details">
-              <div class="course-icon-container">
+            <a href="frontend.html" class="course-icon-link">
+              <div class="course-icon-container" aria-hidden="true">
                 <i class="fab fa-js course-icon"></i>
               </div>
               <div class="course-name">JavaScript</div>
@@ -2868,8 +2911,8 @@
 
           <!-- Course 11: AI/ML -->
           <div class="trending-course-item">
-            <a href="ai-ml.html" class="course-icon-link" aria-label="AI/ML Course Details">
-              <div class="course-icon-container">
+            <a href="ai-ml.html" class="course-icon-link">
+              <div class="course-icon-container" aria-hidden="true">
                 <i class="fas fa-robot course-icon"></i>
               </div>
               <div class="course-name">AI/ML</div>
@@ -2879,8 +2922,8 @@
 
           <!-- Course 12: React -->
           <div class="trending-course-item">
-            <a href="./expert11.html" class="course-icon-link" aria-label="React JS Course Details">
-              <div class="course-icon-container">
+            <a href="./expert11.html" class="course-icon-link">
+              <div class="course-icon-container" aria-hidden="true">
                 <i class="fab fa-react course-icon"></i>
               </div>
               <div class="course-name">React</div>
@@ -2890,8 +2933,8 @@
 
           <!-- Course 13: Angular -->
           <div class="trending-course-item">
-            <a href="./expert10.html" class="course-icon-link" aria-label="Angular Course Details">
-              <div class="course-icon-container">
+            <a href="./expert10.html" class="course-icon-link">
+              <div class="course-icon-container" aria-hidden="true">
                 <i class="fab fa-angular course-icon"></i>
               </div>
               <div class="course-name">Angular</div>
@@ -2901,8 +2944,8 @@
 
           <!-- Course 14: Vue.js -->
           <div class="trending-course-item">
-            <a href="expert21.html" class="course-icon-link" aria-label="Vue.js Course Details">
-              <div class="course-icon-container">
+            <a href="expert21.html" class="course-icon-link">
+              <div class="course-icon-container" aria-hidden="true">
                 <i class="fab fa-vuejs course-icon"></i>
               </div>
               <div class="course-name">Vue.js</div>
@@ -2912,8 +2955,8 @@
 
           <!-- Course 15: Node.js (NOTE: link points to expert11.html like React - change to the correct Node.js page) -->
           <div class="trending-course-item">
-            <a href="expert11.html" class="course-icon-link" aria-label="Node.js Course Details">
-              <div class="course-icon-container">
+            <a href="expert11.html" class="course-icon-link">
+              <div class="course-icon-container" aria-hidden="true">
                 <i class="fab fa-node-js course-icon"></i>
               </div>
               <div class="course-name">Node.js</div>
@@ -2923,8 +2966,8 @@
 
           <!-- Course 16: Docker -->
           <div class="trending-course-item">
-            <a href="./cloud-devops.html" class="course-icon-link" aria-label="Docker Course Details">
-              <div class="course-icon-container">
+            <a href="./cloud-devops.html" class="course-icon-link">
+              <div class="course-icon-container" aria-hidden="true">
                 <i class="fab fa-docker course-icon"></i>
               </div>
               <div class="course-name">Docker</div>
@@ -2934,8 +2977,8 @@
 
           <!-- Course 17: Kubernetes -->
           <div class="trending-course-item">
-            <a href="./cloud-devops.html" class="course-icon-link" aria-label="Kubernetes Course Details">
-              <div class="course-icon-container">
+            <a href="./cloud-devops.html" class="course-icon-link">
+              <div class="course-icon-container" aria-hidden="true">
                 <div class="course-icon">K8s</div>
               </div>
               <div class="course-name">Kubernetes</div>
@@ -2945,8 +2988,8 @@
 
           <!-- Course 18: AWS -->
           <div class="trending-course-item">
-            <a href="./aws.html" class="course-icon-link" aria-label="AWS Cloud Course Details">
-              <div class="course-icon-container">
+            <a href="./aws.html" class="course-icon-link">
+              <div class="course-icon-container" aria-hidden="true">
                 <i class="fab fa-aws course-icon"></i>
               </div>
               <div class="course-name">AWS</div>
@@ -2956,8 +2999,8 @@
 
           <!-- Course 19: Azure -->
           <div class="trending-course-item">
-            <a href="./cloudcompute.html" class="course-icon-link" aria-label="Azure Cloud Course Details">
-              <div class="course-icon-container">
+            <a href="./cloudcompute.html" class="course-icon-link">
+              <div class="course-icon-container" aria-hidden="true">
                 <i class="fab fa-microsoft course-icon"></i>
               </div>
               <div class="course-name">Azure</div>
@@ -2967,8 +3010,8 @@
 
           <!-- Course 20: Cybersecurity -->
           <div class="trending-course-item">
-            <a href="./cybersecure.html" class="course-icon-link" aria-label="Cybersecurity Course Details">
-              <div class="course-icon-container">
+            <a href="./cybersecure.html" class="course-icon-link">
+              <div class="course-icon-container" aria-hidden="true">
                 <i class="fas fa-shield-alt course-icon"></i>
               </div>
               <div class="course-name">Cybersecurity</div>
@@ -2978,8 +3021,8 @@
 
           <!-- Course 21: Blockchain -->
           <div class="trending-course-item">
-            <a href="./blockchain.html" class="course-icon-link" aria-label="Blockchain Course Details">
-              <div class="course-icon-container">
+            <a href="./blockchain.html" class="course-icon-link">
+              <div class="course-icon-container" aria-hidden="true">
                 <i class="fas fa-link course-icon"></i>
               </div>
               <div class="course-name">Blockchain</div>
@@ -2989,8 +3032,8 @@
 
           <!-- Course 22: Flutter -->
           <div class="trending-course-item">
-            <a href="./flutter.html" class="course-icon-link" aria-label="Flutter Course Details">
-              <div class="course-icon-container">
+            <a href="./flutter.html" class="course-icon-link">
+              <div class="course-icon-container" aria-hidden="true">
                 <i class="fas fa-mobile-alt course-icon"></i>
               </div>
               <div class="course-name">Flutter</div>
@@ -3000,8 +3043,8 @@
 
           <!-- Course 23: Swift -->
           <div class="trending-course-item">
-            <a href="./mobileapp.html" class="course-icon-link" aria-label="Swift iOS Course Details">
-              <div class="course-icon-container">
+            <a href="./mobileapp.html" class="course-icon-link">
+              <div class="course-icon-container" aria-hidden="true">
                 <i class="fab fa-swift course-icon"></i>
               </div>
               <div class="course-name">Swift</div>
@@ -3011,8 +3054,8 @@
 
           <!-- Course 24: Kotlin -->
           <div class="trending-course-item">
-            <a href="./mobileapp.html" class="course-icon-link" aria-label="Kotlin Android Course Details">
-              <div class="course-icon-container">
+            <a href="./mobileapp.html" class="course-icon-link">
+              <div class="course-icon-container" aria-hidden="true">
                 <div class="course-icon">KT</div>
               </div>
               <div class="course-name">Kotlin</div>
@@ -3022,8 +3065,8 @@
 
           <!-- Course 25: Devops -->
           <div class="trending-course-item">
-            <a href="./cloud-devops.html" class="course-icon-link" aria-label="DevOps Course Details">
-              <div class="course-icon-container">
+            <a href="./cloud-devops.html" class="course-icon-link">
+              <div class="course-icon-container" aria-hidden="true">
                 <div class="course-icon">
                   <i class="fas fa-tools"></i>
                   <!-- DevOps Icon -->
@@ -3036,9 +3079,8 @@
 
           <!-- Course 26: Embedded Systems -->
           <div class="trending-course-item">
-            <a href="./professional-embedded.html" class="course-icon-link"
-              aria-label="Embedded Systems Course Details">
-              <div class="course-icon-container">
+            <a href="./professional-embedded.html" class="course-icon-link">
+              <div class="course-icon-container" aria-hidden="true">
                 <div class="course-icon">
                   <i class="fas fa-microchip"></i>
                 </div>
@@ -3050,8 +3092,8 @@
 
           <!-- Course 27: VLSI Design -->
           <div class="trending-course-item">
-            <a href="./classic-vlsi.html" class="course-icon-link" aria-label="VLSI Design Course Details">
-              <div class="course-icon-container">
+            <a href="./classic-vlsi.html" class="course-icon-link">
+              <div class="course-icon-container" aria-hidden="true">
                 <div class="course-icon">
                   <i class="fas fa-sitemap"></i>
                 </div>
@@ -3063,8 +3105,8 @@
 
           <!-- Course 28: AutoCAD -->
           <div class="trending-course-item">
-            <a href="./autocad.html" class="course-icon-link" aria-label="AutoCAD Course Details">
-              <div class="course-icon-container">
+            <a href="./autocad.html" class="course-icon-link">
+              <div class="course-icon-container" aria-hidden="true">
                 <div class="course-icon">
                   <i class="fas fa-drafting-compass"></i>
                 </div>
@@ -3076,8 +3118,8 @@
 
           <!-- Course 29: Internet of Things (IoT) -->
           <div class="trending-course-item">
-            <a href="./classic-iot.html" class="course-icon-link" aria-label="Internet of Things Course Details">
-              <div class="course-icon-container">
+            <a href="./classic-iot.html" class="course-icon-link">
+              <div class="course-icon-container" aria-hidden="true">
                 <div class="course-icon">
                   <i class="fas fa-wifi"></i>
                 </div>
@@ -3089,8 +3131,8 @@
 
           <!-- Course 30 : Video Editing Course Card -->
           <div class="trending-course-item">
-            <a href="./graphic.html" class="course-icon-link" aria-label="Video Editing Course Details">
-              <div class="course-icon-container">
+            <a href="./graphic.html" class="course-icon-link">
+              <div class="course-icon-container" aria-hidden="true">
                 <div class="course-icon">
                   <i class="fas fa-film"></i>
                 </div>
@@ -4056,18 +4098,20 @@
         </p>
       </div>
       <form class="newsletter-form" id="newsletterForm">
+        <label for="newsletterEmail" class="sr-only">Email address for newsletter</label>
         <input type="email" class="newsletter-input" id="newsletterEmail" placeholder="Enter your email address"
-          required aria-label="Email address for newsletter" />
-        <button type="submit" class="newsletter-btn" id="newsletterBtn" aria-label="Subscribe to newsletter">
-          <i class="fas fa-paper-plane"></i> Subscribe
+          required />
+        <button type="submit" class="newsletter-btn" id="newsletterBtn">
+          <i class="fas fa-paper-plane" aria-hidden="true"></i> Subscribe
         </button>
       </form>
       <div id="newsletterMessage" class="newsletter-message"></div>
     </div>
   </section>
+  </main>
 
   <!-- Chat Widget - LEFT SIDE -->
-  <div class="chat-widget">
+  <aside class="chat-widget" aria-label="Course assistant chat">
     <div class="chat-container" id="chatContainer">
       <div class="chat-header">
         <div>
@@ -4084,7 +4128,7 @@
           <i class="fas fa-times"></i>
         </button>
       </div>
-      <div class="chat-messages" id="chatMessages">
+      <div class="chat-messages" id="chatMessages" role="log" aria-live="polite" aria-label="Chat messages" tabindex="0">
         <div class="message bot">
           <div class="message-content">
             Welcome to Rohil NextGen Software Training Institute! I'm here to
@@ -4239,26 +4283,28 @@
         </div>
       </div>
       <div class="chat-input-container">
-        <input type="text" class="chat-input" id="chatInput" placeholder="Ask about IT courses in Virudhunagar..."
-          aria-label="Type your question about IT courses" />
-        <button class="send-button" id="sendButton" aria-label="Send message">
-          <i class="fas fa-paper-plane"></i>
+        <label for="chatInput" class="sr-only">Ask about IT courses in Virudhunagar</label>
+        <input type="text" class="chat-input" id="chatInput" placeholder="Ask about IT courses in Virudhunagar..." />
+        <button type="button" class="send-button" id="sendButton" aria-label="Send message">
+          <i class="fas fa-paper-plane" aria-hidden="true"></i>
         </button>
       </div>
     </div>
-    <div class="chat-toggle" id="chatToggle" aria-label="Open chat">
-      <i class="fas fa-comments"></i>
-    </div>
-  </div>
+    <button type="button" class="chat-toggle" id="chatToggle" aria-label="Open course chat" aria-expanded="false" aria-controls="chatContainer">
+      <i class="fas fa-comments" aria-hidden="true"></i>
+    </button>
+  </aside>
 
   <!-- Footer -->
   <div id="rn-footer"></div>
   <script>RohilComponents.mountFooter();</script>
 
   <!-- Back to Top Button - FIXED -->
-  <div class="back-to-top" id="backToTop" aria-label="Back to top">
-    <i class="fas fa-arrow-up"></i>
-  </div>
+  <aside aria-label="Page utilities">
+    <button type="button" class="back-to-top" id="backToTop" aria-label="Back to top">
+      <i class="fas fa-arrow-up" aria-hidden="true"></i>
+    </button>
+  </aside>
 
   <script>
     // Initialize EmailJS with your public key
@@ -4436,13 +4482,15 @@
 
     // Toggle chat visibility
     chatToggle.addEventListener("click", function () {
-      chatContainer.style.display =
-        chatContainer.style.display === "flex" ? "none" : "flex";
+      const isOpen = chatContainer.style.display === "flex";
+      chatContainer.style.display = isOpen ? "none" : "flex";
+      chatToggle.setAttribute("aria-expanded", String(!isOpen));
     });
 
     // Close chat
     chatClose.addEventListener("click", function () {
       chatContainer.style.display = "none";
+      chatToggle.setAttribute("aria-expanded", "false");
     });
 
     // Course item click handlers
@@ -4738,6 +4786,7 @@
         !chatToggle.contains(e.target)
       ) {
         chatContainer.style.display = "none";
+        chatToggle.setAttribute("aria-expanded", "false");
       }
     });
 
@@ -5322,7 +5371,6 @@
 
   <script src="/image-optimizer.js" defer></script>
 
-</body>
 </body>
 
 </html>
