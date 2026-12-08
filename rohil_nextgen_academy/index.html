@@ -241,7 +241,8 @@
       align-items: center;
     }
 
-    .chat-header h3 {
+    .chat-header h3,
+    .chat-header .chat-title {
       margin: 0;
       font-size: 16px;
       font-weight: 600;
@@ -797,7 +798,8 @@
         padding: 12px 15px;
       }
 
-      .chat-header h3 {
+      .chat-header h3,
+      .chat-header .chat-title {
         font-size: 15px;
       }
 
@@ -857,7 +859,8 @@
         padding: 10px 12px;
       }
 
-      .chat-header h3 {
+      .chat-header h3,
+      .chat-header .chat-title {
         font-size: 14px;
       }
 
@@ -1127,7 +1130,8 @@
       margin-right: 30px;
     }
 
-    .newsletter-content h3 {
+    .newsletter-content h3,
+    .newsletter-content .newsletter-heading {
       font-size: 24px;
       margin-bottom: 10px;
       font-weight: 600;
@@ -1469,7 +1473,8 @@
       padding-top: 20px;
     }
 
-    .student-info h3 {
+    .student-info h3,
+    .student-info .student-name {
       margin: 0 0 5px;
 
       color: #222;
@@ -1838,10 +1843,12 @@
       justify-content: center;
     }
 
-    .mode-card h3 {
+    .mode-card h3,
+    .mode-card .mode-card-title {
       font-size: 1.25rem;
       color: var(--dark-gray);
       margin-bottom: 10px;
+      font-weight: 700;
     }
 
     .mode-card p {
@@ -2247,6 +2254,30 @@
         margin-right: 0;
       }
     }
+
+    .overview-content .section-title .hero-tagline {
+      font-size: 1.5rem;
+      color: var(--primary-red);
+      margin-bottom: 15px;
+      font-weight: 700;
+    }
+
+    .feature-card .feature-card-title {
+      font-size: 1.5rem;
+      margin-bottom: 15px;
+      color: var(--text-black);
+      font-weight: 600;
+    }
+
+    @media (max-width: 768px) {
+      .overview-content .section-title .hero-tagline {
+        font-size: 2rem;
+      }
+
+      .feature-card .feature-card-title {
+        font-size: 1.3rem;
+      }
+    }
   </style>
 
 
@@ -2537,7 +2568,7 @@
             <h1>
               Industry Training & Career-Focused IT Courses in Virudhunagar
             </h1>
-            <h2>Celebrating Eight Years of Excellence in Virudhunagar</h2>
+            <div class="hero-tagline">Celebrating Eight Years of Excellence in Virudhunagar</div>
           </div>
           <div class="highlight-box seo-optimized-text">
             <p>
@@ -2579,7 +2610,7 @@
         <!-- Right column: Free Demo form -->
         <div class="overview-right">
           <div class="enquiry-card">
-            <h2 class="enquiry-title">Book Your Free Demo Class</h2>
+            <p class="enquiry-title">Book Your Free Demo Class</p>
             <p class="enquiry-sub">Share your details and we will connect with
               you on WhatsApp.</p>
 
@@ -3087,7 +3118,7 @@
     <div class="modes-cards">
       <div class="mode-card">
         <div class="mode-card-icon"><i class="fa-solid fa-laptop"></i></div>
-        <h3>Online Courses</h3>
+        <div class="mode-card-title">Online Courses</div>
         <p>Interactive live sessions from anywhere with hands-on practice.</p>
       </div>
 
@@ -3095,7 +3126,7 @@
         <div class="mode-card-icon">
           <i class="fa-solid fa-building-columns"></i>
         </div>
-        <h3>Offline Courses</h3>
+        <div class="mode-card-title">Offline Courses</div>
         <p>In-person classroom training with hands-on labs and expert
           mentors.</p>
       </div>
@@ -3104,7 +3135,7 @@
         <div class="mode-card-icon">
           <i class="fa-solid fa-house-laptop"></i>
         </div>
-        <h3>Remote Courses</h3>
+        <div class="mode-card-title">Remote Courses</div>
         <p>Learn from anywhere with flexible timings and trainer support.</p>
       </div>
     </div>
@@ -3126,7 +3157,7 @@
           <i class="fas fa-laptop-code feature-icon"></i>
         </div>
         <div class="feature-content">
-          <h3>Industry-Relevant Curriculum</h3>
+          <div class="feature-card-title">Industry-Relevant Curriculum</div>
           <p>
             Our IT courses in Virudhunagar are designed by industry experts to
             ensure you learn the most in-demand skills for software jobs. Stay
@@ -3139,7 +3170,7 @@
           <i class="fas fa-chalkboard-teacher feature-icon"></i>
         </div>
         <div class="feature-content">
-          <h3>Expert IT Trainers</h3>
+          <div class="feature-card-title">Expert IT Trainers</div>
           <p>
             Our developers come from advanced IT backgrounds with real-world
             expertise, bringing practical knowledge into the classroom for
@@ -3152,7 +3183,7 @@
           <i class="fas fa-briefcase feature-icon"></i>
         </div>
         <div class="feature-content">
-          <h3>Placement Assistance</h3>
+          <div class="feature-card-title">Placement Assistance</div>
           <p>
             Get complete placement training in Virudhunagar with our extensive
             network of hiring partners and IT companies. We focus on your
@@ -3165,7 +3196,7 @@
           <i class="fas fa-mobile-alt feature-icon"></i>
         </div>
         <div class="feature-content">
-          <h3>Web & Mobile Deployment</h3>
+          <div class="feature-card-title">Web & Mobile Deployment</div>
           <p>
             Learn complete software development lifecycle including web and
             mobile application deployment with hands-on projects and
@@ -3178,7 +3209,7 @@
           <i class="fas fa-user-clock feature-icon"></i>
         </div>
         <div class="feature-content">
-          <h3>Career Gap Solutions</h3>
+          <div class="feature-card-title">Career Gap Solutions</div>
           <p>
             Specialized training to help students overcome career gaps and
             confidently enter the IT job market with updated skills and
@@ -3191,7 +3222,7 @@
           <i class="fas fa-project-diagram feature-icon"></i>
         </div>
         <div class="feature-content">
-          <h3>Real-Time Projects</h3>
+          <div class="feature-card-title">Real-Time Projects</div>
           <p>
             Hands-on training with real-world projects to build industry-ready
             skills for software development careers and professional growth.
@@ -3316,7 +3347,7 @@
 
               <div class="student-info">
                 <div>
-                  <h3>Abdul Kalam S</h3>
+                  <p class="student-name">Abdul Kalam S</p>
                   <span>Android App Development</span>
                 </div>
               </div>
@@ -3347,7 +3378,7 @@
 
               <div class="student-info">
                 <div>
-                  <h3>Abraham Durairaj K</h3>
+                  <p class="student-name">Abraham Durairaj K</p>
                   <span>Python Student</span>
                 </div>
               </div>
@@ -3376,7 +3407,7 @@
               </p>
               <div class="student-info">
                 <div>
-                  <h3>Suresh</h3>
+                  <p class="student-name">Suresh</p>
                   <span>Python Development</span>
                 </div>
               </div>
@@ -3405,7 +3436,7 @@
 
               <div class="student-info">
                 <div>
-                  <h3>Keerthana</h3>
+                  <p class="student-name">Keerthana</p>
                   <span>Fullstack Development</span>
                 </div>
               </div>
@@ -3433,7 +3464,7 @@
 
               <div class="student-info">
                 <div>
-                  <h3>Keerthana P</h3>
+                  <p class="student-name">Keerthana P</p>
                   <span>Data Science Student</span>
                 </div>
               </div>
@@ -3461,7 +3492,7 @@
 
               <div class="student-info">
                 <div>
-                  <h3>Abarna S</h3>
+                  <p class="student-name">Abarna S</p>
                   <span>Web Development</span>
                 </div>
               </div>
@@ -3490,7 +3521,7 @@
 
               <div class="student-info">
                 <div>
-                  <h3>Gokul</h3>
+                  <p class="student-name">Gokul</p>
                   <span>Data Analytics</span>
                 </div>
               </div>
@@ -3517,7 +3548,7 @@
 
               <div class="student-info">
                 <div>
-                  <h3>Jaya Surya J</h3>
+                  <p class="student-name">Jaya Surya J</p>
                   <span>Java Development</span>
                 </div>
               </div>
@@ -3543,7 +3574,7 @@
 
               <div class="student-info">
                 <div>
-                  <h3>Veera Maha</h3>
+                  <p class="student-name">Veera Maha</p>
                   <span>Fullstack Development</span>
                 </div>
               </div>
@@ -3571,7 +3602,7 @@
 
               <div class="student-info">
                 <div>
-                  <h3>Vishwa Priya V</h3>
+                  <p class="student-name">Vishwa Priya V</p>
                   <span>Data Analytics</span>
                 </div>
               </div>
@@ -3600,7 +3631,7 @@
 
               <div class="student-info">
                 <div>
-                  <h3>Alima Banu</h3>
+                  <p class="student-name">Alima Banu</p>
                   <span>Fullstack Development Course</span>
                 </div>
               </div>
@@ -3626,7 +3657,7 @@
 
               <div class="student-info">
                 <div>
-                  <h3>Nivas</h3>
+                  <p class="student-name">Nivas</p>
                   <span>Frontend Development</span>
                 </div>
               </div>
@@ -3656,7 +3687,7 @@
 
               <div class="student-info">
                 <div>
-                  <h3>Selva Rani</h3>
+                  <p class="student-name">Selva Rani</p>
                   <span>Mobile App Development Workshop</span>
                 </div>
               </div>
@@ -3683,7 +3714,7 @@
 
               <div class="student-info">
                 <div>
-                  <h3>Vijaya Ragul</h3>
+                  <p class="student-name">Vijaya Ragul</p>
                   <span>Mobile Web Development Workshop</span>
                 </div>
               </div>
@@ -3712,7 +3743,7 @@
 
               <div class="student-info">
                 <div>
-                  <h3>Tamil Selvan</h3>
+                  <p class="student-name">Tamil Selvan</p>
                   <span>Basic programming (C, C++, Python)</span>
                 </div>
               </div>
@@ -4018,7 +4049,7 @@
   <section class="newsletter-section">
     <div class="newsletter-container">
       <div class="newsletter-content">
-        <h3>Stay Updated with Rohil NextGen IT Courses</h3>
+        <p class="newsletter-heading">Stay Updated with Rohil NextGen IT Courses</p>
         <p>
           Subscribe to our newsletter for the latest software course updates,
           tech insights, and placement opportunities in Virudhunagar.
@@ -4043,7 +4074,7 @@
           <img src="./optimized-images/rohil_nextgen-removebg-preview.webp"
             alt="Rohil NextGen Chatbot - IT Course Information Assistant" class="chatbot-image" loading="lazy"
             decoding="async" width="225" height="225">
-          <h3>Course Information</h3>
+          <div class="chat-title">Course Information</div>
           <div class="chat-status">
             <div class="status-indicator"></div>
             <span>Online</span>
