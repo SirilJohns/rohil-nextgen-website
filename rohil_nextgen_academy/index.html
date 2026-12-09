@@ -60,6 +60,11 @@
   <!-- Icons -->
   <link rel="icon" type="image/webp" href="./optimized-images/rohil_nextgen-removebg-preview.webp" />
   <link rel="apple-touch-icon" href="./optimized-images/rohil_nextgen-removebg-preview.webp" />
+  <!-- Google Fonts: IBM Plex Sans + Noto Sans Tamil fallback (Home Page Only) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" />
+
   <!-- CSS -->
   <link rel="stylesheet" href="./style.css" />
 
@@ -201,7 +206,7 @@
       bottom: 20px;
       left: 20px;
       z-index: 1000;
-      font-family: Georgia;
+      font-family: var(--rn-home-font);
     }
 
     .chat-toggle {
@@ -341,7 +346,7 @@
       border: 1px solid #e0e0e0;
       border-radius: 25px;
       outline: none;
-      font-family: Georgia;
+      font-family: var(--rn-home-font);
       font-size: 14px;
     }
 
@@ -986,7 +991,7 @@
       border: 2px solid #e3e3e3;
       border-radius: 8px;
       font-size: 0.95rem;
-      font-family: Georgia;
+      font-family: var(--rn-home-font);
       background: #fff;
       color: var(--dark-gray);
       transition: border-color 0.3s, box-shadow 0.3s;
@@ -1011,8 +1016,8 @@
       padding: 13px;
       border-radius: 8px;
       font-size: 1rem;
-      font-weight: 600;
-      font-family: Georgia;
+      font-weight: 500;
+      font-family: var(--rn-home-font);
       cursor: pointer;
       display: flex;
       align-items: center;
@@ -1173,7 +1178,7 @@
       padding: 12px 15px;
       border: none;
       border-radius: 5px;
-      font-family: Georgia;
+      font-family: var(--rn-home-font);
       font-size: 14px;
       outline: none;
     }
@@ -1184,9 +1189,9 @@
       border: none;
       border-radius: 5px;
       padding: 12px 25px;
-      font-family: Georgia;
+      font-family: var(--rn-home-font);
       font-size: 14px;
-      font-weight: 600;
+      font-weight: 500;
       cursor: pointer;
       transition: all 0.3s ease;
       min-width: 120px;
@@ -2453,9 +2458,9 @@
       border: 2px solid #D01031;
       border-radius: 8px;
       padding: 13px 28px;
-      font-family: Georgia;
+      font-family: var(--rn-home-font);
       font-size: 16px;
-      font-weight: 600;
+      font-weight: 500;
       cursor: pointer;
       box-shadow: 0 6px 18px rgba(208, 16, 49, 0.22);
       transition: background-color 0.3s ease, border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
@@ -2528,6 +2533,120 @@
 
     #home.carousel .carousel-controls {
       z-index: 4;
+    }
+
+    /* IBM Plex Sans + Noto Sans Tamil Typography (Home Page Only) */
+    :root {
+      --rn-home-font: 'IBM Plex Sans', 'Noto Sans Tamil', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    html,
+    body {
+      font-family: var(--rn-home-font);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    *:not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands):not(.rn-code):not(.rn-code *):not(.rn-out):not(.rn-editor):not(code):not(pre),
+    body,
+    button,
+    input,
+    select,
+    textarea,
+    .tech-footer {
+      font-family: var(--rn-home-font);
+    }
+
+    h1,
+    .section-title h1,
+    .overview-content .section-title h1 {
+      font-weight: 300;
+      letter-spacing: -0.015em;
+    }
+
+    .overview-content .section-title .hero-tagline,
+    #home.carousel .carousel-content p {
+      font-weight: 400;
+    }
+
+    h2,
+    #home.carousel .carousel-content h2,
+    .section-title h2,
+    .trending-courses-title h2,
+    .testimonials-heading h2,
+    .rn-snip-text h2 {
+      font-weight: 400;
+    }
+
+    h3,
+    .purpose h3,
+    .sections h3,
+    .tech-footer .footer-column h3,
+    .chat-header h3 {
+      font-weight: 500;
+    }
+
+    body,
+    p,
+    label,
+    .enquiry-field label,
+    .highlight-box p,
+    .section-title p,
+    .trending-courses-title p,
+    .testimonials-heading p,
+    .rn-snip-text p,
+    .feature-card p,
+    .mode-card p,
+    .testimonial-text,
+    .newsletter-content p,
+    .tech-footer .footer-column p,
+    .tech-footer .footer-links a,
+    .tech-footer .footer-bottom p,
+    .enquiry-sub,
+    .chat-widget .message-content {
+      font-weight: 400;
+    }
+
+    .navbar .nav-link,
+    .navbar .nav-link.active,
+    .navbar .dropdown-item,
+    .navbar .dropdown-item.active {
+      font-weight: 500;
+    }
+
+    button,
+    .carousel-btn,
+    .roadmap-btn,
+    .rn-snip-btn,
+    .rn-tab,
+    .rn-run,
+    .rn-copy,
+    .enquiry-btn,
+    .newsletter-btn,
+    .gallery-view-more-btn,
+    .placement-badge-btn,
+    .quick-action-btn,
+    .know-more-btn {
+      font-weight: 500;
+    }
+
+    .course-name,
+    .course-title,
+    .course-item .course-title,
+    .mode-card .mode-card-title,
+    .feature-card .feature-card-title,
+    .student-info .student-name,
+    .enquiry-title,
+    .chat-header .chat-title,
+    .placement-badge-text strong {
+      font-weight: 500;
+    }
+
+    .newsletter-content .newsletter-heading,
+    .course-category,
+    .testimonial-subtitle,
+    .rn-snip-list li {
+      font-weight: 500;
     }
   </style>
   <script src="./components.js"></script>

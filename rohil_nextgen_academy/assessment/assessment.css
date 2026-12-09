@@ -70,17 +70,18 @@ body {
 }
 
 .rn-assessment-hero h1 {
-  font-family: Georgia, serif;
+  font-family: var(--rn-font-sans, 'IBM Plex Sans', 'Noto Sans Tamil', sans-serif);
   font-size: 3rem;
-  font-weight: 700;
+  font-weight: 300;
   line-height: 1.6;
   margin-bottom: 20px;
   color: var(--white);
   text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.5);
+  letter-spacing: -0.015em;
 }
 
 .rn-assessment-hero p {
-  font-family: Georgia, serif;
+  font-family: var(--rn-font-sans, 'IBM Plex Sans', 'Noto Sans Tamil', sans-serif);
   font-size: 1.2rem;
   font-weight: 400;
   line-height: 1.6;
@@ -121,7 +122,7 @@ body {
   border-radius: 8px;
   padding: 12px 22px;
   font-size: 0.96rem;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
   transition: all 0.25s ease;
   text-decoration: none;
@@ -240,7 +241,7 @@ body {
   padding: 12px 16px;
   border-radius: 8px;
   font-size: 1rem;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--medium-gray);
   cursor: pointer;
   transition: all 0.2s ease;
@@ -286,7 +287,7 @@ body {
 
 .rn-form-group label {
   font-size: 0.9rem;
-  font-weight: 600;
+  font-weight: 400;
   color: var(--dark-gray);
 }
 
@@ -491,7 +492,7 @@ body {
 
 .rn-course-title {
   font-size: 1.02rem;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--dark-gray);
 }
 
@@ -1384,4 +1385,289 @@ body {
     padding: 10px 14px;
     font-size: 0.9rem;
   }
+}
+
+#quizSection + #codingSection {
+  margin-top: 28px;
+}
+
+.rn-final-submit-card {
+  margin-top: 22px;
+  border-top: 4px solid var(--primary-red);
+}
+
+.rn-final-submit-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.rn-coding-qtab.staged i {
+  color: #60a5fa;
+}
+
+/* Answer Review & Explanations */
+.rn-review-header-card {
+  margin-bottom: 22px;
+  border-top: 4px solid var(--primary-red);
+}
+
+.rn-review-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.rn-review-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.rn-review-filter-btn {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1.5px solid #d1d5db;
+  background: var(--white);
+  color: var(--dark-gray);
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.rn-review-filter-btn:hover {
+  border-color: var(--primary-red);
+  color: var(--primary-red);
+}
+
+.rn-review-filter-btn.active {
+  background: var(--primary-red);
+  border-color: var(--primary-red);
+  color: var(--white);
+}
+
+.rn-review-nav-wrap {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.rn-review-qnav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rn-review-nav-chip {
+  min-width: 40px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1.5px solid #d1d5db;
+  background: #f9fafb;
+  color: #374151;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rn-review-nav-chip.is-correct {
+  background: #ecfdf5;
+  border-color: #34d399;
+  color: #065f46;
+}
+
+.rn-review-nav-chip.is-incorrect {
+  background: #fef2f2;
+  border-color: #f87171;
+  color: #991b1b;
+}
+
+.rn-review-nav-chip.is-unanswered {
+  background: #f3f4f6;
+  border-color: #9ca3af;
+  color: #4b5563;
+}
+
+.rn-review-nav-chip.is-active {
+  outline: 2px solid var(--primary-red);
+  outline-offset: 1px;
+}
+
+.rn-review-step-btns {
+  display: flex;
+  gap: 8px;
+}
+
+.rn-review-group {
+  margin-bottom: 24px;
+}
+
+.rn-review-section-title {
+  font-size: 1.15rem;
+  margin-bottom: 14px;
+  color: var(--dark-gray);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rn-review-list {
+  display: grid;
+  gap: 18px;
+}
+
+.rn-review-card {
+  border-left: 5px solid #9ca3af;
+}
+
+.rn-review-card.is-correct {
+  border-left-color: #059669;
+}
+
+.rn-review-card.is-incorrect {
+  border-left-color: #dc2626;
+}
+
+.rn-review-card.is-unanswered {
+  border-left-color: #6b7280;
+}
+
+.rn-review-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.rn-review-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.rn-review-badge.is-correct {
+  background: #ecfdf5;
+  color: #065f46;
+}
+
+.rn-review-badge.is-incorrect {
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.rn-review-badge.is-unanswered {
+  background: #f3f4f6;
+  color: #4b5563;
+}
+
+.rn-review-stem {
+  font-size: 1.04rem;
+  font-weight: 600;
+  color: var(--dark-gray);
+  margin-bottom: 14px;
+  white-space: pre-wrap;
+}
+
+.rn-review-options {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.rn-review-opt {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 11px 14px;
+  border: 1.5px solid #e5e7eb;
+  border-radius: 8px;
+  background: #f9fafb;
+  color: var(--dark-gray);
+}
+
+.rn-review-opt.is-correct-opt {
+  background: #ecfdf5;
+  border-color: #34d399;
+  color: #065f46;
+  font-weight: 600;
+}
+
+.rn-review-opt.is-wrong-selected {
+  background: #fef2f2;
+  border-color: #f87171;
+  color: #991b1b;
+  font-weight: 600;
+}
+
+.rn-review-opt-tag {
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.rn-review-explanation {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+  padding: 12px 14px;
+  color: #1e3a8a;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.rn-review-code-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.rn-review-code-box h5 {
+  font-size: 0.86rem;
+  margin-bottom: 6px;
+  color: #374151;
+}
+
+.rn-review-code-pre {
+  background: #111827;
+  color: #e5e7eb;
+  padding: 12px;
+  border-radius: 8px;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 0.83rem;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  max-height: 320px;
+}
+
+.rn-attempts-table td:last-child,
+.rn-attempts-table th:last-child {
+  white-space: nowrap;
+}
+
+.rn-btn-sm {
+  padding: 6px 12px;
+  font-size: 0.82rem;
+  white-space: nowrap;
 }

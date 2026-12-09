@@ -25,6 +25,9 @@ import {
 } from "./firestore-client.js";
 import {
   isAlreadyEvaluated,
+  isMcqOnlyCourse,
+  resolveQuestionMarks,
+  parseSubmittedOption,
   evaluateSubmittedAttempt,
   computeCombinedAttemptMetrics,
   buildSafeEvaluationResponse
@@ -205,7 +208,11 @@ async function evaluateAttemptTransactionally({
 
       const rawIds = Array.isArray(attemptData.questionIds) ? attemptData.questionIds : [];
       const uniqueIds = [...new Set(rawIds.map((q) => String(q || "").trim()).filter(Boolean))];
-      const rawCodingIds = Array.isArray(attemptData.codingQuestionIds) ? attemptData.codingQuestionIds : [];
+      const rawCodingIds = isMcqOnlyCourse(attemptData.courseId)
+        ? []
+        : Array.isArray(attemptData.codingQuestionIds)
+          ? attemptData.codingQuestionIds
+          : [];
       const uniqueCodingIds = [...new Set(rawCodingIds.map((q) => String(q || "").trim()).filter(Boolean))];
 
       if (!uniqueIds.length && !uniqueCodingIds.length) {
@@ -539,6 +546,10 @@ async function handleSubmitCode({ body, env, verifiedUser, projectId, databaseId
         await rollbackTransaction(projectId, databaseId, tx, accessToken, fetchFn);
         return jsonResponse({ ok: false, code: "ASSESSMENT_FINALIZED", error: "Assessment is already finalized." }, 409, corsHeaders);
       }
+      if (isMcqOnlyCourse(attemptData.courseId)) {
+        await rollbackTransaction(projectId, databaseId, tx, accessToken, fetchFn);
+        return jsonResponse({ ok: false, code: "MCQ_ONLY_COURSE", error: "This course uses an MCQ-only assessment format." }, 400, corsHeaders);
+      }
 
       assignedCodingIds = Array.isArray(attemptData.codingQuestionIds) ? attemptData.codingQuestionIds.map(String) : [];
       if (!assignedCodingIds.includes(codingQuestionId)) {
@@ -774,6 +785,190 @@ async function handleSubmitCode({ body, env, verifiedUser, projectId, databaseId
   return jsonResponse({ ok: false, code: "TRANSACTION_CONFLICT", error: "Concurrent score update conflict. Please retry." }, 409, corsHeaders);
 }
 
+/**
+ * Post-submission Answer Review endpoint (`GET /review?attemptId=...`).
+ * Enforces:
+ * - Authenticated owner or admin only.
+ * - Attempt must already be evaluated (`isAlreadyEvaluated(attemptData)`), never exposing keys pre-submission.
+ * - Keeps `hiddenCases` private (never leaks hidden test inputs or expected outputs).
+ */
+async function handleGetAttemptReview({
+  request,
+  verifiedUser,
+  projectId,
+  databaseId,
+  accessToken,
+  fetchFn,
+  corsHeaders
+}) {
+  const url = new URL(request.url);
+  const attemptId = (url.searchParams.get("attemptId") || "").trim();
+  if (!DOC_ID_REGEX.test(attemptId)) {
+    return jsonResponse({ ok: false, code: "BAD_REQUEST", error: "Missing or invalid attemptId." }, 400, corsHeaders);
+  }
+
+  const attemptPath = buildDocumentPath(projectId, databaseId, "assessmentAttempts", attemptId);
+  const initialDocs = await batchGetDocuments(projectId, databaseId, [attemptPath], null, accessToken, fetchFn);
+  const attemptSnap = initialDocs.get(attemptPath);
+  if (!attemptSnap?.data) {
+    return jsonResponse({ ok: false, code: "ATTEMPT_NOT_FOUND", error: "Assessment attempt not found." }, 404, corsHeaders);
+  }
+
+  const attemptData = attemptSnap.data;
+  const isOwner = attemptData.studentUid === verifiedUser.uid;
+  if (!isOwner && !verifiedUser.isAdmin) {
+    return jsonResponse({ ok: false, code: "FORBIDDEN", error: "You are not authorized to review this attempt." }, 403, corsHeaders);
+  }
+
+  if (!isAlreadyEvaluated(attemptData)) {
+    return jsonResponse(
+      {
+        ok: false,
+        code: "ATTEMPT_NOT_EVALUATED",
+        error: "Answer review unlocks only after your assessment is submitted and evaluated."
+      },
+      409,
+      corsHeaders
+    );
+  }
+
+  const uniqueIds = [...new Set((Array.isArray(attemptData.questionIds) ? attemptData.questionIds : []).map((q) => String(q || "").trim()).filter(Boolean))];
+  const uniqueCodingIds = isMcqOnlyCourse(attemptData.courseId)
+    ? []
+    : [...new Set((Array.isArray(attemptData.codingQuestionIds) ? attemptData.codingQuestionIds : []).map((q) => String(q || "").trim()).filter(Boolean))];
+
+  const questionPaths = uniqueIds.map((qId) => buildDocumentPath(projectId, databaseId, "questions", qId));
+  const keyPaths = uniqueIds.map((qId) => buildDocumentPath(projectId, databaseId, "questionKeys", qId));
+  const codingQPaths = uniqueCodingIds.map((cqId) => buildDocumentPath(projectId, databaseId, "codingQuestions", cqId));
+  const codingKeyPaths = uniqueCodingIds.map((cqId) => buildDocumentPath(projectId, databaseId, "codingQuestionKeys", cqId));
+  const codingSubPaths = uniqueCodingIds.map((cqId) => buildDocumentPath(projectId, databaseId, "codingSubmissions", `${attemptId}_${cqId}`));
+
+  const reviewPaths = [...questionPaths, ...keyPaths, ...codingQPaths, ...codingKeyPaths, ...codingSubPaths];
+  const docs = reviewPaths.length > 0
+    ? await batchGetDocuments(projectId, databaseId, reviewPaths, null, accessToken, fetchFn)
+    : new Map();
+
+  const answersMap =
+    attemptData.answers && typeof attemptData.answers === "object" && !Array.isArray(attemptData.answers)
+      ? attemptData.answers
+      : {};
+
+  const mcqReview = uniqueIds.map((qId, idx) => {
+    const qSnap = docs.get(questionPaths[idx]);
+    const kSnap = docs.get(keyPaths[idx]);
+    const qDoc = qSnap?.data || {};
+    const kDoc = kSnap?.data || {};
+    const options = Array.isArray(qDoc.options) ? qDoc.options.slice(0, 4).map(String) : [];
+    const parsedAns = parseSubmittedOption(Object.prototype.hasOwnProperty.call(answersMap, qId) ? answersMap[qId] : undefined);
+    const selectedIndex = typeof parsedAns === "number" ? parsedAns : parsedAns === "invalid" ? -1 : null;
+    const rawCorrect = Number(kDoc.correctIndex);
+    const correctIndex = Number.isInteger(rawCorrect) && rawCorrect >= 0 && rawCorrect <= 3 ? rawCorrect : null;
+    const marks = resolveQuestionMarks(qDoc, kDoc);
+
+    let status = "unanswered";
+    if (selectedIndex === null) {
+      status = "unanswered";
+    } else if (correctIndex !== null && selectedIndex === correctIndex) {
+      status = "correct";
+    } else {
+      status = "incorrect";
+    }
+
+    return {
+      questionId: qId,
+      questionNumber: typeof qDoc.questionNumber === "number" ? qDoc.questionNumber : idx + 1,
+      questionText: String(qDoc.questionText || `Question ${idx + 1}`),
+      options,
+      selectedIndex,
+      correctIndex,
+      status,
+      marks,
+      earnedMarks: status === "correct" ? marks : 0,
+      explanation: typeof kDoc.explanation === "string" ? kDoc.explanation.trim() : ""
+    };
+  });
+
+  const codingReview = uniqueCodingIds.map((cqId, idx) => {
+    const cqDoc = docs.get(codingQPaths[idx])?.data || {};
+    const ckDoc = docs.get(codingKeyPaths[idx])?.data || {};
+    const subDoc = docs.get(codingSubPaths[idx])?.data || null;
+
+    const sampleCases = Array.isArray(cqDoc.sampleCases)
+      ? cqDoc.sampleCases.map((tc) => ({
+          input: String(tc?.input ?? ""),
+          expectedOutput: String(tc?.expectedOutput ?? tc?.expected_output ?? "")
+        }))
+      : [];
+
+    const maxScore = typeof cqDoc.marks === "number" && cqDoc.marks > 0 ? cqDoc.marks : 10;
+    const score = typeof subDoc?.score === "number" ? subDoc.score : 0;
+    const passedCount = typeof subDoc?.passedCount === "number" ? subDoc.passedCount : 0;
+    const totalCases = typeof subDoc?.totalCases === "number" ? subDoc.totalCases : 0;
+    const failedCount = typeof subDoc?.failedCount === "number" ? subDoc.failedCount : Math.max(0, totalCases - passedCount);
+    const hiddenPassedCount = typeof subDoc?.hiddenPassedCount === "number" ? subDoc.hiddenPassedCount : 0;
+    const hiddenTotalCount = typeof subDoc?.hiddenTotalCount === "number" ? subDoc.hiddenTotalCount : 0;
+
+    let reviewStatus = "unanswered";
+    if (subDoc && subDoc.status && subDoc.status !== "evaluating") {
+      reviewStatus =
+        subDoc.status === "Accepted" || (totalCases > 0 && passedCount === totalCases)
+          ? "correct"
+          : "incorrect";
+    }
+
+    return {
+      codingQuestionId: cqId,
+      questionNumber: typeof cqDoc.questionNumber === "number" ? cqDoc.questionNumber : idx + 1,
+      title: String(cqDoc.title || `Coding Question ${idx + 1}`),
+      description: String(cqDoc.description || ""),
+      inputFormat: String(cqDoc.inputFormat || ""),
+      outputFormat: String(cqDoc.outputFormat || ""),
+      constraints: String(cqDoc.constraints || ""),
+      sampleCases,
+      expectedOutput: sampleCases[0]?.expectedOutput || "",
+      submittedCode: subDoc ? String(subDoc.sourceCode || "") : "",
+      languageId: subDoc ? String(subDoc.languageId || "") : "",
+      languageName: subDoc ? String(subDoc.languageName || subDoc.languageId || "") : "",
+      evaluationStatus: subDoc ? String(subDoc.status || "Submitted") : "Not Submitted",
+      reviewStatus,
+      passedCount,
+      failedCount,
+      totalCases,
+      hiddenPassedCount,
+      hiddenTotalCount,
+      score,
+      maxScore,
+      executionTimeSec: typeof subDoc?.executionTimeSec === "number" ? subDoc.executionTimeSec : null,
+      memoryKb: typeof subDoc?.memoryKb === "number" ? subDoc.memoryKb : null,
+      compileOutput: subDoc ? String(subDoc.compileOutput || "") : "",
+      stderr: subDoc ? String(subDoc.stderr || "") : "",
+      sampleResults: Array.isArray(subDoc?.sampleResults) ? subDoc.sampleResults : [],
+      sampleSolution: String(ckDoc.sampleSolution ?? ckDoc.referenceSolution ?? "").trim(),
+      solutionExplanation: String(ckDoc.solutionExplanation ?? ckDoc.explanation ?? "").trim()
+    };
+  });
+
+  const safeEvalSummary = buildSafeEvaluationResponse(attemptId, attemptData, { alreadyEvaluated: true }).evaluation;
+  return jsonResponse(
+    {
+      ok: true,
+      attemptId,
+      attempt: {
+        ...safeEvalSummary,
+        attemptId,
+        courseId: String(attemptData.courseId || ""),
+        courseTitle: String(attemptData.courseTitle || ""),
+        level: String(attemptData.level || ""),
+        codingQuestionIds: uniqueCodingIds
+      },
+      mcqReview,
+      codingReview
+    },
+    200,
+    corsHeaders
+  );
+}
+
 export function createWorkerHandler({ fetchFn = fetch, nowFn = () => Date.now() } = {}) {
   return {
     async fetch(request, env) {
@@ -795,12 +990,12 @@ export function createWorkerHandler({ fetchFn = fetch, nowFn = () => Date.now() 
 
       const url = new URL(request.url);
       const pathname = url.pathname;
-      const supportedPaths = new Set(["/evaluate", "/code/compilers", "/code/run", "/code/submit"]);
+      const supportedPaths = new Set(["/evaluate", "/review", "/code/compilers", "/code/run", "/code/submit"]);
       if (!supportedPaths.has(pathname)) {
         return jsonResponse({ ok: false, code: "NOT_FOUND", error: "Endpoint not found." }, 404, corsHeaders);
       }
 
-      const expectedMethod = pathname === "/code/compilers" ? "GET" : "POST";
+      const expectedMethod = (pathname === "/code/compilers" || pathname === "/review") ? "GET" : "POST";
       if (request.method !== expectedMethod) {
         return jsonResponse({ ok: false, code: "METHOD_NOT_ALLOWED", error: `Use ${expectedMethod} ${pathname}.` }, 405, corsHeaders);
       }
@@ -853,6 +1048,18 @@ export function createWorkerHandler({ fetchFn = fetch, nowFn = () => Date.now() 
             accessToken,
             fetchFn,
             nowMs,
+            corsHeaders
+          });
+        }
+
+        if (pathname === "/review") {
+          return await handleGetAttemptReview({
+            request,
+            verifiedUser,
+            projectId,
+            databaseId,
+            accessToken,
+            fetchFn,
             corsHeaders
           });
         }

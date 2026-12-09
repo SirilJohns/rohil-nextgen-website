@@ -84,6 +84,19 @@ export const APPROVED_COURSES = Object.freeze([
   totalQuestions: 50
 }));
 
+export const MCQ_ONLY_COURSE_IDS = Object.freeze(
+  new Set(["ui-ux-design", "digital-marketing", "business-analytics"])
+);
+
+/**
+ * Returns true when the given courseId runs strictly in MCQ-only mode (no coding section).
+ * @param {string | null | undefined} courseId
+ * @returns {boolean}
+ */
+export function isMcqOnlyCourse(courseId) {
+  return MCQ_ONLY_COURSE_IDS.has(String(courseId || "").trim().toLowerCase());
+}
+
 export const COLLECTIONS = Object.freeze({
   students: "students",
   courses: "courses",
@@ -250,13 +263,26 @@ export async function submitAssessmentAttempt(attemptPayload) {
     status: "submitted"
   };
 
-  if (Array.isArray(codingQuestionIds) && codingQuestionIds.length > 0) {
+  if (Array.isArray(codingQuestionIds) && codingQuestionIds.length > 0 && !isMcqOnlyCourse(courseId)) {
     docData.assessmentFormat = assessmentFormat === "combined" ? "combined" : "mcq";
     docData.codingQuestionIds = codingQuestionIds.map(String);
+  } else if (assessmentFormat === "mcq" || isMcqOnlyCourse(courseId)) {
+    docData.assessmentFormat = "mcq";
   }
 
   const ref = await addDoc(collection(db, COLLECTIONS.assessmentAttempts), docData);
   return { attemptId: ref.id, ...docData };
+}
+
+function normalizeAttemptRecord(docSnap) {
+  const data = docSnap.data() || {};
+  const docId = String(docSnap.id || "").trim();
+  const rawAttemptId = typeof data.attemptId === "string" ? data.attemptId.trim() : "";
+  return {
+    ...data,
+    id: docId,
+    attemptId: rawAttemptId || docId
+  };
 }
 
 /**
@@ -273,13 +299,13 @@ export async function getStudentAttempts(uid) {
 
   try {
     const snap = await getDocs(q);
-    return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    return snap.docs.map(normalizeAttemptRecord);
   } catch (err) {
     // Fallback without composite index requirement if Firestore index is not created yet
     if (err?.code === "failed-precondition") {
       const fallbackQ = query(attemptsRef, where("studentUid", "==", uid));
       const snap = await getDocs(fallbackQ);
-      const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      const list = snap.docs.map(normalizeAttemptRecord);
       return list.sort((a, b) => {
         const aSec = a.submittedAt?.seconds || 0;
         const bSec = b.submittedAt?.seconds || 0;

@@ -13,7 +13,9 @@ import {
   writeBatch,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
-import { auth, db } from "./firebase-config.js";
+import * as firebaseConfigMod from "./firebase-config.js";
+const auth = firebaseConfigMod.adminAuth || firebaseConfigMod.auth;
+const db = firebaseConfigMod.adminDb || firebaseConfigMod.db;
 import { APPROVED_COURSES, ASSESSMENT_LEVELS, COLLECTIONS } from "./firestore-service.js";
 import { requestAttemptEvaluation, fetchSupportedCompilers } from "./evaluator-client.js";
 
@@ -40,11 +42,15 @@ const state = {
   selectedQuestionCourseId: null,
   attemptEvalStateById: new Map(),
   bulkPreview: null,
+  codingImportPreview: null,
   pendingDeleteQuestionId: null,
   pendingDeleteType: "mcq",
   isSavingQuestion: false,
   isSavingCodingQuestion: false,
   isBulkUploading: false,
+  isCodingImporting: false,
+  isAdminSigningIn: false,
+  authEventSeq: 0,
   activeTab: "overviewTab",
   selectedStudentUid: null
 };
@@ -884,6 +890,7 @@ function sanitizeQuestionKeyDoc(docSnap) {
     courseId: String(d.courseId || ""),
     level: String(d.level || "basic").toLowerCase(),
     correctIndex: typeof d.correctIndex === "number" ? d.correctIndex : Number(d.correctIndex),
+    explanation: String(d.explanation || "").trim(),
     marks: typeof d.marks === "number" && d.marks > 0 ? d.marks : 1,
     updatedAt: d.updatedAt || null
   };
@@ -970,6 +977,8 @@ function sanitizeCodingKeyDoc(docSnap) {
     courseId: String(d.courseId || ""),
     level: String(d.level || "basic").toLowerCase(),
     hiddenCases,
+    sampleSolution: String(d.sampleSolution ?? d.referenceSolution ?? "").trim(),
+    solutionExplanation: String(d.solutionExplanation ?? d.explanation ?? "").trim(),
     updatedAt: d.updatedAt || null
   };
 }
@@ -1132,7 +1141,8 @@ function validateQuestionFields(
         options,
         marks,
         isActive,
-        correctIndex
+        correctIndex,
+        explanation: String(raw.explanation ?? "").trim()
       }
   };
 }
@@ -1154,7 +1164,7 @@ function buildQuestionDocPayload(validData, { isNew = false } = {}) {
 }
 
 function buildQuestionKeyPayload(questionId, validData) {
-  return {
+  const payload = {
     questionId,
     courseId: validData.courseId,
     level: validData.level,
@@ -1162,6 +1172,12 @@ function buildQuestionKeyPayload(questionId, validData) {
     marks: validData.marks,
     updatedAt: serverTimestamp()
   };
+  if (validData.explanation) {
+    payload.explanation = validData.explanation;
+  } else {
+    payload.explanation = "";
+  }
+  return payload;
 }
 
 async function loadQuestionsData() {
@@ -1286,6 +1302,7 @@ function setQuestionMode(mode) {
   $("downloadQuestionTemplateBtn")?.classList.toggle("rn-hidden", isCoding);
   $("openBulkUploadBtn")?.classList.toggle("rn-hidden", isCoding);
   $("openAddQuestionBtn")?.classList.toggle("rn-hidden", isCoding);
+  $("openCodingImportBtn")?.classList.toggle("rn-hidden", !isCoding);
   $("openAddCodingQuestionBtn")?.classList.toggle("rn-hidden", !isCoding);
 
   renderQuestionViewMode();
@@ -1634,9 +1651,11 @@ function openQuestionEditorModal(questionId = null) {
       const idx = keyDoc?.correctIndex;
       $("qCorrectOption").value = idx >= 0 && idx <= 3 ? String(idx) : "";
     }
+    if ($("qExplanation")) $("qExplanation").value = keyDoc?.explanation || "";
     if ($("qStatus")) $("qStatus").value = existing.isActive ? "true" : "false";
   } else {
     $("questionEditorForm")?.reset();
+    if ($("qExplanation")) $("qExplanation").value = "";
     const lockedCourseId = state.selectedQuestionCourseId || "";
     const defaultCourse = lockedCourseId || $("qCourseFilter")?.value || APPROVED_COURSES[0]?.courseId || "";
     const defaultLevel = $("qLevelFilter")?.value || "basic";
@@ -1677,6 +1696,7 @@ async function handleQuestionEditorSubmit(e) {
       optionC: $("qOptionC")?.value,
       optionD: $("qOptionD")?.value,
       correctIndex: $("qCorrectOption")?.value === "" ? -1 : Number($("qCorrectOption")?.value),
+      explanation: $("qExplanation")?.value || "",
       marks: $("qMarks")?.value,
       isActive: $("qStatus")?.value
     },
@@ -1775,6 +1795,8 @@ function openCodingQuestionViewModal(q) {
       <div class="rn-q-options-list" style="margin-bottom: 14px;">${renderCasesHtml(sampleCases, "Sample")}</div>
       <h4 style="font-size: 0.95rem; margin-bottom: 6px;">Hidden Test Cases (${hiddenCases.length}) — Stored in <code>codingQuestionKeys</code></h4>
       <div class="rn-q-options-list">${renderCasesHtml(hiddenCases, "Hidden")}</div>
+      ${keyDoc?.sampleSolution ? `<div class="rn-detail-box" style="margin-top: 12px;"><span>Sample Solution / Reference Code</span><pre style="white-space: pre-wrap; font-family: Consolas, monospace; margin-top:6px;">${escapeHtml(keyDoc.sampleSolution)}</pre></div>` : ""}
+      ${keyDoc?.solutionExplanation ? `<div class="rn-detail-box" style="margin-top: 10px;"><span>Solution Explanation</span><strong style="white-space: pre-wrap;">${escapeHtml(keyDoc.solutionExplanation)}</strong></div>` : ""}
     `;
   }
 
@@ -1824,6 +1846,7 @@ function openQuestionViewModal(questionId) {
       </div>
       <h4 style="font-size: 0.95rem; margin-bottom: 6px;">Options &amp; Answer Key</h4>
       <div class="rn-q-options-list">${optionsHtml}</div>
+      ${keyDoc?.explanation ? `<div class="rn-detail-box" style="margin-top: 14px;"><span>Explanation (from <code>questionKeys</code>)</span><strong style="white-space: pre-wrap;">${escapeHtml(keyDoc.explanation)}</strong></div>` : ""}
     `;
   }
 
@@ -1985,6 +2008,8 @@ function openCodingEditorModal(questionId = null) {
   if ($("cqHiddenCasesList")) $("cqHiddenCasesList").innerHTML = "";
   const hiddenList = existingKey?.hiddenCases?.length ? existingKey.hiddenCases : [{ input: "", expectedOutput: "", weight: 2 }];
   hiddenList.forEach((tc) => addTestCaseRow("hidden", tc));
+  if ($("cqSampleSolution")) $("cqSampleSolution").value = existingKey?.sampleSolution || "";
+  if ($("cqSolutionExplanation")) $("cqSolutionExplanation").value = existingKey?.solutionExplanation || "";
 
   $("codingEditorModal")?.classList.remove("rn-hidden");
 }
@@ -1994,6 +2019,320 @@ function closeCodingEditorModal() {
   showError($("codingEditorError"), "");
 }
 
+function parseCodingActiveFlag(rawValue) {
+  if (rawValue === undefined || rawValue === null || String(rawValue).trim() === "") {
+    return { valid: true, value: true };
+  }
+  if (typeof rawValue === "boolean") {
+    return { valid: true, value: rawValue };
+  }
+  const normalized = String(rawValue).trim().toLowerCase();
+  if (["true", "1", "yes", "active"].includes(normalized)) {
+    return { valid: true, value: true };
+  }
+  if (["false", "0", "no", "inactive"].includes(normalized)) {
+    return { valid: true, value: false };
+  }
+  return { valid: false, value: true };
+}
+
+function resolveCodingCourse(rawCourse) {
+  const token = String(rawCourse || "").trim();
+  if (!token) return null;
+  if (COURSE_BY_ID.has(token)) return COURSE_BY_ID.get(token);
+  const lower = token.toLowerCase();
+  for (const course of APPROVED_COURSES) {
+    if (course.courseId.toLowerCase() === lower) return course;
+  }
+  if (COURSE_BY_TITLE_LOWER.has(lower)) return COURSE_BY_TITLE_LOWER.get(lower);
+  return null;
+}
+
+function normalizeCodingCompilerList(rawCompilers) {
+  if (rawCompilers === undefined || rawCompilers === null || rawCompilers === "") {
+    return { valid: true, list: [] };
+  }
+  let items;
+  if (Array.isArray(rawCompilers)) {
+    items = rawCompilers;
+  } else if (typeof rawCompilers === "string") {
+    const trimmed = rawCompilers.trim();
+    if (!trimmed) return { valid: true, list: [] };
+    if (trimmed.startsWith("[")) {
+      try {
+        const parsed = JSON.parse(trimmed);
+        if (!Array.isArray(parsed)) {
+          return { valid: false, error: "allowedCompilers JSON must be an array." };
+        }
+        items = parsed;
+      } catch (_err) {
+        return { valid: false, error: "allowedCompilers contains invalid JSON." };
+      }
+    } else {
+      items = trimmed.split(/[;,|]+/);
+    }
+  } else {
+    return { valid: false, error: "allowedCompilers must be an array or comma-separated compiler IDs." };
+  }
+
+  const seen = new Set();
+  const list = [];
+  for (const item of items) {
+    const id = String(item ?? "").trim();
+    if (!id || seen.has(id)) continue;
+    seen.add(id);
+    list.push(id);
+  }
+  return { valid: true, list };
+}
+
+function normalizeCodingTestCases(rawCases, kindLabel = "test") {
+  let list = rawCases;
+  if (typeof rawCases === "string") {
+    const trimmed = rawCases.trim();
+    if (!trimmed) {
+      list = [];
+    } else {
+      try {
+        list = JSON.parse(trimmed);
+      } catch (_err) {
+        return { valid: false, error: `${kindLabel} cases contain invalid JSON.` };
+      }
+    }
+  }
+
+  if (list === undefined || list === null) {
+    list = [];
+  }
+  if (!Array.isArray(list)) {
+    return { valid: false, error: `${kindLabel} cases must be an array.` };
+  }
+
+  const normalized = [];
+  for (let i = 0; i < list.length; i += 1) {
+    const tc = list[i];
+    if (!tc || typeof tc !== "object" || Array.isArray(tc)) {
+      return { valid: false, error: `${kindLabel} case #${i + 1} must be an object.` };
+    }
+    const input = tc.input !== undefined ? String(tc.input) : (tc.stdin !== undefined ? String(tc.stdin) : "");
+    const expectedRaw = tc.expectedOutput !== undefined
+      ? tc.expectedOutput
+      : (tc.expected_output !== undefined ? tc.expected_output : (tc.output !== undefined ? tc.output : ""));
+    const expectedOutput = String(expectedRaw ?? "");
+    if (!expectedOutput.trim()) {
+      return { valid: false, error: `${kindLabel} case #${i + 1} is missing expectedOutput.` };
+    }
+
+    const rawWeight = tc.weight !== undefined && tc.weight !== null && String(tc.weight).trim() !== ""
+      ? Number(tc.weight)
+      : 1;
+    if (!Number.isFinite(rawWeight) || rawWeight <= 0) {
+      return { valid: false, error: `${kindLabel} case #${i + 1} weight must be a number greater than 0.` };
+    }
+
+    const item = {
+      input,
+      expectedOutput,
+      weight: rawWeight
+    };
+    const explanation = tc.explanation !== undefined ? String(tc.explanation).trim() : "";
+    if (explanation) item.explanation = explanation;
+    normalized.push(item);
+  }
+
+  return { valid: true, cases: normalized };
+}
+
+function hasDuplicateCodingQuestionNumber(courseId, level, questionNumber, excludeQuestionId = null) {
+  return state.codingQuestions.find(
+    (q) => q.id !== excludeQuestionId && q.courseId === courseId && q.level === level && q.questionNumber === questionNumber
+  ) || null;
+}
+
+function validateCodingQuestionFields(
+  raw,
+  { excludeQuestionId = null, extraReservedKeys = null, expectedCourseId = null } = {}
+) {
+  const errors = [];
+  const rawCourseVal = raw.courseId || raw.course || raw.courseTitle || "";
+  const course = resolveCodingCourse(rawCourseVal);
+  if (!course) {
+    errors.push(`Unrecognized or unapproved course "${String(rawCourseVal || "").trim() || "(empty)"}".`);
+  } else if (expectedCourseId && course.courseId !== expectedCourseId) {
+    const scopedCourse = COURSE_BY_ID.get(expectedCourseId);
+    errors.push(`Course "${course.title}" does not match current scoped course "${scopedCourse?.title || expectedCourseId}".`);
+  }
+
+  const level = String(raw.level || "").trim().toLowerCase();
+  if (!ASSESSMENT_LEVELS[level]) {
+    errors.push(`Invalid level "${String(raw.level || "").trim() || "(empty)"}". Use basic, intermediate, or advanced.`);
+  }
+
+  const qNumRaw = raw.questionNumber;
+  const questionNumber = qNumRaw === "" || qNumRaw === null || qNumRaw === undefined ? NaN : Number(qNumRaw);
+  if (!Number.isInteger(questionNumber) || questionNumber < 1) {
+    errors.push("Question number must be a positive integer.");
+  }
+
+  const marksRaw = raw.marks;
+  const marks = marksRaw === "" || marksRaw === null || marksRaw === undefined ? NaN : Number(marksRaw);
+  if (!Number.isFinite(marks) || marks <= 0) {
+    errors.push("Marks must be greater than 0.");
+  }
+
+  const cpuRaw = raw.cpuLimit ?? raw.cpuTimeLimitSec ?? raw.cpuTime;
+  let cpuLimit = 5;
+  if (cpuRaw !== undefined && cpuRaw !== null && String(cpuRaw).trim() !== "") {
+    const parsedCpu = Number(cpuRaw);
+    if (!Number.isFinite(parsedCpu) || parsedCpu <= 0) {
+      errors.push("CPU time limit (seconds) must be greater than 0.");
+    } else {
+      cpuLimit = parsedCpu;
+    }
+  }
+
+  let memoryLimit = 256;
+  const memRaw = raw.memoryLimit ?? raw.memoryLimitMb ?? raw.memory;
+  const memKbRaw = raw.memoryLimitKb;
+  if (memRaw !== undefined && memRaw !== null && String(memRaw).trim() !== "") {
+    const parsedMem = Number(memRaw);
+    if (!Number.isFinite(parsedMem) || parsedMem <= 0) {
+      errors.push("Memory limit (MB) must be greater than 0.");
+    } else {
+      memoryLimit = parsedMem;
+    }
+  } else if (memKbRaw !== undefined && memKbRaw !== null && String(memKbRaw).trim() !== "") {
+    const parsedMemKb = Number(memKbRaw);
+    if (!Number.isFinite(parsedMemKb) || parsedMemKb <= 0) {
+      errors.push("Memory limit (KB) must be greater than 0.");
+    } else {
+      memoryLimit = Math.max(1, Math.round(parsedMemKb / 1024));
+    }
+  }
+
+  const title = String(raw.title || "").trim();
+  const description = String(raw.description ?? raw.problemStatement ?? "").trim();
+  if (!title || !description) {
+    errors.push("Problem title and problem statement are required.");
+  }
+
+  const inputFormat = String(raw.inputFormat ?? "").trim();
+  const outputFormat = String(raw.outputFormat ?? "").trim();
+  const constraints = String(raw.constraints ?? "").trim();
+
+  const activeFlag = parseCodingActiveFlag(raw.isActive ?? raw.status);
+  if (!activeFlag.valid) {
+    errors.push(`Invalid isActive value "${String(raw.isActive ?? raw.status)}". Use true/false.`);
+  }
+
+  const compilerResult = normalizeCodingCompilerList(raw.allowedCompilers);
+  if (!compilerResult.valid) {
+    errors.push(compilerResult.error);
+  }
+
+  const sampleResult = normalizeCodingTestCases(raw.sampleCases, "Sample");
+  if (!sampleResult.valid) {
+    errors.push(sampleResult.error);
+  } else if (sampleResult.cases.length < 1) {
+    errors.push("Add at least 1 sample test case with an expected output.");
+  }
+
+  const hiddenResult = normalizeCodingTestCases(raw.hiddenCases, "Hidden");
+  if (!hiddenResult.valid) {
+    errors.push(hiddenResult.error);
+  } else if (hiddenResult.cases.length < 1) {
+    errors.push("Add at least 1 hidden test case with an expected output.");
+  }
+
+  if (sampleResult.valid && hiddenResult.valid) {
+    if (sampleResult.cases.length + hiddenResult.cases.length > MAX_ONLINE_COMPILER_TESTS) {
+      errors.push(
+        `Total sample + hidden test cases cannot exceed ${MAX_ONLINE_COMPILER_TESTS} (OnlineCompiler.io Free Plan limit).`
+      );
+    }
+  }
+
+  if (course && ASSESSMENT_LEVELS[level] && Number.isInteger(questionNumber) && questionNumber >= 1) {
+    const dup = hasDuplicateCodingQuestionNumber(course.courseId, level, questionNumber, excludeQuestionId);
+    if (dup) {
+      errors.push(`Coding Question #${questionNumber} already exists for ${course.title} (${level}).`);
+    } else if (extraReservedKeys) {
+      const batchKey = `${course.courseId}::${level}::${questionNumber}`;
+      if (extraReservedKeys.has(batchKey)) {
+        errors.push(`Duplicate Question #${questionNumber} for ${course.title} (${level}) within uploaded file.`);
+      }
+    }
+  }
+
+  return {
+    valid: errors.length === 0,
+    errors,
+    data: errors.length === 0
+      ? {
+          courseId: course.courseId,
+          courseTitle: course.title,
+          level,
+          questionNumber,
+          title,
+          description,
+          inputFormat,
+          outputFormat,
+          constraints,
+          sampleCases: sampleResult.cases,
+          hiddenCases: hiddenResult.cases,
+          allowedCompilers: compilerResult.list,
+          marks,
+          cpuLimit,
+          memoryLimit,
+          isActive: activeFlag.value,
+          sampleSolution: String(raw.sampleSolution ?? raw.referenceSolution ?? "").trim(),
+          solutionExplanation: String(raw.solutionExplanation ?? raw.explanation ?? "").trim()
+        }
+      : null
+  };
+}
+
+function buildCodingQuestionPayloads(validData, { isNew = false } = {}) {
+  const questionPayload = {
+    courseId: validData.courseId,
+    courseTitle: validData.courseTitle,
+    level: validData.level,
+    questionNumber: validData.questionNumber,
+    title: validData.title,
+    description: validData.description,
+    inputFormat: validData.inputFormat,
+    outputFormat: validData.outputFormat,
+    constraints: validData.constraints,
+    sampleCases: validData.sampleCases,
+    hiddenCaseCount: validData.hiddenCases.length,
+    allowedCompilers: validData.allowedCompilers,
+    marks: validData.marks,
+    cpuLimit: validData.cpuLimit,
+    memoryLimit: validData.memoryLimit,
+    isActive: validData.isActive,
+    updatedAt: serverTimestamp()
+  };
+  if (isNew) {
+    questionPayload.createdAt = serverTimestamp();
+  }
+
+  const keyPayload = {
+    hiddenCases: validData.hiddenCases,
+    marks: validData.marks,
+    cpuLimit: validData.cpuLimit,
+    memoryLimit: validData.memoryLimit,
+    allowedCompilers: validData.allowedCompilers,
+    sampleSolution: validData.sampleSolution || "",
+    solutionExplanation: validData.solutionExplanation || "",
+    updatedAt: serverTimestamp()
+  };
+  if (isNew) {
+    keyPayload.createdAt = serverTimestamp();
+  }
+
+  return { questionPayload, keyPayload };
+}
+
 async function handleCodingEditorSubmit(e) {
   e.preventDefault();
   if (state.isSavingCodingQuestion) return;
@@ -2001,59 +2340,6 @@ async function handleCodingEditorSubmit(e) {
 
   const editId = ($("cqEditId")?.value || "").trim();
   const courseId = (!editId && state.selectedQuestionCourseId) ? state.selectedQuestionCourseId : ($("cqCourse")?.value || "").trim();
-  const level = ($("cqLevel")?.value || "").trim();
-  const questionNumber = Number($("cqNumber")?.value);
-  const marks = Number($("cqMarks")?.value);
-  const cpuLimit = Number($("cqCpuLimit")?.value || 5);
-  const memoryLimit = Number($("cqMemoryLimit")?.value || 256);
-  const title = ($("cqTitle")?.value || "").trim();
-  const isActive = ($("cqStatus")?.value || "true") === "true";
-  const description = ($("cqDescription")?.value || "").trim();
-  const inputFormat = ($("cqInputFormat")?.value || "").trim();
-  const outputFormat = ($("cqOutputFormat")?.value || "").trim();
-  const constraints = ($("cqConstraints")?.value || "").trim();
-
-  if (!COURSE_BY_ID.has(courseId)) {
-    return showError($("codingEditorError"), "Select an approved course.");
-  }
-  if (!ASSESSMENT_LEVELS[level]) {
-    return showError($("codingEditorError"), "Select a valid level.");
-  }
-  if (!Number.isInteger(questionNumber) || questionNumber < 1) {
-    return showError($("codingEditorError"), "Question number must be a positive integer.");
-  }
-  if (!Number.isFinite(marks) || marks <= 0) {
-    return showError($("codingEditorError"), "Marks must be greater than 0.");
-  }
-  if (!title || !description) {
-    return showError($("codingEditorError"), "Problem title and problem statement are required.");
-  }
-
-  const sampleCases = readTestCaseRows("sample");
-  const hiddenCases = readTestCaseRows("hidden");
-  if (sampleCases.length < 1 || sampleCases.some((tc) => !tc.expectedOutput.trim())) {
-    return showError($("codingEditorError"), "Add at least 1 sample test case with an expected output.");
-  }
-  if (hiddenCases.length < 1 || hiddenCases.some((tc) => !tc.expectedOutput.trim())) {
-    return showError($("codingEditorError"), "Add at least 1 hidden test case with an expected output.");
-  }
-  if (sampleCases.length + hiddenCases.length > MAX_ONLINE_COMPILER_TESTS) {
-    return showError(
-      $("codingEditorError"),
-      `Total sample + hidden test cases cannot exceed ${MAX_ONLINE_COMPILER_TESTS} (OnlineCompiler.io Free Plan limit).`
-    );
-  }
-
-  const duplicate = state.codingQuestions.find(
-    (q) => q.id !== editId && q.courseId === courseId && q.level === level && q.questionNumber === questionNumber
-  );
-  if (duplicate) {
-    return showError(
-      $("codingEditorError"),
-      `Coding Question #${questionNumber} already exists for ${COURSE_BY_ID.get(courseId)?.title} (${level}).`
-    );
-  }
-
   const checkedCompilers = Array.from(
     document.querySelectorAll('#cqAllowedCompilersChecklist [data-compiler-checkbox="true"]:checked')
   ).map((el) => String(el.value || "").trim());
@@ -2061,9 +2347,35 @@ async function handleCodingEditorSubmit(e) {
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean);
-  const allowedCompilers = Array.from(new Set([...checkedCompilers, ...typedCompilers]));
 
-  const course = COURSE_BY_ID.get(courseId);
+  const validation = validateCodingQuestionFields(
+    {
+      courseId,
+      level: $("cqLevel")?.value,
+      questionNumber: $("cqNumber")?.value,
+      marks: $("cqMarks")?.value,
+      cpuLimit: $("cqCpuLimit")?.value || 5,
+      memoryLimit: $("cqMemoryLimit")?.value || 256,
+      title: $("cqTitle")?.value,
+      isActive: $("cqStatus")?.value || "true",
+      description: $("cqDescription")?.value,
+      inputFormat: $("cqInputFormat")?.value,
+      outputFormat: $("cqOutputFormat")?.value,
+      constraints: $("cqConstraints")?.value,
+      sampleCases: readTestCaseRows("sample"),
+      hiddenCases: readTestCaseRows("hidden"),
+      allowedCompilers: [...checkedCompilers, ...typedCompilers],
+      sampleSolution: $("cqSampleSolution")?.value || "",
+      solutionExplanation: $("cqSolutionExplanation")?.value || ""
+    },
+    { excludeQuestionId: editId || null }
+  );
+
+  if (!validation.valid) {
+    return showError($("codingEditorError"), validation.errors[0]);
+  }
+
+  const validData = validation.data;
   const saveBtn = $("saveCodingQuestionBtn");
   state.isSavingCodingQuestion = true;
   if (saveBtn) {
@@ -2078,41 +2390,7 @@ async function handleCodingEditorSubmit(e) {
       ? doc(db, COLLECTIONS.codingQuestions, editId)
       : doc(collection(db, COLLECTIONS.codingQuestions));
     const keyRef = doc(db, CODING_KEYS_COLLECTION, docRef.id);
-
-    const questionPayload = {
-      courseId,
-      courseTitle: course.title,
-      level,
-      questionNumber,
-      title,
-      description,
-      inputFormat,
-      outputFormat,
-      constraints,
-      sampleCases,
-      hiddenCaseCount: hiddenCases.length,
-      allowedCompilers,
-      marks,
-      cpuLimit: Number.isFinite(cpuLimit) && cpuLimit > 0 ? cpuLimit : 5,
-      memoryLimit: Number.isFinite(memoryLimit) && memoryLimit > 0 ? memoryLimit : 256,
-      isActive,
-      updatedAt: serverTimestamp()
-    };
-    if (!editId) {
-      questionPayload.createdAt = serverTimestamp();
-    }
-
-    const keyPayload = {
-      hiddenCases,
-      marks,
-      cpuLimit: questionPayload.cpuLimit,
-      memoryLimit: questionPayload.memoryLimit,
-      allowedCompilers,
-      updatedAt: serverTimestamp()
-    };
-    if (!editId) {
-      keyPayload.createdAt = serverTimestamp();
-    }
+    const { questionPayload, keyPayload } = buildCodingQuestionPayloads(validData, { isNew: !editId });
 
     const batch = writeBatch(db);
     batch.set(docRef, questionPayload, { merge: true });
@@ -2124,8 +2402,8 @@ async function handleCodingEditorSubmit(e) {
     showInfo(
       $("dashboardInfoBanner"),
       editId
-        ? `Coding Question #${questionNumber} (${course.title}) updated.`
-        : `Coding Question #${questionNumber} (${course.title}) added cleanly.`
+        ? `Coding Question #${validData.questionNumber} (${validData.courseTitle}) updated.`
+        : `Coding Question #${validData.questionNumber} (${validData.courseTitle}) added cleanly.`
     );
   } catch (err) {
     showError($("codingEditorError"), err?.message || "Failed to save coding question.");
@@ -2406,6 +2684,7 @@ async function handleBulkFileSelected(file) {
           optionC: normalized.optionc ?? "",
           optionD: normalized.optiond ?? "",
           correctOption: normalized.correctoption ?? normalized.correctanswer ?? "",
+          explanation: normalized.explanation ?? "",
           marks: normalized.marks ?? "",
           isActive: normalized.isactive ?? normalized.status ?? "true"
         },
@@ -2582,12 +2861,738 @@ async function executeBulkUpload() {
   }
 }
 
+function setCodingImportMessage(el, message, iconClass = "fa-circle-check") {
+  if (!el) return;
+  if (!message) {
+    el.innerHTML = "";
+    el.classList.add("rn-hidden");
+  } else {
+    el.innerHTML = `<i class="fas ${iconClass}" aria-hidden="true"></i><div>${escapeHtml(message)}</div>`;
+    el.classList.remove("rn-hidden");
+  }
+}
+
+function normalizeCodingRowKeys(row) {
+  const out = {};
+  if (!row || typeof row !== "object") return out;
+  Object.entries(row).forEach(([k, v]) => {
+    const cleanKey = String(k || "")
+      .trim()
+      .toLowerCase()
+      .replace(/[\s_-]+/g, "");
+    if (cleanKey && !(cleanKey in out)) {
+      out[cleanKey] = v;
+    }
+  });
+  return out;
+}
+
+function pickCodingNormField(normRow, aliases) {
+  for (const alias of aliases) {
+    if (alias in normRow && normRow[alias] !== undefined && normRow[alias] !== null) {
+      return normRow[alias];
+    }
+  }
+  return undefined;
+}
+
+function extractIndexedCasesFromNormRow(normRow, prefix) {
+  const cases = [];
+  for (let idx = 1; idx <= 32; idx += 1) {
+    const hasInput = `${prefix}input${idx}` in normRow;
+    const hasOut = `${prefix}output${idx}` in normRow || `${prefix}expectedoutput${idx}` in normRow;
+    const hasWeight = `${prefix}weight${idx}` in normRow;
+    if (!hasInput && !hasOut && !hasWeight) continue;
+
+    const input = normRow[`${prefix}input${idx}`] ?? "";
+    const expectedOutput = normRow[`${prefix}expectedoutput${idx}`] ?? normRow[`${prefix}output${idx}`] ?? "";
+    const weight = normRow[`${prefix}weight${idx}`];
+    if (String(input).trim() === "" && String(expectedOutput).trim() === "" && (weight === undefined || String(weight).trim() === "")) {
+      continue;
+    }
+    const item = { input: String(input), expectedOutput: String(expectedOutput) };
+    if (weight !== undefined && weight !== null && String(weight).trim() !== "") {
+      item.weight = weight;
+    }
+    cases.push(item);
+  }
+  return cases;
+}
+
+function buildCodingTemplateWorkbookData() {
+  const firstCourse = APPROVED_COURSES[0] || { courseId: "java-full-stack", title: "Java Full Stack" };
+  const secondCourse = APPROVED_COURSES[1] || firstCourse;
+
+  const codingQuestionsRows = [
+    {
+      courseId: firstCourse.courseId,
+      level: "basic",
+      questionNumber: 1,
+      title: "Sum of Two Integers",
+      description: "Read two space-separated integers A and B from standard input and print their sum.",
+      inputFormat: "A single line containing two space-separated integers A and B.",
+      outputFormat: "Print a single integer representing A + B.",
+      constraints: "-10^9 <= A, B <= 10^9",
+      marks: 10,
+      cpuLimit: 5,
+      memoryLimit: 256,
+      allowedCompilers: "",
+      isActive: true
+    },
+    {
+      courseId: secondCourse.courseId,
+      level: "intermediate",
+      questionNumber: 1,
+      title: "Count Vowels in String",
+      description: "Given a string S, count and print the total number of English vowels (a, e, i, o, u, case-insensitive).",
+      inputFormat: "A single line string S.",
+      outputFormat: "Print a single integer denoting the vowel count.",
+      constraints: "1 <= |S| <= 10000",
+      marks: 10,
+      cpuLimit: 5,
+      memoryLimit: 256,
+      allowedCompilers: "",
+      isActive: true
+    }
+  ];
+
+  const sampleCasesRows = [
+    { courseId: firstCourse.courseId, level: "basic", questionNumber: 1, input: "12 30", expectedOutput: "42", weight: 1 },
+    { courseId: secondCourse.courseId, level: "intermediate", questionNumber: 1, input: "Rohil NextGen", expectedOutput: "4", weight: 1 }
+  ];
+
+  const hiddenCasesRows = [
+    { courseId: firstCourse.courseId, level: "basic", questionNumber: 1, input: "-5 5", expectedOutput: "0", weight: 2 },
+    { courseId: firstCourse.courseId, level: "basic", questionNumber: 1, input: "1000000000 2000000000", expectedOutput: "3000000000", weight: 4 },
+    { courseId: firstCourse.courseId, level: "basic", questionNumber: 1, input: "0 0", expectedOutput: "0", weight: 4 },
+    { courseId: secondCourse.courseId, level: "intermediate", questionNumber: 1, input: "AEIOUaeiou", expectedOutput: "10", weight: 3 },
+    { courseId: secondCourse.courseId, level: "intermediate", questionNumber: 1, input: "rhythm", expectedOutput: "0", weight: 3 },
+    { courseId: secondCourse.courseId, level: "intermediate", questionNumber: 1, input: "Coding Assessment", expectedOutput: "6", weight: 4 }
+  ];
+
+  const coursesRefRows = APPROVED_COURSES.map((c) => ({
+    courseId: c.courseId,
+    courseTitle: c.title,
+    validLevels: "basic | intermediate | advanced"
+  }));
+
+  const guideRows = [
+    { Sheet: "CodingQuestions", Field: "courseId", Required: "Yes", Description: "Approved courseId or exact courseTitle from ApprovedCourses sheet (unless locked by current course view)." },
+    { Sheet: "CodingQuestions", Field: "level", Required: "Yes", Description: "Must be one of: basic, intermediate, advanced." },
+    { Sheet: "CodingQuestions", Field: "questionNumber", Required: "Yes", Description: "Positive integer unique for each (courseId, level) pair." },
+    { Sheet: "CodingQuestions", Field: "title & description", Required: "Yes", Description: "Problem title and problem statement (description / problemStatement)." },
+    { Sheet: "CodingQuestions", Field: "inputFormat / outputFormat / constraints", Required: "Optional", Description: "Formatting details and constraints shown in Monaco left panel." },
+    { Sheet: "CodingQuestions", Field: "marks", Required: "Yes", Description: "Numeric positive score (default 10)." },
+    { Sheet: "CodingQuestions", Field: "cpuLimit / memoryLimit", Required: "Optional", Description: "Execution CPU limit in seconds (default 5) and memory limit in MB (default 256)." },
+    { Sheet: "CodingQuestions", Field: "allowedCompilers", Required: "Optional", Description: "Comma-separated compiler IDs (e.g. python-3.12,java-17) or blank for all active languages." },
+    { Sheet: "CodingQuestions", Field: "isActive", Required: "Optional", Description: "true or false (defaults to true)." },
+    { Sheet: "SampleCases", Field: "courseId, level, questionNumber, input, expectedOutput, weight", Required: "At least 1 per question", Description: "Public sample cases joined to CodingQuestions by (courseId, level, questionNumber)." },
+    { Sheet: "HiddenCases", Field: "courseId, level, questionNumber, input, expectedOutput, weight", Required: "At least 1 per question", Description: "Private evaluation cases stored ONLY in codingQuestionKeys with test-case weights." },
+    { Sheet: "Limit", Field: "Max Test Cases", Required: "Mandatory", Description: `Combined SampleCases + HiddenCases per question must not exceed ${MAX_ONLINE_COMPILER_TESTS} (OnlineCompiler.io Free Plan).` },
+    { Sheet: "JSON Upload", Field: "Alternative Format", Required: "Supported", Description: "You may upload a .json array (or { questions: [...] }) with embedded sampleCases: [...] and hiddenCases: [...] arrays." }
+  ];
+
+  return { codingQuestionsRows, sampleCasesRows, hiddenCasesRows, coursesRefRows, guideRows };
+}
+
+function downloadCodingQuestionTemplate() {
+  if (!window.XLSX) {
+    return showError($("dashboardErrorBanner"), "Excel library failed to load. Please refresh and try again.");
+  }
+
+  const {
+    codingQuestionsRows,
+    sampleCasesRows,
+    hiddenCasesRows,
+    coursesRefRows,
+    guideRows
+  } = buildCodingTemplateWorkbookData();
+
+  const wb = window.XLSX.utils.book_new();
+  window.XLSX.utils.book_append_sheet(wb, window.XLSX.utils.json_to_sheet(codingQuestionsRows), "CodingQuestions");
+  window.XLSX.utils.book_append_sheet(wb, window.XLSX.utils.json_to_sheet(sampleCasesRows), "SampleCases");
+  window.XLSX.utils.book_append_sheet(wb, window.XLSX.utils.json_to_sheet(hiddenCasesRows), "HiddenCases");
+  window.XLSX.utils.book_append_sheet(wb, window.XLSX.utils.json_to_sheet(coursesRefRows), "ApprovedCourses");
+  window.XLSX.utils.book_append_sheet(wb, window.XLSX.utils.json_to_sheet(guideRows), "Guide");
+  window.XLSX.writeFile(wb, "Rohil-NextGen-Coding-Questions-Template.xlsx");
+}
+
+function resetCodingImportModal() {
+  state.codingImportPreview = null;
+  if ($("codingImportFileInput")) $("codingImportFileInput").value = "";
+
+  const scopedCourse = state.selectedQuestionCourseId ? COURSE_BY_ID.get(state.selectedQuestionCourseId) : null;
+  if (scopedCourse) {
+    setCodingImportMessage(
+      $("codingImportScopeNotice"),
+      `Course Scope Active (${scopedCourse.title}): Uploaded coding questions will be validated for "${scopedCourse.title}" (${scopedCourse.courseId}). Switch to "All Courses" view to import multiple courses in one file.`
+    );
+  } else {
+    setCodingImportMessage($("codingImportScopeNotice"), "");
+  }
+
+  showError($("codingImportError"), "");
+  setCodingImportMessage($("codingImportSuccess"), "");
+
+  $("codingImportSummaryStrip")?.classList.add("rn-hidden");
+  $("codingImportErrorsSection")?.classList.add("rn-hidden");
+  $("codingImportPreviewSection")?.classList.add("rn-hidden");
+  $("codingImportConfirmBox")?.classList.add("rn-hidden");
+  $("codingImportProgressWrap")?.classList.add("rn-hidden");
+
+  if ($("codingImportErrorsWrap")) $("codingImportErrorsWrap").innerHTML = "";
+  if ($("codingImportPreviewWrap")) $("codingImportPreviewWrap").innerHTML = "";
+  if ($("codingImportConfirmCheckbox")) $("codingImportConfirmCheckbox").checked = false;
+  if ($("confirmCodingImportBtn")) {
+    $("confirmCodingImportBtn").disabled = true;
+    $("confirmCodingImportBtn").textContent = "Import Valid Coding Questions";
+  }
+  if ($("codingImportProgressBar")) $("codingImportProgressBar").style.width = "0%";
+  if ($("codingImportProgressPct")) $("codingImportProgressPct").textContent = "0%";
+}
+
+function openCodingImportModal() {
+  resetCodingImportModal();
+  $("codingImportModal")?.classList.remove("rn-hidden");
+}
+
+function closeCodingImportModal() {
+  if (state.isCodingImporting) return;
+  $("codingImportModal")?.classList.add("rn-hidden");
+}
+
+function findWorkbookSheetByNames(workbook, candidateNames) {
+  const sheetMap = new Map(
+    (workbook.SheetNames || []).map((name) => [name.trim().toLowerCase().replace(/[\s_-]+/g, ""), name])
+  );
+  for (const candidate of candidateNames) {
+    const actualName = sheetMap.get(candidate.toLowerCase().replace(/[\s_-]+/g, ""));
+    if (actualName) return workbook.Sheets[actualName];
+  }
+  return null;
+}
+
+function parseCodingWorkbook(arrayBuffer) {
+  if (!window.XLSX) {
+    throw new Error("Excel parser library (SheetJS) is not available.");
+  }
+  const workbook = window.XLSX.read(arrayBuffer, { type: "array" });
+  if (!workbook.SheetNames || workbook.SheetNames.length === 0) {
+    throw new Error("The uploaded Excel workbook contains no sheets.");
+  }
+
+  let qSheet = findWorkbookSheetByNames(workbook, ["CodingQuestions", "CodingQuestion", "Questions"]);
+  if (!qSheet && workbook.SheetNames.length > 0) {
+    const firstNonMeta = workbook.SheetNames.find(
+      (n) => !["samplecases", "sampletests", "hiddencases", "hiddentests", "approvedcourses", "guide", "instructions"].includes(
+        n.trim().toLowerCase().replace(/[\s_-]+/g, "")
+      )
+    );
+    qSheet = firstNonMeta ? workbook.Sheets[firstNonMeta] : null;
+  }
+  if (!qSheet) {
+    throw new Error('Missing "CodingQuestions" worksheet in uploaded Excel file.');
+  }
+
+  const rawQuestions = window.XLSX.utils.sheet_to_json(qSheet, { defval: "" });
+  const sampleSheet = findWorkbookSheetByNames(workbook, ["SampleCases", "SampleTests", "SampleTestCases"]);
+  const hiddenSheet = findWorkbookSheetByNames(workbook, ["HiddenCases", "HiddenTests", "HiddenTestCases"]);
+
+  const rawSampleRows = sampleSheet ? window.XLSX.utils.sheet_to_json(sampleSheet, { defval: "" }) : [];
+  const rawHiddenRows = hiddenSheet ? window.XLSX.utils.sheet_to_json(hiddenSheet, { defval: "" }) : [];
+
+  const casesByKey = new Map();
+  const orphanErrors = [];
+
+  const ingestCaseSheetRows = (rows, bucket, sheetLabel) => {
+    rows.forEach((rawRow, idx) => {
+      const rowNum = idx + 2;
+      const nr = normalizeCodingRowKeys(rawRow);
+      const rawCourse = pickCodingNormField(nr, ["courseid", "course", "coursetitle"]);
+      const course = resolveCodingCourse(rawCourse);
+      const level = String(pickCodingNormField(nr, ["level", "assessmentlevel"]) ?? "").trim().toLowerCase();
+      const qNum = Number(pickCodingNormField(nr, ["questionnumber", "qno", "questionno"]));
+      const input = pickCodingNormField(nr, ["input", "stdin"]);
+      const expectedOutput = pickCodingNormField(nr, ["expectedoutput", "output", "expected"]);
+      const weight = pickCodingNormField(nr, ["weight", "marksweight"]);
+      const explanation = pickCodingNormField(nr, ["explanation", "note"]);
+
+      const hasAnyValue = [rawCourse, level, qNum, input, expectedOutput, weight].some(
+        (v) => v !== undefined && v !== null && String(v).trim() !== ""
+      );
+      if (!hasAnyValue) return;
+
+      if (!course || !ASSESSMENT_LEVELS[level] || !Number.isInteger(qNum) || qNum < 1) {
+        orphanErrors.push({
+          rowLabel: `${sheetLabel} Row ${rowNum}`,
+          courseLabel: String(rawCourse || "-"),
+          level: level || "-",
+          questionNumber: Number.isInteger(qNum) ? qNum : "-",
+          title: "-",
+          errors: [`Invalid courseId/level/questionNumber key in ${sheetLabel} row ${rowNum}.`]
+        });
+        return;
+      }
+
+      const compositeKey = `${course.courseId}::${level}::${qNum}`;
+      if (!casesByKey.has(compositeKey)) {
+        casesByKey.set(compositeKey, { sample: [], hidden: [], matched: false, rawRefs: [] });
+      }
+      const tc = {
+        input: input !== undefined && input !== null ? String(input) : "",
+        expectedOutput: expectedOutput !== undefined && expectedOutput !== null ? String(expectedOutput) : ""
+      };
+      if (weight !== undefined && weight !== null && String(weight).trim() !== "") {
+        tc.weight = weight;
+      }
+      if (explanation !== undefined && explanation !== null && String(explanation).trim() !== "") {
+        tc.explanation = String(explanation).trim();
+      }
+      casesByKey.get(compositeKey)[bucket].push(tc);
+      casesByKey.get(compositeKey).rawRefs.push({
+        rowLabel: `${sheetLabel} Row ${rowNum}`,
+        courseLabel: course.title,
+        level,
+        questionNumber: qNum
+      });
+    });
+  };
+
+  ingestCaseSheetRows(rawSampleRows, "sample", "SampleCases");
+  ingestCaseSheetRows(rawHiddenRows, "hidden", "HiddenCases");
+
+  const records = rawQuestions
+    .map((rawRow, idx) => {
+      const rowNum = idx + 2;
+      const nr = normalizeCodingRowKeys(rawRow);
+      const rawCourse = pickCodingNormField(nr, ["courseid", "course", "coursetitle"]) ?? "";
+      const rawLevel = pickCodingNormField(nr, ["level", "assessmentlevel"]) ?? "";
+      const rawQNum = pickCodingNormField(nr, ["questionnumber", "qno", "questionno"]);
+      const title = pickCodingNormField(nr, ["title", "problemtitle"]) ?? "";
+      const description = pickCodingNormField(nr, ["description", "problemstatement", "statement"]) ?? "";
+
+      const hasAnyContent = [rawCourse, rawLevel, rawQNum, title, description].some(
+        (v) => v !== undefined && v !== null && String(v).trim() !== ""
+      );
+      if (!hasAnyContent) return null;
+
+      const resolvedCourse = resolveCodingCourse(rawCourse);
+      const normLevel = String(rawLevel).trim().toLowerCase();
+      const parsedQNum = Number(rawQNum);
+      const compositeKey = resolvedCourse && ASSESSMENT_LEVELS[normLevel] && Number.isInteger(parsedQNum) && parsedQNum >= 1
+        ? `${resolvedCourse.courseId}::${normLevel}::${parsedQNum}`
+        : null;
+
+      const linkedBucket = compositeKey ? casesByKey.get(compositeKey) : null;
+      if (linkedBucket) linkedBucket.matched = true;
+
+      const inlineSamples = pickCodingNormField(nr, ["samplecases", "samples", "publiccases"]);
+      const indexedSamples = extractIndexedCasesFromNormRow(nr, "sample");
+      const sheetSamples = linkedBucket ? linkedBucket.sample : [];
+
+      let mergedSamples = sheetSamples;
+      if (typeof inlineSamples === "string" && inlineSamples.trim()) {
+        mergedSamples = sheetSamples.length === 0 && indexedSamples.length === 0
+          ? inlineSamples
+          : [...sheetSamples, ...indexedSamples];
+      } else if (Array.isArray(inlineSamples)) {
+        mergedSamples = [...inlineSamples, ...indexedSamples, ...sheetSamples];
+      } else if (indexedSamples.length > 0) {
+        mergedSamples = [...indexedSamples, ...sheetSamples];
+      }
+
+      const inlineHidden = pickCodingNormField(nr, ["hiddencases", "hiddentests", "privatecases"]);
+      const indexedHidden = extractIndexedCasesFromNormRow(nr, "hidden");
+      const sheetHidden = linkedBucket ? linkedBucket.hidden : [];
+
+      let mergedHidden = sheetHidden;
+      if (typeof inlineHidden === "string" && inlineHidden.trim()) {
+        mergedHidden = sheetHidden.length === 0 && indexedHidden.length === 0
+          ? inlineHidden
+          : [...sheetHidden, ...indexedHidden];
+      } else if (Array.isArray(inlineHidden)) {
+        mergedHidden = [...inlineHidden, ...indexedHidden, ...sheetHidden];
+      } else if (indexedHidden.length > 0) {
+        mergedHidden = [...indexedHidden, ...sheetHidden];
+      }
+
+      return {
+        rowLabel: `CodingQuestions Row ${rowNum}`,
+        raw: {
+          courseId: rawCourse,
+          level: rawLevel,
+          questionNumber: rawQNum,
+          title,
+          description,
+          inputFormat: pickCodingNormField(nr, ["inputformat", "inputdescription"]) ?? "",
+          outputFormat: pickCodingNormField(nr, ["outputformat", "outputdescription"]) ?? "",
+          constraints: pickCodingNormField(nr, ["constraints"]) ?? "",
+          marks: pickCodingNormField(nr, ["marks", "maxscore", "score"]),
+          cpuLimit: pickCodingNormField(nr, ["cpulimit", "cputimelimitsec", "cputime"]),
+          memoryLimit: pickCodingNormField(nr, ["memorylimit", "memorylimitmb", "memory"]),
+          memoryLimitKb: pickCodingNormField(nr, ["memorylimitkb"]),
+          allowedCompilers: pickCodingNormField(nr, ["allowedcompilers", "compilers", "languages"]),
+          isActive: pickCodingNormField(nr, ["isactive", "status"]),
+          sampleCases: mergedSamples,
+          hiddenCases: mergedHidden,
+          sampleSolution: pickCodingNormField(nr, ["samplesolution", "referencesolution", "solution"]) ?? "",
+          solutionExplanation: pickCodingNormField(nr, ["solutionexplanation", "explanation"]) ?? ""
+        }
+      };
+    })
+    .filter(Boolean);
+
+  casesByKey.forEach((bucket, key) => {
+    if (!bucket.matched) {
+      bucket.rawRefs.forEach((ref) => {
+        orphanErrors.push({
+          rowLabel: ref.rowLabel,
+          courseLabel: ref.courseLabel,
+          level: ref.level,
+          questionNumber: ref.questionNumber,
+          title: "-",
+          errors: [`No matching coding question (${key}) found in CodingQuestions sheet.`]
+        });
+      });
+    }
+  });
+
+  return { records, orphanErrors };
+}
+
+function parseCodingJsonText(jsonText) {
+  let parsed;
+  try {
+    parsed = JSON.parse(jsonText);
+  } catch (_err) {
+    throw new Error("Invalid JSON file. Please verify the JSON syntax.");
+  }
+
+  let list;
+  if (Array.isArray(parsed)) {
+    list = parsed;
+  } else if (parsed && typeof parsed === "object") {
+    if (Array.isArray(parsed.questions)) list = parsed.questions;
+    else if (Array.isArray(parsed.codingQuestions)) list = parsed.codingQuestions;
+    else if (Array.isArray(parsed.items)) list = parsed.items;
+    else if ("title" in parsed || "questionNumber" in parsed) list = [parsed];
+  }
+
+  if (!Array.isArray(list)) {
+    throw new Error('JSON must be an array of coding questions or an object containing "codingQuestions" or "questions".');
+  }
+
+  const records = list.map((item, idx) => {
+    const safeItem = item && typeof item === "object" && !Array.isArray(item) ? item : {};
+    const nr = normalizeCodingRowKeys(safeItem);
+    return {
+      rowLabel: `JSON Item #${idx + 1}`,
+      raw: {
+        courseId: safeItem.courseId ?? safeItem.course ?? safeItem.courseTitle ?? pickCodingNormField(nr, ["courseid", "course", "coursetitle"]) ?? "",
+        level: safeItem.level ?? pickCodingNormField(nr, ["level", "assessmentlevel"]) ?? "",
+        questionNumber: safeItem.questionNumber ?? pickCodingNormField(nr, ["questionnumber", "qno", "questionno"]),
+        title: safeItem.title ?? pickCodingNormField(nr, ["title", "problemtitle"]) ?? "",
+        description: safeItem.description ?? safeItem.problemStatement ?? pickCodingNormField(nr, ["description", "problemstatement", "statement"]) ?? "",
+        inputFormat: safeItem.inputFormat ?? pickCodingNormField(nr, ["inputformat", "inputdescription"]) ?? "",
+        outputFormat: safeItem.outputFormat ?? pickCodingNormField(nr, ["outputformat", "outputdescription"]) ?? "",
+        constraints: safeItem.constraints ?? pickCodingNormField(nr, ["constraints"]) ?? "",
+        marks: safeItem.marks ?? pickCodingNormField(nr, ["marks", "maxscore", "score"]),
+        cpuLimit: safeItem.cpuLimit ?? safeItem.cpuTimeLimitSec ?? pickCodingNormField(nr, ["cpulimit", "cputimelimitsec", "cputime"]),
+        memoryLimit: safeItem.memoryLimit ?? safeItem.memoryLimitMb ?? pickCodingNormField(nr, ["memorylimit", "memorylimitmb", "memory"]),
+        memoryLimitKb: safeItem.memoryLimitKb ?? pickCodingNormField(nr, ["memorylimitkb"]),
+        allowedCompilers: safeItem.allowedCompilers ?? pickCodingNormField(nr, ["allowedcompilers", "compilers", "languages"]),
+        isActive: safeItem.isActive ?? safeItem.status ?? pickCodingNormField(nr, ["isactive", "status"]),
+        sampleCases: safeItem.sampleCases ?? safeItem.samples ?? safeItem.publicCases ?? pickCodingNormField(nr, ["samplecases", "samples", "publiccases"]),
+        hiddenCases: safeItem.hiddenCases ?? safeItem.hiddenTests ?? safeItem.privateCases ?? pickCodingNormField(nr, ["hiddencases", "hiddentests", "privatecases"]),
+        sampleSolution: safeItem.sampleSolution ?? safeItem.referenceSolution ?? pickCodingNormField(nr, ["samplesolution", "referencesolution", "solution"]) ?? "",
+        solutionExplanation: safeItem.solutionExplanation ?? safeItem.explanation ?? pickCodingNormField(nr, ["solutionexplanation", "explanation"]) ?? ""
+      }
+    };
+  });
+
+  return { records, orphanErrors: [] };
+}
+
+function renderCodingImportResults({ totalCount, validItems, errorItems }) {
+  if ($("codingImportTotalCount")) $("codingImportTotalCount").textContent = String(totalCount);
+  if ($("codingImportValidCount")) $("codingImportValidCount").textContent = String(validItems.length);
+  if ($("codingImportInvalidCount")) $("codingImportInvalidCount").textContent = String(errorItems.length);
+  $("codingImportSummaryStrip")?.classList.remove("rn-hidden");
+
+  if (errorItems.length > 0) {
+    $("codingImportErrorsSection")?.classList.remove("rn-hidden");
+    if ($("codingImportErrorsWrap")) {
+      $("codingImportErrorsWrap").innerHTML = `
+        <table class="rn-table">
+          <thead>
+            <tr>
+              <th>Row / Item</th>
+              <th>Course &amp; Level</th>
+              <th>Q#</th>
+              <th>Error Details</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${errorItems.map((err) => `
+              <tr>
+                <td>${escapeHtml(err.rowLabel)}</td>
+                <td>${escapeHtml(`${err.courseLabel || "-"} / ${err.level || "-"}`)}</td>
+                <td>${escapeHtml(String(err.questionNumber ?? "-"))}</td>
+                <td style="color:#991B1B;white-space:normal;">${err.errors.map((m) => escapeHtml(m)).join("<br>")}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+  } else {
+    $("codingImportErrorsSection")?.classList.add("rn-hidden");
+    if ($("codingImportErrorsWrap")) $("codingImportErrorsWrap").innerHTML = "";
+  }
+
+  if (validItems.length > 0) {
+    $("codingImportPreviewSection")?.classList.remove("rn-hidden");
+    if ($("codingImportPreviewWrap")) {
+      $("codingImportPreviewWrap").innerHTML = `
+        <table class="rn-table">
+          <thead>
+            <tr>
+              <th>Row</th>
+              <th>Course</th>
+              <th>Level</th>
+              <th>Q#</th>
+              <th>Title</th>
+              <th>Marks</th>
+              <th>Limits</th>
+              <th>Compilers</th>
+              <th>Cases (Sample / Hidden Wt)</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${validItems.map(({ rowLabel, data }) => {
+              const hiddenWeightSum = data.hiddenCases.reduce((sum, tc) => sum + tc.weight, 0);
+              const compilerText = data.allowedCompilers.length > 0 ? data.allowedCompilers.join(", ") : "All active";
+              return `
+                <tr>
+                  <td>${escapeHtml(rowLabel)}</td>
+                  <td>${escapeHtml(data.courseTitle)}</td>
+                  <td><span class="rn-badge rn-badge-neutral">${escapeHtml(data.level)}</span></td>
+                  <td>#${data.questionNumber}</td>
+                  <td class="rn-q-preview-cell">${escapeHtml(data.title)}</td>
+                  <td>${data.marks}</td>
+                  <td>${data.cpuLimit}s / ${data.memoryLimit}MB</td>
+                  <td style="font-size:0.78rem;">${escapeHtml(compilerText)}</td>
+                  <td style="font-size:0.8rem;">
+                    ${data.sampleCases.length} sample &bull; ${data.hiddenCases.length} hidden (wt ${hiddenWeightSum})
+                  </td>
+                </tr>
+              `;
+            }).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    $("codingImportConfirmBox")?.classList.remove("rn-hidden");
+    if ($("codingImportConfirmLabel")) {
+      $("codingImportConfirmLabel").textContent = errorItems.length > 0
+        ? `Confirm importing ${validItems.length} valid coding question(s) (skipping ${errorItems.length} issue row(s)) into codingQuestions and codingQuestionKeys.`
+        : `Confirm importing all ${validItems.length} valid coding question(s) into codingQuestions and codingQuestionKeys.`;
+    }
+    if ($("codingImportConfirmCheckbox")) $("codingImportConfirmCheckbox").checked = false;
+    if ($("confirmCodingImportBtn")) $("confirmCodingImportBtn").disabled = true;
+  } else {
+    $("codingImportPreviewSection")?.classList.add("rn-hidden");
+    $("codingImportConfirmBox")?.classList.add("rn-hidden");
+    if ($("confirmCodingImportBtn")) $("confirmCodingImportBtn").disabled = true;
+  }
+}
+
+async function handleCodingImportFileSelected(file) {
+  if (!file) return;
+  showError($("codingImportError"), "");
+  setCodingImportMessage($("codingImportSuccess"), "");
+  $("codingImportProgressWrap")?.classList.add("rn-hidden");
+
+  try {
+    const ext = file.name.split(".").pop()?.toLowerCase() || "";
+    let parsed;
+    if (ext === "json") {
+      const text = await file.text();
+      parsed = parseCodingJsonText(text);
+    } else if (ext === "xlsx" || ext === "xls") {
+      const buf = await file.arrayBuffer();
+      parsed = parseCodingWorkbook(buf);
+    } else {
+      throw new Error("Unsupported file format. Please upload an .xlsx, .xls, or .json file.");
+    }
+
+    const { records, orphanErrors } = parsed;
+    if (records.length === 0 && orphanErrors.length === 0) {
+      throw new Error("No coding questions found in the uploaded file.");
+    }
+    if (records.length > MAX_QUESTIONS_PER_BATCH) {
+      throw new Error(`Maximum ${MAX_QUESTIONS_PER_BATCH} coding questions per upload batch (found ${records.length}).`);
+    }
+
+    const validItems = [];
+    const errorItems = [...orphanErrors];
+    const batchUsedKeys = new Set();
+
+    records.forEach((rec) => {
+      const res = validateCodingQuestionFields(rec.raw, {
+        extraReservedKeys: batchUsedKeys,
+        expectedCourseId: state.selectedQuestionCourseId || null
+      });
+      if (res.valid) {
+        batchUsedKeys.add(`${res.data.courseId}::${res.data.level}::${res.data.questionNumber}`);
+        validItems.push({ rowLabel: rec.rowLabel, data: res.data });
+      } else {
+        const maybeCourse = resolveCodingCourse(rec.raw.courseId);
+        errorItems.push({
+          rowLabel: rec.rowLabel,
+          courseLabel: maybeCourse ? maybeCourse.title : String(rec.raw.courseId || "-"),
+          level: String(rec.raw.level || "-").trim().toLowerCase() || "-",
+          questionNumber: rec.raw.questionNumber ?? "-",
+          title: String(rec.raw.title || "-"),
+          errors: res.errors
+        });
+      }
+    });
+
+    state.codingImportPreview = { validItems, errorItems };
+    renderCodingImportResults({
+      totalCount: records.length,
+      validItems,
+      errorItems
+    });
+  } catch (err) {
+    state.codingImportPreview = null;
+    $("codingImportSummaryStrip")?.classList.add("rn-hidden");
+    $("codingImportErrorsSection")?.classList.add("rn-hidden");
+    $("codingImportPreviewSection")?.classList.add("rn-hidden");
+    $("codingImportConfirmBox")?.classList.add("rn-hidden");
+    showError($("codingImportError"), err?.message || "Failed to parse uploaded coding questions file.");
+  }
+}
+
+async function executeCodingBulkImport() {
+  if (state.isCodingImporting) return;
+  const preview = state.codingImportPreview;
+  if (!preview || !preview.validItems || preview.validItems.length === 0) return;
+
+  showError($("codingImportError"), "");
+  setCodingImportMessage($("codingImportSuccess"), "");
+
+  const btn = $("confirmCodingImportBtn");
+  const total = preview.validItems.length;
+  state.isCodingImporting = true;
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = "Importing...";
+  }
+  $("codingImportProgressWrap")?.classList.remove("rn-hidden");
+
+  const CHUNK_SIZE = 50; // 50 coding questions = 100 writes (well below Firestore 500 writeBatch cap)
+  let importedCount = 0;
+  const runtimeErrors = [...preview.errorItems];
+  const remainingValid = [];
+
+  try {
+    await requireAdminUser();
+
+    for (let start = 0; start < total; start += CHUNK_SIZE) {
+      const chunk = preview.validItems.slice(start, start + CHUNK_SIZE);
+      const batch = writeBatch(db);
+      chunk.forEach(({ data }) => {
+        const docRef = doc(collection(db, COLLECTIONS.codingQuestions));
+        const keyRef = doc(db, CODING_KEYS_COLLECTION, docRef.id);
+        const { questionPayload, keyPayload } = buildCodingQuestionPayloads(data, { isNew: true });
+        batch.set(docRef, questionPayload, { merge: true });
+        batch.set(keyRef, keyPayload, { merge: true });
+      });
+
+      try {
+        await batch.commit();
+        importedCount += chunk.length;
+      } catch (chunkErr) {
+        chunk.forEach((item) => {
+          remainingValid.push(item);
+          runtimeErrors.push({
+            rowLabel: item.rowLabel,
+            courseLabel: item.data.courseTitle,
+            level: item.data.level,
+            questionNumber: item.data.questionNumber,
+            title: item.data.title,
+            errors: [chunkErr?.message || "Firestore batch commit failed."]
+          });
+        });
+      }
+
+      const processed = Math.min(start + chunk.length, total);
+      const pct = Math.round((processed / total) * 100);
+      if ($("codingImportProgressText")) {
+        $("codingImportProgressText").textContent = `Processed ${processed} of ${total} coding questions...`;
+      }
+      if ($("codingImportProgressPct")) $("codingImportProgressPct").textContent = `${pct}%`;
+      if ($("codingImportProgressBar")) $("codingImportProgressBar").style.width = `${pct}%`;
+    }
+
+    if (importedCount > 0) {
+      await loadQuestionsData();
+    }
+
+    state.codingImportPreview = null;
+    if ($("codingImportConfirmBox")) $("codingImportConfirmBox").classList.add("rn-hidden");
+    if ($("codingImportConfirmCheckbox")) $("codingImportConfirmCheckbox").checked = false;
+
+    const failedDuringSave = remainingValid.length;
+    if (failedDuringSave === 0) {
+      setCodingImportMessage(
+        $("codingImportSuccess"),
+        runtimeErrors.length > 0
+          ? `Imported ${importedCount} coding question(s) into Firestore (${runtimeErrors.length} invalid/unmatched row(s) skipped).`
+          : `Successfully imported ${importedCount} coding question(s) into codingQuestions and codingQuestionKeys.`
+      );
+      showInfo(
+        $("dashboardInfoBanner"),
+        `Bulk coding import complete: ${importedCount} coding question(s) added.`
+      );
+    } else {
+      renderCodingImportResults({
+        totalCount: total + preview.errorItems.length,
+        validItems: [],
+        errorItems: runtimeErrors
+      });
+      if (importedCount > 0) {
+        setCodingImportMessage(
+          $("codingImportSuccess"),
+          `Partially imported ${importedCount} coding question(s); ${failedDuringSave} failed during save.`
+        );
+      }
+      showError(
+        $("codingImportError"),
+        `${failedDuringSave} valid coding question(s) failed to save. Review the error table below.`
+      );
+    }
+  } catch (err) {
+    showError($("codingImportError"), err?.message || "Failed to import coding questions.");
+  } finally {
+    state.isCodingImporting = false;
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = "Import Valid Coding Questions";
+    }
+  }
+}
+
 function closeAllQuestionModals() {
   closeQuestionEditorModal();
   closeCodingEditorModal();
   closeQuestionViewModal();
   closeQuestionDeleteModal();
   if (!state.isBulkUploading) closeBulkUploadModal();
+  if (!state.isCodingImporting) closeCodingImportModal();
 }
 
 function openSidebar() {
@@ -2626,6 +3631,7 @@ function bindEvents() {
 
   $("adminLoginForm")?.addEventListener("submit", async (e) => {
     e.preventDefault();
+    if (state.isAdminSigningIn) return;
     const email = ($("adminEmail")?.value || "").trim().toLowerCase();
     const password = $("adminPassword")?.value || "";
     const btn = $("adminLoginBtn");
@@ -2641,17 +3647,29 @@ function bindEvents() {
       btn.textContent = "Verifying Admin Access...";
     }
 
+    state.isAdminSigningIn = true;
     try {
-      await signInWithEmailAndPassword(auth, email, password);
-      $("adminLoginForm")?.reset();
+      if (typeof firebaseConfigMod.ensureAuthPersistence === "function") {
+        await firebaseConfigMod.ensureAuthPersistence(auth);
+      }
+      const cred = await signInWithEmailAndPassword(auth, email, password);
+      $("adminGateLoading")?.classList.remove("rn-hidden");
+      $("adminLoginWrapper")?.classList.add("rn-hidden");
+      const seq = ++state.authEventSeq;
+      state.isAdminSigningIn = false;
+      const authorized = await handleAuthenticatedAdminUser(cred.user, seq);
+      if (authorized && state.authEventSeq === seq) {
+        $("adminLoginForm")?.reset();
+      }
     } catch (err) {
-      showError(
-        $("adminGateError"),
+      state.isAdminSigningIn = false;
+      showAdminGate(
         err?.code === "auth/invalid-credential" || err?.code === "auth/wrong-password" || err?.code === "auth/user-not-found"
           ? "Invalid administrator email or password."
           : err?.message || "Administrator sign-in failed."
       );
     } finally {
+      state.isAdminSigningIn = false;
       if (btn) {
         btn.disabled = false;
         btn.innerHTML = '<i class="fas fa-right-to-bracket" aria-hidden="true"></i> Sign In as Administrator';
@@ -2660,6 +3678,7 @@ function bindEvents() {
   });
 
   $("adminLogoutBtn")?.addEventListener("click", async () => {
+    state.authEventSeq += 1;
     closeStudentDetailModal();
     closeAllQuestionModals();
     await signOut(auth);
@@ -2718,6 +3737,7 @@ function bindEvents() {
   $("qModeCodingBtn")?.addEventListener("click", () => setQuestionMode("coding"));
 
   $("openAddQuestionBtn")?.addEventListener("click", () => openQuestionEditorModal(null));
+  $("openCodingImportBtn")?.addEventListener("click", openCodingImportModal);
   $("openAddCodingQuestionBtn")?.addEventListener("click", () => openCodingEditorModal(null));
   $("downloadQuestionTemplateBtn")?.addEventListener("click", downloadQuestionTemplate);
   $("openBulkUploadBtn")?.addEventListener("click", openBulkUploadModal);
@@ -2778,6 +3798,25 @@ function bindEvents() {
     if (e.target === $("questionDeleteModal")) closeQuestionDeleteModal();
   });
 
+  // Coding Bulk Import Modal
+  $("closeCodingImportBtn")?.addEventListener("click", closeCodingImportModal);
+  $("cancelCodingImportBtn")?.addEventListener("click", closeCodingImportModal);
+  $("codingImportModal")?.addEventListener("click", (e) => {
+    if (e.target === $("codingImportModal")) closeCodingImportModal();
+  });
+  $("codingTemplateModalBtn")?.addEventListener("click", downloadCodingQuestionTemplate);
+  $("codingImportFileInput")?.addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    if (file) return handleCodingImportFileSelected(file);
+  });
+  $("codingImportConfirmCheckbox")?.addEventListener("change", (e) => {
+    if ($("confirmCodingImportBtn")) {
+      const hasValid = (state.codingImportPreview?.validItems?.length || 0) > 0;
+      $("confirmCodingImportBtn").disabled = !e.target.checked || !hasValid || state.isCodingImporting;
+    }
+  });
+  $("confirmCodingImportBtn")?.addEventListener("click", executeCodingBulkImport);
+
   // Bulk Upload Modal
   $("closeBulkUploadBtn")?.addEventListener("click", closeBulkUploadModal);
   $("cancelBulkUploadBtn")?.addEventListener("click", closeBulkUploadModal);
@@ -2821,51 +3860,83 @@ function bindEvents() {
   });
 }
 
-function initAdminStudentsModule() {
+async function handleAuthenticatedAdminUser(user, seq) {
+  let tokenResult = null;
+  try {
+    tokenResult = await user.getIdTokenResult(false);
+    if (tokenResult?.claims?.admin !== true) {
+      tokenResult = await user.getIdTokenResult(true);
+    }
+  } catch (err) {
+    if (state.authEventSeq !== seq) return false;
+    // Do not wipe a valid Firebase Auth session on transient network failure; only report claim check failure
+    if (err?.code === "auth/network-request-failed") {
+      showAdminGate("Network error while verifying administrator session. Please retry.");
+      return false;
+    }
+    await signOut(auth).catch(() => { });
+    showAdminGate(err?.message || "Unable to verify administrator claims.");
+    return false;
+  }
+
+  if (state.authEventSeq !== seq) return false;
+
+  if (tokenResult?.claims?.admin !== true) {
+    await signOut(auth);
+    showAdminGate("Access Denied: This account does not have administrator privileges (admin: true custom claim required).");
+    return false;
+  }
+
+  state.adminUser = user;
+  if ($("adminIdentityText")) {
+    $("adminIdentityText").textContent = `Admin: ${user.email || user.uid}`;
+  }
+  $("adminGateSection")?.classList.add("rn-hidden");
+  $("adminDashboardShell")?.classList.remove("rn-hidden");
+  await loadAdminData();
+  return true;
+}
+
+function resetAdminUnauthenticatedState() {
+  state.adminUser = null;
+  state.students = [];
+  state.attempts = [];
+  state.attemptsByUid = new Map();
+  state.questions = [];
+  state.questionKeysById = new Map();
+  state.codingQuestions = [];
+  state.codingQuestionKeysById = new Map();
+  state.availableCompilers = [];
+  state.selectedQuestionCourseId = null;
+  state.attemptEvalStateById = new Map();
+  state.bulkPreview = null;
+  state.codingImportPreview = null;
+  state.pendingDeleteQuestionId = null;
+  state.pendingDeleteType = "mcq";
+  closeStudentDetailModal();
+  closeAllQuestionModals();
+  showAdminGate("");
+}
+
+async function initAdminStudentsModule() {
   bindEvents();
 
+  if (typeof firebaseConfigMod.waitForAuthReady === "function") {
+    await firebaseConfigMod.waitForAuthReady(auth);
+  }
+
   onAuthStateChanged(auth, async (user) => {
-    if (!user) {
-      state.adminUser = null;
-      state.students = [];
-      state.attempts = [];
-      state.attemptsByUid = new Map();
-      state.questions = [];
-      state.questionKeysById = new Map();
-      state.codingQuestions = [];
-      state.codingQuestionKeysById = new Map();
-      state.availableCompilers = [];
-      state.selectedQuestionCourseId = null;
-      state.attemptEvalStateById = new Map();
-      state.bulkPreview = null;
-      state.pendingDeleteQuestionId = null;
-      state.pendingDeleteType = "mcq";
-      closeStudentDetailModal();
-      closeAllQuestionModals();
-      showAdminGate("");
+    if (state.isAdminSigningIn) {
       return;
     }
-
-    try {
-      // Force refresh token claims to verify `admin: true` before reading any Firestore data
-      const tokenResult = await user.getIdTokenResult(true);
-      if (tokenResult?.claims?.admin !== true) {
-        await signOut(auth);
-        showAdminGate("Access Denied: This account does not have administrator privileges (admin: true custom claim required).");
-        return;
+    const seq = ++state.authEventSeq;
+    if (!user) {
+      if (state.authEventSeq === seq) {
+        resetAdminUnauthenticatedState();
       }
-
-      state.adminUser = user;
-      if ($("adminIdentityText")) {
-        $("adminIdentityText").textContent = `Admin: ${user.email || user.uid}`;
-      }
-      $("adminGateSection")?.classList.add("rn-hidden");
-      $("adminDashboardShell")?.classList.remove("rn-hidden");
-      await loadAdminData();
-    } catch (err) {
-      await signOut(auth).catch(() => { });
-      showAdminGate(err?.message || "Unable to verify administrator claims.");
+      return;
     }
+    await handleAuthenticatedAdminUser(user, seq);
   });
 }
 

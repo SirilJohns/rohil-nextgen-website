@@ -46,16 +46,16 @@
       ".emi-faq{background:#f5f5f5;padding:65px 20px}" +
       ".emi-faq-inner{max-width:820px;margin:0 auto}" +
       ".emi-faq-head{text-align:center;margin-bottom:32px}" +
-      ".emi-faq-head h2{margin:0 0 10px;font-size:2rem;color:#222222;font-family:Georgia}" +
-      ".emi-faq-head p{margin:0;color:#666;font-size:1.05rem;font-family:Georgia}" +
+      ".emi-faq-head h2{margin:0 0 10px;font-size:2rem;color:#222222;font-weight:400;font-family:var(--rn-font-sans,'IBM Plex Sans','Noto Sans Tamil',sans-serif)}" +
+      ".emi-faq-head p{margin:0;color:#666;font-size:1.05rem;font-weight:400;font-family:var(--rn-font-sans,'IBM Plex Sans','Noto Sans Tamil',sans-serif)}" +
       ".emi-faq details{background:#fff;border-radius:10px;box-shadow:0 3px 12px rgba(0,0,0,.08);margin-bottom:12px;padding:0 22px;border-left:4px solid transparent;transition:border-color .3s}" +
       ".emi-faq details[open]{border-left-color:#D01031}" +
-      ".emi-faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:14px;padding:18px 0;font-size:1.05rem;font-weight:600;color:#222222;font-family:Georgia}" +
+      ".emi-faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:14px;padding:18px 0;font-size:1.05rem;font-weight:500;color:#222222;font-family:var(--rn-font-sans,'IBM Plex Sans','Noto Sans Tamil',sans-serif)}" +
       ".emi-faq summary::-webkit-details-marker{display:none}" +
       ".emi-faq summary::after{content:'+';font-size:1.6rem;line-height:1;color:#D01031;flex:0 0 auto}" +
       ".emi-faq details[open] summary::after{content:'\\2212'}" +
       ".emi-faq summary:hover{color:#D01031}" +
-      ".emi-faq details p{margin:0;padding:0 0 18px;color:#666;line-height:1.7;font-family:Georgia}" +
+      ".emi-faq details p{margin:0;padding:0 0 18px;color:#666;line-height:1.7;font-weight:400;font-family:var(--rn-font-sans,'IBM Plex Sans','Noto Sans Tamil',sans-serif)}" +
       ".emi-faq details p a{color:#D01031;font-weight:600}" +
       ".emi-faq + .newsletter-section{margin-top:0}" +
       "@media(max-width:768px){.emi-faq{padding:45px 15px}.emi-faq-head h2{font-size:1.5rem}.emi-faq summary{font-size:1rem}}";

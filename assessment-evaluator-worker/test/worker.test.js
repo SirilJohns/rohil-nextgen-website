@@ -462,3 +462,188 @@ test("evaluateSubmittedAttempt deduplicates IDs and rejects cross-course and cro
   assert.equal(res.percentage, 100);
   assert.deepEqual(res.rejectedQuestionIds, ["q-cross-course", "q-cross-level"]);
 });
+
+test("GET /review blocks unevaluated attempts and cross-student reads, returns verified MCQ & Coding review without hiddenCases", async () => {
+  resetFirebaseJwksCacheForTests();
+  resetGoogleAuthCacheForTests();
+  resetWorkerRateLimitForTests();
+
+  const dbPrefix = `projects/${PROJECT_ID}/databases/${DB_ID}/documents`;
+  const backend = makeMockFirestoreBackend({
+    [`${dbPrefix}/assessmentAttempts/att-pending`]: {
+      studentUid: "stu-1",
+      courseId: "java-full-stack-development",
+      level: "basic",
+      status: "submitted",
+      questionIds: ["q1"],
+      answers: { q1: 0 }
+    },
+    [`${dbPrefix}/assessmentAttempts/att-eval-1`]: {
+      studentUid: "stu-1",
+      courseId: "java-full-stack-development",
+      courseTitle: "Java Full Stack Development",
+      level: "basic",
+      status: "evaluated",
+      questionIds: ["q1", "q2", "q3"],
+      answers: { q1: 1, q2: 0 },
+      score: 1,
+      maxScore: 3,
+      codingQuestionIds: ["cq1"],
+      codingScore: 5,
+      codingMaxScore: 10,
+      combinedScore: 6,
+      combinedMaxScore: 13,
+      percentage: 46,
+      totalQuestions: 3,
+      correctCount: 1,
+      incorrectCount: 1,
+      unansweredCount: 1
+    },
+    [`${dbPrefix}/questions/q1`]: {
+      courseId: "java-full-stack-development",
+      level: "basic",
+      questionNumber: 1,
+      questionText: "What does JVM stand for?",
+      options: ["Java Visual Machine", "Java Virtual Machine", "Just Virtual Memory", "Java Version Manager"],
+      marks: 1
+    },
+    [`${dbPrefix}/questionKeys/q1`]: {
+      correctIndex: 1,
+      marks: 1,
+      explanation: "JVM stands for Java Virtual Machine, which executes Java bytecode."
+    },
+    [`${dbPrefix}/questions/q2`]: {
+      courseId: "java-full-stack-development",
+      level: "basic",
+      questionNumber: 2,
+      questionText: "Which keyword inherits a class in Java?",
+      options: ["implements", "extends", "inherits", "super"],
+      marks: 1
+    },
+    [`${dbPrefix}/questionKeys/q2`]: {
+      correctIndex: 1,
+      marks: 1,
+      explanation: "The extends keyword creates subclass inheritance in Java."
+    },
+    [`${dbPrefix}/questions/q3`]: {
+      courseId: "java-full-stack-development",
+      level: "basic",
+      questionNumber: 3,
+      questionText: "Legacy question without explanation?",
+      options: ["A", "B", "C", "D"],
+      marks: 1
+    },
+    [`${dbPrefix}/questionKeys/q3`]: {
+      correctIndex: 2,
+      marks: 1
+    },
+    [`${dbPrefix}/codingQuestions/cq1`]: {
+      courseId: "java-full-stack-development",
+      level: "basic",
+      questionNumber: 1,
+      title: "Sum Two Numbers",
+      description: "Read two integers and print their sum.",
+      inputFormat: "Two integers",
+      outputFormat: "Single integer",
+      constraints: "1 <= a, b <= 1000",
+      sampleCases: [{ input: "2 3", expectedOutput: "5" }],
+      marks: 10
+    },
+    [`${dbPrefix}/codingQuestionKeys/cq1`]: {
+      hiddenCases: [{ input: "SECRET_HIDDEN_INPUT_99", expectedOutput: "SECRET_HIDDEN_OUT_199", weight: 5 }],
+      sampleSolution: "import java.util.*; public class Main { public static void main(String[] a){ Scanner s=new Scanner(System.in); System.out.println(s.nextInt()+s.nextInt()); } }",
+      solutionExplanation: "Read both integers using Scanner and print a + b."
+    },
+    [`${dbPrefix}/codingSubmissions/att-eval-1_cq1`]: {
+      attemptId: "att-eval-1",
+      studentUid: "stu-1",
+      codingQuestionId: "cq1",
+      languageId: "java",
+      languageName: "Java 17",
+      sourceCode: "public class Main { public static void main(String[] a) { System.out.println(5); } }",
+      status: "Wrong Answer",
+      passedCount: 1,
+      failedCount: 1,
+      totalCases: 2,
+      hiddenPassedCount: 0,
+      hiddenTotalCount: 1,
+      score: 5,
+      maxScore: 10,
+      sampleResults: [{ index: 0, passed: true, status: "Accepted", stdout: "5", expectedOutput: "5" }]
+    }
+  });
+
+  const worker = createWorkerHandler({ fetchFn: backend.fetchFn });
+  const env = makeEnv();
+  const stu1Token = await signFirebaseToken({ payload: { sub: "stu-1" } });
+  const stu2Token = await signFirebaseToken({ payload: { sub: "stu-2" } });
+  const adminToken = await signFirebaseToken({ payload: { sub: "admin-uid", admin: true } });
+
+  // 1. Pre-evaluation submitted attempt must be blocked (409)
+  const pendingRes = await worker.fetch(
+    new Request("https://worker.example/review?attemptId=att-pending", {
+      method: "GET",
+      headers: { Authorization: `Bearer ${stu1Token}`, Origin: ORIGIN }
+    }),
+    env
+  );
+  const pendingBody = await pendingRes.json();
+  assert.equal(pendingRes.status, 409, `Expected 409, got ${pendingRes.status}: ${JSON.stringify(pendingBody)}`);
+  assert.equal(pendingBody.code, "ATTEMPT_NOT_EVALUATED");
+  assert.equal(JSON.stringify(pendingBody).includes("Java Virtual Machine"), false);
+
+  // 2. Another student must get 403
+  const forbiddenRes = await worker.fetch(
+    new Request("https://worker.example/review?attemptId=att-eval-1", {
+      method: "GET",
+      headers: { Authorization: `Bearer ${stu2Token}`, Origin: ORIGIN }
+    }),
+    env
+  );
+  assert.equal(forbiddenRes.status, 403);
+
+  // 3. Owner gets full verified review without hiddenCases leak
+  const okRes = await worker.fetch(
+    new Request("https://worker.example/review?attemptId=att-eval-1", {
+      method: "GET",
+      headers: { Authorization: `Bearer ${stu1Token}`, Origin: ORIGIN }
+    }),
+    env
+  );
+  assert.equal(okRes.status, 200);
+  const body = await okRes.json();
+  const rawBody = JSON.stringify(body);
+  assert.equal(rawBody.includes("SECRET_HIDDEN_INPUT_99"), false);
+  assert.equal(rawBody.includes("SECRET_HIDDEN_OUT_199"), false);
+
+  assert.equal(body.ok, true);
+  assert.equal(body.mcqReview.length, 3);
+  assert.equal(body.mcqReview[0].status, "correct");
+  assert.equal(body.mcqReview[0].selectedIndex, 1);
+  assert.equal(body.mcqReview[0].correctIndex, 1);
+  assert.match(body.mcqReview[0].explanation, /Java Virtual Machine/);
+  assert.equal(body.mcqReview[1].status, "incorrect");
+  assert.equal(body.mcqReview[1].selectedIndex, 0);
+  assert.equal(body.mcqReview[1].correctIndex, 1);
+  assert.equal(body.mcqReview[2].status, "unanswered");
+  assert.equal(body.mcqReview[2].selectedIndex, null);
+  assert.equal(body.mcqReview[2].explanation, "");
+
+  assert.equal(body.codingReview.length, 1);
+  assert.equal(body.codingReview[0].languageName, "Java 17");
+  assert.equal(body.codingReview[0].passedCount, 1);
+  assert.equal(body.codingReview[0].failedCount, 1);
+  assert.equal(body.codingReview[0].expectedOutput, "5");
+  assert.match(body.codingReview[0].sampleSolution, /Scanner/);
+  assert.match(body.codingReview[0].solutionExplanation, /Scanner/);
+
+  // 4. Admin can view evaluated attempt review
+  const adminRes = await worker.fetch(
+    new Request("https://worker.example/review?attemptId=att-eval-1", {
+      method: "GET",
+      headers: { Authorization: `Bearer ${adminToken}`, Origin: ORIGIN }
+    }),
+    env
+  );
+  assert.equal(adminRes.status, 200);
+});

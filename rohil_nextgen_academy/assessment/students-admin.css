@@ -9,6 +9,7 @@
   --rn-bg: #F5F6F8;
   --rn-white: #FFFFFF;
   --rn-sidebar-w: 264px;
+  --rn-font-sans: 'IBM Plex Sans', 'Noto Sans Tamil', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 * {
@@ -17,11 +18,55 @@
   padding: 0;
 }
 
+html,
 body {
-  font-family: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: var(--rn-font-sans);
+  font-weight: 400;
   background: var(--rn-bg);
   color: var(--rn-ink);
   line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button,
+input,
+select,
+textarea,
+label,
+table,
+th,
+td,
+h1,
+h2,
+h3,
+h4,
+p,
+a {
+  font-family: var(--rn-font-sans);
+}
+
+h1 {
+  font-weight: 300;
+  letter-spacing: -0.015em;
+}
+
+h2 {
+  font-weight: 400;
+}
+
+h3 {
+  font-weight: 500;
+}
+
+button,
+.rn-btn,
+.rn-nav-btn {
+  font-weight: 500;
+}
+
+label {
+  font-weight: 400;
 }
 
 .rn-hidden {
@@ -133,7 +178,7 @@ body {
 
 .rn-form-group label {
   font-size: 0.88rem;
-  font-weight: 600;
+  font-weight: 400;
   color: var(--rn-ink);
 }
 

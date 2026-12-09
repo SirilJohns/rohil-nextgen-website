@@ -14,14 +14,38 @@
   --shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
   --card-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
   --transition: all 0.3s ease;
+  --rn-font-sans: 'IBM Plex Sans', 'Noto Sans Tamil', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
-body,
+html,
+body {
+  font-family: var(--rn-font-sans);
+  font-weight: 400;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
 button,
 input,
 select,
-textarea {
-  font-family: Georgia;
+textarea,
+label,
+table,
+th,
+td,
+h1,
+h2,
+h3,
+h4,
+p,
+a,
+li,
+.nav-link,
+.dropdown-item,
+.tech-footer,
+.chat-widget {
+  font-family: var(--rn-font-sans);
 }
 
 body {
@@ -441,4 +465,97 @@ body {
     flex-wrap: wrap;
     justify-content: center;
   }
+}
+
+/* Sitewide IBM Plex Sans Typography Hierarchy */
+html body *:not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands):not(code):not(pre):not(.rn-code):not(.rn-code *):not(.rn-out):not(.rn-editor):not(.rn-review-code-pre):not(.rn-tc-pre):not(.monaco-editor):not(.monaco-editor *) {
+  font-family: var(--rn-font-sans);
+}
+
+html body h1,
+html body h1[class],
+html body [class] h1,
+html body [class] h1[class],
+html body .banner-title,
+html body .hero h1,
+html body .section-title h1,
+html body .rn-assessment-hero h1 {
+  font-weight: 300;
+  letter-spacing: -0.015em;
+}
+
+html body h2,
+html body h2[class],
+html body [class] h2,
+html body [class] h2[class],
+html body .section-title h2,
+html body .category-heading,
+html body .learning-title {
+  font-weight: 400;
+}
+
+html body h3,
+html body h3[class],
+html body [class] h3,
+html body [class] h3[class],
+html body .footer-column h3,
+html body .feature-card-title,
+html body .mode-card-title,
+html body .modal-title {
+  font-weight: 500;
+}
+
+html body,
+html body p,
+html body label,
+html body label[class],
+html body [class] label,
+html body [class] label[class] {
+  font-weight: 400;
+}
+
+html body .navbar .nav-link,
+html body .navbar .nav-link.active,
+html body .navbar .dropdown-item,
+html body .navbar .dropdown-item.active {
+  font-weight: 500;
+}
+
+html body button,
+html body button[class],
+html body [class] button,
+html body [class] button[class],
+html body .btn,
+html body .cta-button,
+html body .know-more-btn,
+html body .roadmap-btn,
+html body .rn-snip-btn,
+html body .enquiry-btn,
+html body .newsletter-btn,
+html body .gallery-view-more-btn,
+html body .placement-badge-btn,
+html body .quick-action-btn,
+html body .view-more-btn,
+html body .submit-btn,
+html body .btn-enroll,
+html body .hero-btn,
+html body .rn-btn {
+  font-weight: 500;
+}
+
+html body .course-title,
+html body [class] .course-title,
+html body .course-name,
+html body [class] .course-name,
+html body .course-content h3,
+html body .courses-grid .course-title {
+  font-weight: 500;
+}
+
+html body .tech-footer,
+html body .tech-footer p,
+html body .tech-footer a,
+html body .footer-links a,
+html body .footer-bottom p {
+  font-weight: 400;
 }

@@ -10,6 +10,9 @@ import {
 import { auth } from "./firebase-config.js";
 import { APPROVED_COURSES, saveStudentProfile } from "./firestore-service.js";
 
+const ensurePersistenceReady = () =>
+  auth?._rnPersistencePromise ? auth._rnPersistencePromise : Promise.resolve();
+
 /**
  * Normalizes a phone string by removing spaces, hyphens, and parentheses.
  */
@@ -158,6 +161,7 @@ export async function registerStudent(formValues) {
 
   let credential;
   try {
+    await ensurePersistenceReady();
     credential = await createUserWithEmailAndPassword(auth, email, password);
   } catch (authErr) {
     const mapped = new Error(formatFirebaseError(authErr));
@@ -208,6 +212,7 @@ export async function loginStudent(email, password) {
   if (!password) {
     throw new Error("Please enter your password.");
   }
+  await ensurePersistenceReady();
   const credential = await signInWithEmailAndPassword(auth, cleanEmail, password);
   return credential.user;
 }
@@ -228,6 +233,21 @@ export async function resetStudentPassword(email) {
  */
 export async function logoutStudent() {
   await signOut(auth);
+}
+
+/**
+ * Awaits initial Firebase Authentication session restoration before UI routing.
+ */
+export async function waitForStudentAuthReady() {
+  if (typeof auth?._rnWaitReady === "function") {
+    await auth._rnWaitReady();
+  } else if (auth && typeof auth.authStateReady === "function") {
+    try {
+      await auth.authStateReady();
+    } catch {
+      // Ignore mock/offline readiness errors; onAuthStateChanged will settle
+    }
+  }
 }
 
 /**

@@ -119,13 +119,14 @@ function loadMonacoLazily() {
   return monacoLoadPromise;
 }
 
-export function createCodingWorkspaceController({ getAuthUser, getAttemptId, onCodingSubmitted, onFinishAssessment }) {
+export function createCodingWorkspaceController({ getAuthUser, getAttemptId, onCodingSubmitted, onFinishAssessment, onStateChange }) {
   const cState = {
     questions: [],
     currentIndex: 0,
     allCompilers: [],
     selectedCompilerByQ: new Map(), // questionId -> compilerId
     draftsByKey: new Map(), // `${questionId}::${compilerId}` -> code string
+    stagedByQ: new Set(), // questionId values edited/run/staged before final submit
     submissionsByQ: new Map(), // questionId -> submission result object
     lastRunResultByQ: new Map(), // questionId -> latest Run / Submit console result
     activeConsoleTab: "output",
@@ -210,19 +211,8 @@ export function createCodingWorkspaceController({ getAuthUser, getAttemptId, onC
     if (fallbackEl) fallbackEl.value = code;
   }
 
-  function saveCurrentDraft() {
-    const q = getCurrentQuestion();
-    if (!q) return;
-    const compilerId = cState.selectedCompilerByQ.get(q.id);
-    if (!compilerId) return;
-    cState.draftsByKey.set(`${q.id}::${compilerId}`, getEditorCode());
-  }
-
-  function resolveInitialCodeFor(question, compiler) {
-    const key = `${question.id}::${compiler.id}`;
-    if (cState.draftsByKey.has(key)) {
-      return cState.draftsByKey.get(key);
-    }
+  function getStarterTemplateFor(question, compiler) {
+    if (!question || !compiler) return "";
     const starters = question.starterCodeByLanguage || {};
     if (typeof starters[compiler.id] === "string" && starters[compiler.id]) {
       return starters[compiler.id];
@@ -233,9 +223,58 @@ export function createCodingWorkspaceController({ getAuthUser, getAttemptId, onC
     return inferStarterCode(compiler.monacoLanguage, compiler.id);
   }
 
+  function getPreparedCount() {
+    let count = 0;
+    for (const q of cState.questions) {
+      if (cState.submissionsByQ.has(q.id) || cState.stagedByQ.has(q.id)) {
+        count += 1;
+      }
+    }
+    return count;
+  }
+
+  function refreshProgressLabel() {
+    if ($("codingProgressSummary")) {
+      const prepared = getPreparedCount();
+      const submitted = cState.submissionsByQ.size;
+      const total = cState.questions.length;
+      $("codingProgressSummary").textContent =
+        submitted > 0 && submitted === prepared
+          ? `${submitted} / ${total} Submitted`
+          : `${prepared} / ${total} Ready`;
+    }
+  }
+
+  function saveCurrentDraft() {
+    const q = getCurrentQuestion();
+    if (!q) return;
+    const compilerId = cState.selectedCompilerByQ.get(q.id);
+    if (!compilerId) return;
+    const code = getEditorCode();
+    cState.draftsByKey.set(`${q.id}::${compilerId}`, code);
+
+    const compilerObj = getAllowedCompilersForQuestion(q).find((c) => c.id === compilerId);
+    const starter = getStarterTemplateFor(q, compilerObj);
+    if (code.trim() && code.trim() !== starter.trim()) {
+      cState.stagedByQ.add(q.id);
+    }
+    refreshProgressLabel();
+    if (typeof onStateChange === "function") onStateChange();
+  }
+
+  function resolveInitialCodeFor(question, compiler) {
+    const key = `${question.id}::${compiler.id}`;
+    if (cState.draftsByKey.has(key)) {
+      return cState.draftsByKey.get(key);
+    }
+    return getStarterTemplateFor(question, compiler);
+  }
+
   function updateActionButtons() {
     const q = getCurrentQuestion();
+    const attemptId = typeof getAttemptId === "function" ? getAttemptId() : null;
     const isSubmitted = q ? cState.submissionsByQ.has(q.id) : false;
+    const isStaged = q ? cState.stagedByQ.has(q.id) : false;
     const lockedByCooldown = cState.retryWaitSeconds > 0;
     const runBtn = $("codingRunBtn");
     const submitBtn = $("codingSubmitBtn");
@@ -250,7 +289,11 @@ export function createCodingWorkspaceController({ getAuthUser, getAttemptId, onC
         ? '<i class="fas fa-check" aria-hidden="true"></i> Submitted'
         : cState.isSubmitting
           ? '<i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Submitting...'
-          : '<i class="fas fa-paper-plane" aria-hidden="true"></i> Submit Code';
+          : !attemptId
+            ? isStaged
+              ? '<i class="fas fa-check" aria-hidden="true"></i> Response Saved'
+              : '<i class="fas fa-bookmark" aria-hidden="true"></i> Save Response'
+            : '<i class="fas fa-paper-plane" aria-hidden="true"></i> Submit Code';
     }
     if (finishBtn) {
       finishBtn.disabled = cState.isSubmitting;
@@ -265,10 +308,11 @@ export function createCodingWorkspaceController({ getAuthUser, getAttemptId, onC
         .map((item, idx) => {
           const isCurrent = idx === cState.currentIndex;
           const isSub = cState.submissionsByQ.has(item.id);
+          const isStaged = !isSub && cState.stagedByQ.has(item.id);
           return `
-            <button type="button" class="rn-coding-qtab${isCurrent ? " active" : ""}${isSub ? " submitted" : ""}" data-coding-idx="${idx}">
+            <button type="button" class="rn-coding-qtab${isCurrent ? " active" : ""}${isSub ? " submitted" : isStaged ? " staged" : ""}" data-coding-idx="${idx}">
               <span>Q${idx + 1}</span>
-              ${isSub ? '<i class="fas fa-check-circle" aria-hidden="true"></i>' : ""}
+              ${isSub || isStaged ? '<i class="fas fa-check-circle" aria-hidden="true"></i>' : ""}
             </button>
           `;
         })
@@ -284,9 +328,7 @@ export function createCodingWorkspaceController({ getAuthUser, getAttemptId, onC
     if ($("codingConstraints")) $("codingConstraints").textContent = q.constraints || "Standard time & memory limits";
     if ($("codingSampleInput")) $("codingSampleInput").textContent = q.sampleInput || "(empty)";
     if ($("codingSampleOutput")) $("codingSampleOutput").textContent = q.sampleOutput || "(empty)";
-    if ($("codingProgressSummary")) {
-      $("codingProgressSummary").textContent = `${cState.submissionsByQ.size} / ${cState.questions.length} Coding Submitted`;
-    }
+    refreshProgressLabel();
 
     renderLanguageDropdownForQuestion(q);
     renderBottomConsole();
@@ -429,6 +471,7 @@ export function createCodingWorkspaceController({ getAuthUser, getAttemptId, onC
 
     saveCurrentDraft();
     showCodingBanner(null, "");
+    cState.stagedByQ.add(q.id);
     cState.isRunning = true;
     updateActionButtons();
     if ($("codingRunBtn")) $("codingRunBtn").innerHTML = '<i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Running...';
@@ -451,6 +494,7 @@ export function createCodingWorkspaceController({ getAuthUser, getAttemptId, onC
       } else {
         cState.activeConsoleTab = "tests";
       }
+      renderQuestionTabsAndProblem();
       renderBottomConsole();
     } catch (err) {
       if ((err?.status === 429 || err?.status === 503) && err?.retryAfterSec) {
@@ -468,14 +512,14 @@ export function createCodingWorkspaceController({ getAuthUser, getAttemptId, onC
   async function handleSubmitCodeClick() {
     const q = getCurrentQuestion();
     const user = getAuthUser();
-    const attemptId = getAttemptId();
-    if (!q || !user || !attemptId || cState.isRunning || cState.isSubmitting || cState.retryWaitSeconds > 0) return;
+    const attemptId = typeof getAttemptId === "function" ? getAttemptId() : null;
+    if (!q || !user || cState.isRunning || cState.isSubmitting || cState.retryWaitSeconds > 0) return;
     if (cState.submissionsByQ.has(q.id)) return;
 
     const compilerId = cState.selectedCompilerByQ.get(q.id);
     const sourceCode = getEditorCode();
     if (!sourceCode.trim()) {
-      showCodingBanner("warning", "Please write your solution before submitting code.");
+      showCodingBanner("warning", "Please write your solution before saving or submitting code.");
       return;
     }
     if (new TextEncoder().encode(sourceCode).length > MAX_CLIENT_SOURCE_BYTES) {
@@ -484,6 +528,19 @@ export function createCodingWorkspaceController({ getAuthUser, getAttemptId, onC
     }
 
     saveCurrentDraft();
+    cState.stagedByQ.add(q.id);
+
+    // Unified single-submit flow: stage coding response until Final Assessment Submission
+    if (!attemptId) {
+      renderQuestionTabsAndProblem();
+      showCodingBanner(
+        "info",
+        `Code response saved for Question #${cState.currentIndex + 1}. You can switch between questions and click Submit Assessment below to submit MCQ and Coding answers together.`
+      );
+      if (typeof onStateChange === "function") onStateChange();
+      return;
+    }
+
     showCodingBanner(null, "");
     cState.isSubmitting = true;
     updateActionButtons();
@@ -569,6 +626,96 @@ export function createCodingWorkspaceController({ getAuthUser, getAttemptId, onC
     });
   }
 
+  function getPreparedResponses() {
+    saveCurrentDraft();
+    const items = [];
+    for (let idx = 0; idx < cState.questions.length; idx += 1) {
+      const q = cState.questions[idx];
+      if (!q || cState.submissionsByQ.has(q.id)) continue;
+      const compilers = getAllowedCompilersForQuestion(q);
+      const compilerId = cState.selectedCompilerByQ.get(q.id) || compilers[0]?.id || "";
+      if (!compilerId) continue;
+      const key = `${q.id}::${compilerId}`;
+      const compilerObj = compilers.find((c) => c.id === compilerId);
+      const sourceCode = cState.draftsByKey.has(key)
+        ? cState.draftsByKey.get(key)
+        : getStarterTemplateFor(q, compilerObj);
+      const starter = getStarterTemplateFor(q, compilerObj);
+      const hasCustomCode = Boolean(sourceCode && sourceCode.trim() && (cState.stagedByQ.has(q.id) || sourceCode.trim() !== starter.trim()));
+      if (!hasCustomCode) continue;
+      if (new TextEncoder().encode(sourceCode).length > MAX_CLIENT_SOURCE_BYTES) {
+        const sizeErr = new Error(`Coding Question #${idx + 1} (${q.title}) source code exceeds the 100 KB Free Plan limit.`);
+        sizeErr.code = "SOURCE_TOO_LARGE";
+        throw sizeErr;
+      }
+      items.push({ index: idx, question: q, compilerId, sourceCode });
+    }
+    return items;
+  }
+
+  async function submitPreparedCodingQuestions(attemptId, { onProgress } = {}) {
+    if (!attemptId) {
+      return { submittedCount: cState.submissionsByQ.size, failed: [{ error: "Missing attemptId for coding submission." }] };
+    }
+    const user = getAuthUser();
+    if (!user) {
+      return { submittedCount: cState.submissionsByQ.size, failed: [{ error: "Missing authenticated user session." }] };
+    }
+
+    const pending = getPreparedResponses();
+    const failed = [];
+    if (!pending.length) {
+      return { submittedCount: cState.submissionsByQ.size, failed };
+    }
+
+    cState.isSubmitting = true;
+    updateActionButtons();
+    try {
+      const idToken = await user.getIdToken();
+      for (let i = 0; i < pending.length; i += 1) {
+        const item = pending[i];
+        if (typeof onProgress === "function") {
+          onProgress({ current: i + 1, total: pending.length, question: item.question });
+        }
+        try {
+          const res = await submitCodingSolution(
+            {
+              attemptId,
+              codingQuestionId: item.question.id,
+              compiler: item.compilerId,
+              sourceCode: item.sourceCode
+            },
+            idToken
+          );
+          if (res?.submission) {
+            cState.submissionsByQ.set(item.question.id, res.submission);
+            cState.lastRunResultByQ.set(item.question.id, res.submission);
+          }
+          if (typeof onCodingSubmitted === "function") {
+            onCodingSubmitted(res);
+          }
+        } catch (err) {
+          failed.push({
+            question: item.question,
+            index: item.index,
+            error: err?.message || `Failed to submit Coding Question #${item.index + 1}`,
+            status: err?.status || 0,
+            retryAfterSec: err?.retryAfterSec || null
+          });
+          if (err?.status === 429 || err?.status === 503) {
+            if (err.retryAfterSec) startRetryCountdown(err.retryAfterSec, err.message);
+            break;
+          }
+        }
+      }
+      renderQuestionTabsAndProblem();
+      return { submittedCount: cState.submissionsByQ.size, failed };
+    } finally {
+      cState.isSubmitting = false;
+      updateActionButtons();
+    }
+  }
+
   async function openWorkspace({ questions, existingSubmissions = [] }) {
     bindWorkspaceEvents();
     clearRetryCountdown();
@@ -576,6 +723,7 @@ export function createCodingWorkspaceController({ getAuthUser, getAttemptId, onC
     cState.currentIndex = 0;
     cState.selectedCompilerByQ.clear();
     cState.draftsByKey.clear();
+    cState.stagedByQ.clear();
     cState.submissionsByQ.clear();
     cState.lastRunResultByQ.clear();
     cState.activeConsoleTab = "output";
@@ -631,6 +779,7 @@ export function createCodingWorkspaceController({ getAuthUser, getAttemptId, onC
     }
 
     renderQuestionTabsAndProblem();
+    if (typeof onStateChange === "function") onStateChange();
   }
 
   function cleanup() {
@@ -641,6 +790,9 @@ export function createCodingWorkspaceController({ getAuthUser, getAttemptId, onC
 
   return {
     openWorkspace,
+    submitPreparedCodingQuestions,
+    getPreparedResponses,
+    getPreparedCount,
     cleanup,
     getSubmissionsCount: () => cState.submissionsByQ.size,
     getStateForTests: () => cState

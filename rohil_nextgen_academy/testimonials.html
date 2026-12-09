@@ -9,7 +9,10 @@
   <meta name="author" content="Rohil NextGen" />
   <link rel="icon" type="image/webp" href="./optimized-images/rohil_nextgen-removebg-preview.webp" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
-  <link rel="stylesheet" href="./style.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" />
+<link rel="stylesheet" href="./style.css" />
   <link rel="stylesheet" href="./components.css" />
   <!-- EmailJS SDK -->
   <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
@@ -331,7 +334,7 @@
       padding: 12px 15px;
       border: none;
       border-radius: 5px;
-      font-family: Georgia;
+      font-family: var(--rn-font-sans, 'IBM Plex Sans', 'Noto Sans Tamil', sans-serif);
       font-size: 14px;
       outline: none;
     }
@@ -342,7 +345,7 @@
       border: none;
       border-radius: 5px;
       padding: 12px 25px;
-      font-family: Georgia;
+      font-family: var(--rn-font-sans, 'IBM Plex Sans', 'Noto Sans Tamil', sans-serif);
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;

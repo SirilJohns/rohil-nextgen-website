@@ -4,6 +4,7 @@ import {
   resetStudentPassword,
   logoutStudent,
   subscribeToAuthState,
+  waitForStudentAuthReady,
   formatFirebaseError,
   validateRegistrationInput,
   validateRegistrationField
@@ -11,6 +12,7 @@ import {
 import {
   APPROVED_COURSES,
   ASSESSMENT_LEVELS,
+  isMcqOnlyCourse,
   getStudentProfile,
   getCoursesWithMetadata,
   getAssessmentQuestions,
@@ -19,7 +21,7 @@ import {
   getStudentAttempts,
   subscribeToAttemptResult
 } from "./firestore-service.js";
-import { requestAttemptEvaluation } from "./evaluator-client.js";
+import { requestAttemptEvaluation, fetchAttemptReview } from "./evaluator-client.js";
 import { createCodingWorkspaceController } from "./coding-workspace.js";
 
 const QUESTION_DURATION_SECONDS = 60;
@@ -34,6 +36,7 @@ const state = {
   questions: [],
   codingQuestions: [],
   activeAttemptId: null,
+  submittedAttemptSnapshot: null,
   codingController: null,
   currentQuestionIndex: 0,
   answers: {},
@@ -43,10 +46,15 @@ const state = {
   quizStartedAtIso: null,
   quizStartedEpochMs: 0,
   lastResult: null,
+  reviewData: null,
+  reviewFilter: "all",
+  reviewActiveItemKey: null,
   attemptUnsubscribe: null,
   attemptEvalState: "idle",
   attemptEvalError: "",
   isRegistering: false,
+  isLoggingIn: false,
+  authEventSeq: 0,
   isSubmitModalOpen: false,
   isExitModalOpen: false,
   isSubmitting: false,
@@ -105,7 +113,18 @@ function formatDurationLabel(seconds) {
 }
 
 function isAttemptEvaluated(attempt) {
-  return attempt?.status === "evaluated" || typeof attempt?.score === "number";
+  const status = String(attempt?.status || "").trim().toLowerCase();
+  return status === "evaluated" || (typeof attempt?.score === "number" && Number.isFinite(attempt.score));
+}
+
+function isCombinedAttempt(attempt) {
+  if (!attempt || isMcqOnlyCourse(attempt.courseId)) return false;
+  if (attempt.assessmentFormat === "mcq") return false;
+  return (
+    attempt.assessmentFormat === "combined" ||
+    (Array.isArray(attempt.codingQuestionIds) && attempt.codingQuestionIds.length > 0) ||
+    (typeof attempt.codingMaxScore === "number" && attempt.codingMaxScore > 0)
+  );
 }
 
 function showBanner(el, type, message) {
@@ -128,8 +147,8 @@ function showBanner(el, type, message) {
 }
 
 function hideRetryBar() {
-  const bar = $("quizRetryBar");
-  if (bar) bar.classList.add("rn-hidden");
+  $("quizRetryBar")?.classList.add("rn-hidden");
+  $("finalSubmitRetryBar")?.classList.add("rn-hidden");
 }
 
 function showRetryBar(message) {
@@ -137,13 +156,38 @@ function showRetryBar(message) {
   const textEl = $("quizRetryText");
   if (textEl && message) textEl.textContent = message;
   if (bar) bar.classList.remove("rn-hidden");
+
+  const finalBar = $("finalSubmitRetryBar");
+  const finalTextEl = $("finalSubmitRetryText");
+  if (finalTextEl && message) finalTextEl.textContent = message;
+  if (finalBar && state.codingQuestions.length > 0) finalBar.classList.remove("rn-hidden");
+}
+
+function updateFinalSubmitSummary() {
+  const summaryEl = $("finalAssessmentSummary");
+  if (!summaryEl) return;
+  const totalMcq = state.questions.length;
+  const answeredMcq = Object.keys(state.answers).length;
+  const totalCoding = state.codingQuestions.length;
+  const preparedCoding = state.codingController?.getPreparedCount?.() ?? 0;
+  summaryEl.textContent = totalCoding > 0
+    ? `MCQ Progress: ${answeredMcq} / ${totalMcq} Answered · Coding Progress: ${preparedCoding} / ${totalCoding} Ready for Evaluation.`
+    : `MCQ Progress: ${answeredMcq} / ${totalMcq} Answered.`;
 }
 
 function setActiveSection(sectionId) {
   state.activeView = sectionId;
-  ["authLoadingSection", "authSection", "dashboardSection", "quizSection", "codingSection", "resultSection"].forEach((id) => {
+  const showCombinedAssessment = sectionId === "quizSection" || sectionId === "codingSection";
+  ["authLoadingSection", "authSection", "dashboardSection", "quizSection", "codingSection", "resultSection", "reviewSection"].forEach((id) => {
     const el = $(id);
-    if (el) el.classList.toggle("rn-hidden", id !== sectionId);
+    if (!el) return;
+    if (showCombinedAssessment && id === "quizSection") {
+      el.classList.toggle("rn-hidden", state.questions.length === 0);
+    } else if (showCombinedAssessment && id === "codingSection") {
+      el.classList.toggle("rn-hidden", state.codingQuestions.length === 0);
+    } else {
+      el.classList.toggle("rn-hidden", id !== sectionId);
+    }
   });
 }
 
@@ -328,6 +372,10 @@ function renderCourseSelectionGrid() {
     return;
   }
 
+  const specsText = isMcqOnlyCourse(registeredCourse.courseId)
+    ? "Basic (15 MCQ) · Intermediate (15 MCQ) · Advanced (20 MCQ)"
+    : "Basic (15) · Intermediate (15) · Advanced (20)";
+
   grid.innerHTML = `
     <div class="rn-course-card selected" data-course-id="${escapeHtml(registeredCourse.courseId)}">
       <div class="rn-course-card-top">
@@ -335,7 +383,7 @@ function renderCourseSelectionGrid() {
         <span class="rn-enrolled-tag">Registered Course</span>
       </div>
       <div class="rn-course-title">${escapeHtml(registeredCourse.title)}</div>
-      <div class="rn-course-specs">Basic (15) · Intermediate (15) · Advanced (20)</div>
+      <div class="rn-course-specs">${specsText}</div>
     </div>
   `;
 }
@@ -344,14 +392,22 @@ function renderLevelCards() {
   const container = $("levelsGrid");
   if (!container) return;
 
+  const mcqOnly = isMcqOnlyCourse(getRegisteredCourse()?.courseId);
+
   container.innerHTML = Object.values(ASSESSMENT_LEVELS)
     .map((lvl) => {
       const isSelected = state.selectedLevel === lvl.id;
+      const countText = mcqOnly
+        ? `${lvl.questionCount} MCQ`
+        : `${lvl.questionCount} MCQ + ${lvl.codingQuestionCount || 3} Coding`;
+      const descText = mcqOnly
+        ? lvl.description.replace(/\s*\([^)]*Coding\)\.?/i, ` (${lvl.questionCount} MCQ Only).`)
+        : lvl.description;
       return `
         <button type="button" class="rn-level-card${isSelected ? " selected" : ""}" data-level-id="${escapeHtml(lvl.id)}">
           <div class="rn-level-name">${escapeHtml(lvl.label)}</div>
-          <div class="rn-level-count">${lvl.questionCount} MCQ + ${lvl.codingQuestionCount || 3} Coding</div>
-          <div class="rn-level-desc">${escapeHtml(lvl.description)}</div>
+          <div class="rn-level-count">${escapeHtml(countText)}</div>
+          <div class="rn-level-desc">${escapeHtml(descText)}</div>
         </button>
       `;
     })
@@ -372,9 +428,14 @@ function updateSelectedAssessmentSummary() {
   const level = ASSESSMENT_LEVELS[state.selectedLevel] || ASSESSMENT_LEVELS.basic;
   const labelEl = $("selectedAssessmentLabel");
   if (labelEl) {
-    labelEl.textContent = course
-      ? `${course.title} — ${level.label} (${level.questionCount} MCQ + ${level.codingQuestionCount || 3} Coding)`
-      : "No active registered course available";
+    if (!course) {
+      labelEl.textContent = "No active registered course available";
+      return;
+    }
+    const formatText = isMcqOnlyCourse(course.courseId)
+      ? `${level.questionCount} MCQ Only`
+      : `${level.questionCount} MCQ + ${level.codingQuestionCount || 3} Coding`;
+    labelEl.textContent = `${course.title} — ${level.label} (${formatText})`;
   }
 }
 
@@ -402,7 +463,8 @@ function renderAttemptsHistory() {
           ? new Date(attempt.startedAtIso).toLocaleString()
           : "Just now";
       const evaluated = isAttemptEvaluated(attempt);
-      const isCombined = attempt.assessmentFormat === "combined" || (Array.isArray(attempt.codingQuestionIds) && attempt.codingQuestionIds.length > 0);
+      const isCombined = isCombinedAttempt(attempt);
+      const formatLabel = isCombined ? "MCQ + Coding" : "MCQ-Only";
       const maxScore = typeof attempt.maxScore === "number" ? attempt.maxScore : (attempt.totalQuestions ?? 0);
       const combinedScoreText = evaluated && typeof attempt.score === "number" ? `${attempt.score} / ${maxScore}` : "Pending";
       const mcqText = evaluated
@@ -428,16 +490,22 @@ function renderAttemptsHistory() {
         ? '<span class="rn-status-badge evaluated">Evaluated</span>'
         : '<span class="rn-status-badge pending">Pending Evaluation</span>';
 
+      const attemptId = String(attempt.attemptId || attempt.id || "").trim();
+      const reviewBtnHtml = evaluated && attemptId
+        ? `<button type="button" class="rn-btn rn-btn-secondary rn-btn-sm" data-review-attempt-id="${escapeHtml(attemptId)}">Review</button>`
+        : '<span class="rn-field-hint">—</span>';
+
       return `
         <tr>
           <td>${escapeHtml(attempt.courseTitle || attempt.courseId)}</td>
-          <td>${escapeHtml(ASSESSMENT_LEVELS[attempt.level]?.label || attempt.level)}</td>
+          <td>${escapeHtml(ASSESSMENT_LEVELS[attempt.level]?.label || attempt.level)}<span class="rn-field-hint" style="display:block;font-size:0.75rem;">${formatLabel}</span></td>
           <td>${escapeHtml(mcqText)}</td>
           <td>${escapeHtml(codingText)}</td>
           <td>${escapeHtml(combinedScoreText)}</td>
           <td>${escapeHtml(pctText)}</td>
           <td>${statusBadge}</td>
           <td>${escapeHtml(dateStr)}</td>
+          <td>${reviewBtnHtml}</td>
         </tr>
       `;
     })
@@ -483,8 +551,16 @@ function startQuestionTimer(secondsToUse) {
       if (state.currentQuestionIndex < state.questions.length - 1) {
         state.currentQuestionIndex += 1;
         renderActiveQuestion();
-      } else {
+      } else if (state.codingQuestions.length === 0) {
         finalizeAndSubmitAssessment(true);
+      } else {
+        // Combined assessment: lock last MCQ when its timer ends without aborting in-progress coding questions
+        renderActiveQuestion();
+        showBanner(
+          $("quizErrorBanner"),
+          "info",
+          "MCQ time expired. Your MCQ answers remain saved — finish your Coding Questions below and click Submit Assessment."
+        );
       }
     }
   }, 1000);
@@ -577,6 +653,7 @@ function renderOptionsAndPaletteOnly() {
     $("quizAnsweredText").textContent = `${Object.keys(state.answers).length} / ${state.questions.length} Answered`;
   }
   renderQuestionPalette();
+  updateFinalSubmitSummary();
 }
 
 function renderQuestionPalette() {
@@ -613,13 +690,14 @@ function openSubmitConfirmation() {
   const total = state.questions.length;
   const answered = Object.keys(state.answers).length;
   const unanswered = Math.max(0, total - answered);
-  const hasCoding = state.codingQuestions.length > 0;
-  textEl.textContent = hasCoding
-    ? `You have answered ${answered} of ${total} MCQ questions (${unanswered} unanswered). Once saved, your MCQ responses cannot be edited and you will enter the ${state.codingQuestions.length}-problem Coding Assessment.`
+  const codingTotal = state.codingQuestions.length;
+  const codingPrepared = state.codingController?.getPreparedCount?.() ?? 0;
+  textEl.textContent = codingTotal > 0
+    ? `MCQ: ${answered} of ${total} answered (${unanswered} unanswered) · Coding: ${codingPrepared} of ${codingTotal} ready with code. Confirm to submit both MCQ and Coding responses together.`
     : `You have answered ${answered} of ${total} questions (${unanswered} unanswered). Once submitted, your responses will be recorded and cannot be edited.`;
   const confirmBtn = $("confirmSubmitBtn");
   if (confirmBtn) {
-    confirmBtn.textContent = hasCoding ? "Save MCQ & Start Coding" : "Confirm & Submit";
+    confirmBtn.textContent = "Confirm & Submit";
   }
   modal.classList.remove("rn-hidden");
 }
@@ -671,7 +749,12 @@ function confirmExitAssessment() {
   stopQuestionTimer();
   hideRetryBar();
   showBanner($("quizErrorBanner"), null, "");
+  showBanner($("finalSubmitErrorBanner"), null, "");
+  state.codingController?.cleanup();
   state.questions = [];
+  state.codingQuestions = [];
+  state.activeAttemptId = null;
+  state.submittedAttemptSnapshot = null;
   state.answers = {};
   state.questionTimers = {};
   state.currentQuestionIndex = 0;
@@ -735,16 +818,27 @@ async function finalizeAndSubmitAssessment(autoSubmitted = false) {
   closeExitConfirmation(false);
   hideRetryBar();
   showBanner($("quizErrorBanner"), null, "");
+  showBanner($("finalSubmitErrorBanner"), null, "");
 
   const confirmBtn = $("confirmSubmitBtn");
   const retryBtn = $("retrySubmitBtn");
+  const codingRetryBtn = $("codingRetrySubmitBtn");
   const openSubmitBtn = $("openSubmitModalBtn");
+  const finishBtn = $("codingFinishAssessmentBtn");
   if (confirmBtn) confirmBtn.disabled = true;
   if (retryBtn) {
     retryBtn.disabled = true;
     retryBtn.textContent = "Submitting...";
   }
+  if (codingRetryBtn) {
+    codingRetryBtn.disabled = true;
+    codingRetryBtn.textContent = "Retrying...";
+  }
   if (openSubmitBtn) openSubmitBtn.disabled = true;
+  if (finishBtn) {
+    finishBtn.disabled = true;
+    finishBtn.innerHTML = '<i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Submitting Assessment...';
+  }
 
   try {
     const course = getRegisteredCourse();
@@ -757,48 +851,69 @@ async function finalizeAndSubmitAssessment(autoSubmitted = false) {
     const elapsedSeconds = Math.max(1, Math.round((Date.now() - state.quizStartedEpochMs) / 1000));
 
     stopAttemptListener();
-    const hasCoding = state.codingQuestions.length > 0;
-    const result = await submitAssessmentAttempt({
-      studentUid: state.user.uid,
-      studentName: state.profile?.fullName || state.user.displayName || "Student",
-      studentEmail: state.profile?.email || state.user.email || "",
-      courseId: lockedCourseId,
-      courseTitle: course.title,
-      level: state.selectedLevel,
-      totalQuestions: total,
-      answeredCount,
-      answers: state.answers,
-      questionIds: state.questions.map((q) => q.id),
-      ...(hasCoding
-        ? {
-            assessmentFormat: "combined",
-            codingQuestionIds: state.codingQuestions.map((q) => q.id)
-          }
-        : {}),
-      durationSeconds: elapsedSeconds,
-      startedAtIso: state.quizStartedAtIso
-    });
+    const mcqOnly = isMcqOnlyCourse(lockedCourseId);
+    const hasCoding = !mcqOnly && state.codingQuestions.length > 0;
 
-    state.activeAttemptId = result.attemptId;
+    // Validate coding draft sizes before saving attempt so user can fix before commit
+    if (hasCoding && state.codingController?.getPreparedResponses) {
+      state.codingController.getPreparedResponses();
+    }
 
-    if (hasCoding && state.codingController) {
-      setActiveSection("codingSection");
-      await state.codingController.openWorkspace({
-        questions: state.codingQuestions,
-        existingSubmissions: []
+    // Create the assessment attempt once; preserve activeAttemptId across retries
+    let result = state.submittedAttemptSnapshot;
+    if (!state.activeAttemptId || !result) {
+      result = await submitAssessmentAttempt({
+        studentUid: state.user.uid,
+        studentName: state.profile?.fullName || state.user.displayName || "Student",
+        studentEmail: state.profile?.email || state.user.email || "",
+        courseId: lockedCourseId,
+        courseTitle: course.title,
+        level: state.selectedLevel,
+        totalQuestions: total,
+        answeredCount,
+        answers: state.answers,
+        questionIds: state.questions.map((q) => q.id),
+        ...(hasCoding
+          ? {
+              assessmentFormat: "combined",
+              codingQuestionIds: state.codingQuestions.map((q) => q.id)
+            }
+          : {
+              assessmentFormat: "mcq"
+            }),
+        durationSeconds: elapsedSeconds,
+        startedAtIso: state.quizStartedAtIso
       });
-      await refreshStudentAttempts();
-      return;
+      state.activeAttemptId = result.attemptId;
+      state.submittedAttemptSnapshot = result;
+    }
+
+    if (hasCoding && state.codingController?.submitPreparedCodingQuestions) {
+      const codingSync = await state.codingController.submitPreparedCodingQuestions(state.activeAttemptId, {
+        onProgress: ({ current, total: pendingTotal }) => {
+          if (finishBtn) {
+            finishBtn.innerHTML = `<i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Evaluating Coding (${current}/${pendingTotal})...`;
+          }
+        }
+      });
+
+      if (codingSync.failed.length > 0) {
+        const firstErr = codingSync.failed[0].error || "Failed to evaluate one or more coding solutions.";
+        showBanner($("finalSubmitErrorBanner"), "error", firstErr);
+        showRetryBar("Your MCQ answers are saved. Retry to finish evaluating remaining coding solutions without losing your work.");
+        return;
+      }
     }
 
     enterResultEvaluationPhase(result, autoSubmitted);
   } catch (err) {
     const errMsg = formatFirebaseError(err);
     showBanner($("quizErrorBanner"), "error", errMsg);
+    showBanner($("finalSubmitErrorBanner"), "error", errMsg);
     showRetryBar(
       autoSubmitted
         ? "Auto-submit failed due to a connection or permission error. Click Retry Submission to save your answers."
-        : "Submission failed. Your answers are preserved locally — click Retry Submission to try again."
+        : "Submission failed. Your MCQ and coding answers are preserved locally — click Retry Submission to try again."
     );
   } finally {
     state.isSubmitting = false;
@@ -807,7 +922,15 @@ async function finalizeAndSubmitAssessment(autoSubmitted = false) {
       retryBtn.disabled = false;
       retryBtn.textContent = "Retry Submission";
     }
+    if (codingRetryBtn) {
+      codingRetryBtn.disabled = false;
+      codingRetryBtn.textContent = "Retry Final Submission";
+    }
     if (openSubmitBtn) openSubmitBtn.disabled = false;
+    if (finishBtn) {
+      finishBtn.disabled = false;
+      finishBtn.innerHTML = '<i class="fas fa-flag-checkered" aria-hidden="true"></i> Submit Assessment';
+    }
   }
 }
 
@@ -856,11 +979,12 @@ function renderResultSummary() {
     if (heroEl) heroEl.classList.remove("rn-hidden");
     showBanner($("resultEvalError"), null, "");
     $("retryEvaluationBtn")?.classList.add("rn-hidden");
+    $("reviewAnswersBtn")?.classList.toggle("rn-hidden", !res.attemptId);
     if ($("resultHeroScoreText")) $("resultHeroScoreText").textContent = `${scoreVal} / ${maxScore}`;
     if ($("resultHeroPctText")) $("resultHeroPctText").textContent = `${pctVal}%`;
     if ($("resultHeroProgressFill")) $("resultHeroProgressFill").style.width = `${clampedPct}%`;
 
-    const isCombined = res.assessmentFormat === "combined" || (Array.isArray(res.codingQuestionIds) && res.codingQuestionIds.length > 0) || typeof res.codingMaxScore === "number";
+    const isCombined = isCombinedAttempt(res);
     const codingPassed = typeof res.codingPassedCases === "number" ? res.codingPassedCases : 0;
     const codingTotal = typeof res.codingTotalCases === "number" ? res.codingTotalCases : 0;
     const codingFailed = Math.max(0, codingTotal - codingPassed);
@@ -869,30 +993,35 @@ function renderResultSummary() {
       ? `
         <div class="rn-result-stat"><span>Course Name</span><strong>${escapeHtml(res.courseTitle)}</strong></div>
         <div class="rn-result-stat"><span>Assessment Level</span><strong>${escapeHtml(levelLabel)}</strong></div>
+        <div class="rn-result-stat"><span>Total Questions</span><strong>${escapeHtml(totalQ)} MCQ + ${escapeHtml(Array.isArray(res.codingQuestionIds) ? res.codingQuestionIds.length : 3)} Coding</strong></div>
+        <div class="rn-result-stat"><span>Correct Answers</span><strong>${escapeHtml(correctCount)}</strong></div>
+        <div class="rn-result-stat"><span>Incorrect Answers</span><strong>${escapeHtml(incorrectCount)}</strong></div>
+        <div class="rn-result-stat"><span>Unanswered Questions</span><strong>${escapeHtml(unanswered)}</strong></div>
         <div class="rn-result-stat"><span>MCQ Score</span><strong>${escapeHtml(res.mcqScore ?? 0)} / ${escapeHtml(res.mcqMaxScore ?? totalQ)}</strong></div>
         <div class="rn-result-stat"><span>Coding Score</span><strong>${escapeHtml(res.codingScore ?? 0)} / ${escapeHtml(res.codingMaxScore ?? 30)}</strong></div>
-        <div class="rn-result-stat"><span>Combined Score</span><strong>${escapeHtml(scoreVal)}</strong></div>
-        <div class="rn-result-stat"><span>Maximum Marks</span><strong>${escapeHtml(maxScore)}</strong></div>
+        <div class="rn-result-stat"><span>Marks Obtained</span><strong>${escapeHtml(scoreVal)}</strong></div>
+        <div class="rn-result-stat"><span>Total Marks</span><strong>${escapeHtml(maxScore)}</strong></div>
         <div class="rn-result-stat"><span>Percentage</span><strong>${escapeHtml(pctVal)}%</strong></div>
         <div class="rn-result-stat"><span>Test Cases Passed</span><strong>${escapeHtml(codingPassed)}</strong></div>
         <div class="rn-result-stat"><span>Test Cases Failed</span><strong>${escapeHtml(codingFailed)}</strong></div>
-        <div class="rn-result-stat"><span>MCQ Correct / Incorrect</span><strong>${escapeHtml(correctCount)} / ${escapeHtml(incorrectCount)}</strong></div>
         <div class="rn-result-stat"><span>Time Taken</span><strong>${escapeHtml(durationLabel)}</strong></div>
         <div class="rn-result-stat"><span>Evaluation Status</span><strong><span class="rn-status-badge evaluated">Evaluated</span></strong></div>
       `
       : `
         <div class="rn-result-stat"><span>Course Name</span><strong>${escapeHtml(res.courseTitle)}</strong></div>
         <div class="rn-result-stat"><span>Assessment Level</span><strong>${escapeHtml(levelLabel)}</strong></div>
-        <div class="rn-result-stat"><span>Score</span><strong>${escapeHtml(scoreVal)}</strong></div>
-        <div class="rn-result-stat"><span>Maximum Marks</span><strong>${escapeHtml(maxScore)}</strong></div>
-        <div class="rn-result-stat"><span>Percentage</span><strong>${escapeHtml(pctVal)}%</strong></div>
+        <div class="rn-result-stat"><span>Total Questions</span><strong>${escapeHtml(totalQ)}</strong></div>
         <div class="rn-result-stat"><span>Correct Answers</span><strong>${escapeHtml(correctCount)}</strong></div>
         <div class="rn-result-stat"><span>Incorrect Answers</span><strong>${escapeHtml(incorrectCount)}</strong></div>
         <div class="rn-result-stat"><span>Unanswered Questions</span><strong>${escapeHtml(unanswered)}</strong></div>
+        <div class="rn-result-stat"><span>Marks Obtained</span><strong>${escapeHtml(scoreVal)}</strong></div>
+        <div class="rn-result-stat"><span>Total Marks</span><strong>${escapeHtml(maxScore)}</strong></div>
+        <div class="rn-result-stat"><span>Percentage</span><strong>${escapeHtml(pctVal)}%</strong></div>
         <div class="rn-result-stat"><span>Time Taken</span><strong>${escapeHtml(durationLabel)}</strong></div>
         <div class="rn-result-stat"><span>Evaluation Status</span><strong><span class="rn-status-badge evaluated">Evaluated</span></strong></div>
       `;
   } else {
+    $("reviewAnswersBtn")?.classList.add("rn-hidden");
     const isFailed = state.attemptEvalState === "failed";
     if (iconWrap) iconWrap.classList.add("is-pending");
     if (iconEl) iconEl.className = isFailed ? "fas fa-hourglass-half" : "fas fa-spinner fa-spin";
@@ -945,9 +1074,10 @@ async function handleStartAssessment() {
   }
 
   try {
+    const mcqOnly = isMcqOnlyCourse(registeredCourse.courseId);
     const [questions, codingQuestions] = await Promise.all([
       getAssessmentQuestions(registeredCourse.courseId, state.selectedLevel),
-      getCodingQuestions(registeredCourse.courseId, state.selectedLevel).catch(() => [])
+      mcqOnly ? Promise.resolve([]) : getCodingQuestions(registeredCourse.courseId, state.selectedLevel).catch(() => [])
     ]);
     if (!questions.length) {
       const level = ASSESSMENT_LEVELS[state.selectedLevel];
@@ -960,8 +1090,9 @@ async function handleStartAssessment() {
     }
 
     state.questions = questions;
-    state.codingQuestions = codingQuestions;
+    state.codingQuestions = mcqOnly ? [] : codingQuestions;
     state.activeAttemptId = null;
+    state.submittedAttemptSnapshot = null;
     state.currentQuestionIndex = 0;
     state.answers = {};
     state.questionTimers = {};
@@ -973,10 +1104,27 @@ async function handleStartAssessment() {
     state.isSubmitModalOpen = false;
     state.isExitModalOpen = false;
 
+    const hasCoding = !mcqOnly && state.codingQuestions.length > 0;
+    if (!hasCoding) {
+      state.codingController?.cleanup?.();
+    }
+    // Show single final Submit Assessment button after Coding section in combined flow;
+    // keep per-quiz button only for MCQ-only courses/levels.
+    $("openSubmitModalBtn")?.classList.toggle("rn-hidden", hasCoding);
+
     hideRetryBar();
     showBanner($("quizErrorBanner"), null, "");
+    showBanner($("finalSubmitErrorBanner"), null, "");
     setActiveSection("quizSection");
     renderActiveQuestion();
+
+    if (hasCoding && state.codingController) {
+      await state.codingController.openWorkspace({
+        questions: state.codingQuestions,
+        existingSubmissions: []
+      });
+    }
+    updateFinalSubmitSummary();
   } catch (err) {
     showBanner($("dashboardNotice"), "error", formatFirebaseError(err));
   } finally {
@@ -1010,9 +1158,13 @@ async function hydrateAuthenticatedDashboard(user, options = {}) {
     try {
       state.profile = await getStudentProfile(user.uid);
     } catch (err) {
-      if (err?.code === "permission-denied") {
-        showBanner($("dashboardNotice"), "warning", formatFirebaseError(err));
-      }
+      showBanner(
+        $("dashboardNotice"),
+        "warning",
+        err?.code === "permission-denied"
+          ? formatFirebaseError(err)
+          : "Unable to load your full student profile right now. You remain signed in — please refresh if details look incomplete."
+      );
     }
   }
 
@@ -1095,18 +1247,29 @@ function bindEvents() {
 
   $("loginForm")?.addEventListener("submit", async (e) => {
     e.preventDefault();
+    if (state.isLoggingIn || state.isRegistering) return;
     const btn = $("loginSubmitBtn");
     showBanner($("authFeedback"), null, "");
     if (btn) {
       btn.disabled = true;
       btn.textContent = "Signing In...";
     }
+    state.isLoggingIn = true;
     try {
-      await loginStudent($("loginEmail").value, $("loginPassword").value);
+      const user = await loginStudent($("loginEmail").value, $("loginPassword").value);
       $("loginForm").reset();
+      const mySeq = ++state.authEventSeq;
+      setActiveSection("authLoadingSection");
+      state.isLoggingIn = false;
+      await hydrateAuthenticatedDashboard(user);
+      if (state.authEventSeq !== mySeq) return;
     } catch (err) {
+      state.isLoggingIn = false;
+      setActiveSection("authSection");
+      switchAuthPanel("login");
       showBanner($("authFeedback"), "error", formatFirebaseError(err));
     } finally {
+      state.isLoggingIn = false;
       if (btn) {
         btn.disabled = false;
         btn.textContent = "Sign In to Assessment Portal";
@@ -1186,8 +1349,10 @@ function bindEvents() {
   });
 
   $("logoutBtn")?.addEventListener("click", async () => {
+    state.authEventSeq += 1;
     stopQuestionTimer();
     stopAttemptListener();
+    state.codingController?.cleanup();
     closeSubmitConfirmation(false);
     closeExitConfirmation(false);
     await logoutStudent();
@@ -1207,6 +1372,7 @@ function bindEvents() {
   $("cancelSubmitBtn")?.addEventListener("click", () => closeSubmitConfirmation(true));
   $("confirmSubmitBtn")?.addEventListener("click", () => finalizeAndSubmitAssessment(false));
   $("retrySubmitBtn")?.addEventListener("click", () => finalizeAndSubmitAssessment(state.pendingAutoSubmitted));
+  $("codingRetrySubmitBtn")?.addEventListener("click", () => finalizeAndSubmitAssessment(state.pendingAutoSubmitted));
 
   $("exitQuizBtn")?.addEventListener("click", openExitConfirmation);
   $("cancelExitBtn")?.addEventListener("click", () => closeExitConfirmation(true));
@@ -1239,9 +1405,327 @@ function bindEvents() {
 
   $("backToDashboardBtn")?.addEventListener("click", () => {
     stopAttemptListener();
+    state.reviewData = null;
     setActiveSection("dashboardSection");
     refreshStudentAttempts();
   });
+
+  $("reviewAnswersBtn")?.addEventListener("click", () => {
+    const attemptId = state.lastResult?.attemptId || state.lastResult?.id || "";
+    if (attemptId) openAnswerReview(attemptId);
+  });
+
+  $("backToResultsFromReviewBtn")?.addEventListener("click", () => {
+    if (state.lastResult) {
+      renderResultSummary();
+      setActiveSection("resultSection");
+    } else {
+      setActiveSection("dashboardSection");
+    }
+  });
+
+  $("attemptsTableBody")?.addEventListener("click", (e) => {
+    const btn = e.target?.closest?.("[data-review-attempt-id]");
+    if (!btn) return;
+    const attemptId = String(btn.getAttribute("data-review-attempt-id") || "").trim();
+    if (!attemptId) return;
+    const attempt = state.attempts.find((a) => String(a.attemptId || a.id || "").trim() === attemptId);
+    if (attempt) {
+      state.lastResult = { ...attempt, attemptId };
+      state.attemptEvalState = isAttemptEvaluated(state.lastResult) ? "evaluated" : "evaluating";
+    }
+    openAnswerReview(attemptId);
+  });
+
+  $("reviewFilterBar")?.addEventListener("click", (e) => {
+    const btn = e.target.closest?.("[data-review-filter]");
+    if (!btn) return;
+    state.reviewFilter = btn.getAttribute("data-review-filter") || "all";
+    state.reviewActiveItemKey = null;
+    renderAnswerReview();
+  });
+
+  $("reviewQuestionNav")?.addEventListener("click", (e) => {
+    const chip = e.target.closest?.("[data-review-key]");
+    if (!chip) return;
+    const key = chip.getAttribute("data-review-key");
+    if (key) selectReviewItem(key);
+  });
+
+  $("reviewPrevBtn")?.addEventListener("click", () => stepReviewItem(-1));
+  $("reviewNextBtn")?.addEventListener("click", () => stepReviewItem(1));
+}
+
+function getFilteredReviewEntries() {
+  const data = state.reviewData;
+  if (!data) return { allEntries: [], visibleEntries: [] };
+  const mcqs = (Array.isArray(data.mcqReview) ? data.mcqReview : []).map((m, idx) => ({
+    key: `mcq-${m.questionId || idx}`,
+    kind: "mcq",
+    label: `Q${idx + 1}`,
+    status: m.status || "unanswered",
+    item: m,
+    displayNumber: idx + 1
+  }));
+  const codings = (Array.isArray(data.codingReview) ? data.codingReview : []).map((c, idx) => ({
+    key: `coding-${c.codingQuestionId || idx}`,
+    kind: "coding",
+    label: `C${idx + 1}`,
+    status: c.reviewStatus || "unanswered",
+    item: c,
+    displayNumber: idx + 1
+  }));
+  const allEntries = [...mcqs, ...codings];
+  const filter = state.reviewFilter || "all";
+  const visibleEntries = filter === "all" ? allEntries : allEntries.filter((e) => e.status === filter);
+  return { allEntries, visibleEntries };
+}
+
+function selectReviewItem(key) {
+  state.reviewActiveItemKey = key;
+  document.querySelectorAll("#reviewQuestionNav [data-review-key]").forEach((el) => {
+    el.classList.toggle("is-active", el.getAttribute("data-review-key") === key);
+  });
+  const cardEl = document.querySelector(`[data-review-card-key="${key}"]`);
+  if (cardEl && typeof cardEl.scrollIntoView === "function") {
+    cardEl.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  updateReviewStepButtons();
+}
+
+function stepReviewItem(delta) {
+  const { visibleEntries } = getFilteredReviewEntries();
+  if (!visibleEntries.length) return;
+  let idx = visibleEntries.findIndex((e) => e.key === state.reviewActiveItemKey);
+  if (idx === -1) idx = 0;
+  const nextIdx = Math.max(0, Math.min(visibleEntries.length - 1, idx + delta));
+  selectReviewItem(visibleEntries[nextIdx].key);
+}
+
+function updateReviewStepButtons() {
+  const { visibleEntries } = getFilteredReviewEntries();
+  const idx = visibleEntries.findIndex((e) => e.key === state.reviewActiveItemKey);
+  if ($("reviewPrevBtn")) $("reviewPrevBtn").disabled = !visibleEntries.length || idx <= 0;
+  if ($("reviewNextBtn")) $("reviewNextBtn").disabled = !visibleEntries.length || idx === visibleEntries.length - 1;
+}
+
+function renderMcqReviewCardHtml(entry) {
+  const m = entry.item;
+  const letters = ["A", "B", "C", "D"];
+  const statusLabel =
+    m.status === "correct"
+      ? "Correct"
+      : m.status === "incorrect"
+        ? "Incorrect"
+        : "Unanswered";
+
+  const optionsHtml = (Array.isArray(m.options) ? m.options : [])
+    .map((optText, optIdx) => {
+      const isCorrect = m.correctIndex === optIdx;
+      const isSelected = m.selectedIndex === optIdx;
+      const cls = isCorrect
+        ? "is-correct-opt"
+        : isSelected && !isCorrect
+          ? "is-wrong-selected"
+          : "";
+      let tag = "";
+      if (isCorrect && isSelected) tag = '<span class="rn-review-opt-tag">Your Answer · Correct</span>';
+      else if (isCorrect) tag = '<span class="rn-review-opt-tag">Correct Answer</span>';
+      else if (isSelected) tag = '<span class="rn-review-opt-tag">Your Answer</span>';
+
+      return `
+        <div class="rn-review-opt ${cls}" aria-readonly="true">
+          <span><strong>${letters[optIdx]}.</strong> ${escapeHtml(optText)}</span>
+          ${tag}
+        </div>
+      `;
+    })
+    .join("");
+
+  const correctLabel =
+    m.correctIndex !== null && m.correctIndex >= 0 && m.correctIndex <= 3 && m.options?.[m.correctIndex] !== undefined
+      ? `Option ${letters[m.correctIndex]} (${m.options[m.correctIndex]})`
+      : "Unavailable";
+  const explanationText = m.explanation
+    ? m.explanation
+    : `No detailed explanation was recorded for this question. Verified correct answer: ${correctLabel}.`;
+
+  return `
+    <article class="rn-card rn-review-card is-${escapeHtml(m.status)}" data-review-card-key="${escapeHtml(entry.key)}">
+      <div class="rn-review-card-head">
+        <div>
+          <strong>Question ${entry.displayNumber}</strong>
+          <span class="rn-field-hint" style="margin-left: 8px;">Marks: ${escapeHtml(m.earnedMarks ?? 0)} / ${escapeHtml(m.marks ?? 1)}</span>
+        </div>
+        <span class="rn-review-badge is-${escapeHtml(m.status)}">${escapeHtml(statusLabel)}</span>
+      </div>
+      <div class="rn-review-stem">${escapeHtml(m.questionText)}</div>
+      <div class="rn-review-options">${optionsHtml}</div>
+      <div class="rn-review-explanation">
+        <strong><i class="fas fa-lightbulb" aria-hidden="true"></i> Explanation:</strong>
+        ${escapeHtml(explanationText)}
+      </div>
+    </article>
+  `;
+}
+
+function renderCodingReviewCardHtml(entry) {
+  const c = entry.item;
+  const statusBadgeText = c.evaluationStatus || (c.reviewStatus === "correct" ? "Accepted" : c.reviewStatus === "incorrect" ? "Failed" : "Not Submitted");
+  const expectedText = c.expectedOutput || (c.sampleCases?.[0]?.expectedOutput ?? "(not configured)");
+  const submittedCodeText = c.submittedCode ? c.submittedCode : "(No code submitted for this question)";
+  const sampleSolutionText = c.sampleSolution ? c.sampleSolution : "(No reference solution configured yet by administrator.)";
+  const solutionExplanationText = c.solutionExplanation
+    ? c.solutionExplanation
+    : "No detailed solution walkthrough was configured for this coding question.";
+
+  const sampleCasesHtml = Array.isArray(c.sampleResults) && c.sampleResults.length
+    ? c.sampleResults
+        .map(
+          (sr) => `
+            <div style="padding: 8px 10px; border: 1px solid #e5e7eb; border-radius: 6px; margin-bottom: 6px; background: ${sr.passed ? "#ecfdf5" : "#fef2f2"};">
+              <strong>Sample #${sr.testNumber}: ${sr.passed ? "Passed" : escapeHtml(sr.status || "Failed")}</strong>
+              <div style="font-size:0.82rem;margin-top:4px;">Expected: <code>${escapeHtml(sr.expectedOutput || "")}</code> · Actual: <code>${escapeHtml(sr.actualOutput || "")}</code></div>
+            </div>
+          `
+        )
+        .join("")
+    : Array.isArray(c.sampleCases) && c.sampleCases.length
+      ? c.sampleCases
+          .map(
+            (sc, i) => `
+              <div style="padding: 8px 10px; border: 1px solid #e5e7eb; border-radius: 6px; margin-bottom: 6px; background: #f9fafb;">
+                <strong>Sample #${i + 1}</strong>
+                <div style="font-size:0.82rem;margin-top:4px;">Input: <code>${escapeHtml(sc.input || "(empty)")}</code> · Expected Output: <code>${escapeHtml(sc.expectedOutput || "")}</code></div>
+              </div>
+            `
+          )
+          .join("")
+      : "";
+
+  return `
+    <article class="rn-card rn-review-card is-${escapeHtml(entry.status)}" data-review-card-key="${escapeHtml(entry.key)}">
+      <div class="rn-review-card-head">
+        <div>
+          <strong>Coding Question ${entry.displayNumber}: ${escapeHtml(c.title)}</strong>
+          <span class="rn-field-hint" style="margin-left: 8px;">Score: ${escapeHtml(c.score)} / ${escapeHtml(c.maxScore)}</span>
+        </div>
+        <span class="rn-review-badge is-${escapeHtml(entry.status)}">${escapeHtml(statusBadgeText)}</span>
+      </div>
+
+      <p style="white-space: pre-wrap; margin-bottom: 12px;">${escapeHtml(c.description)}</p>
+
+      <div class="rn-result-grid" style="margin-bottom: 12px;">
+        <div class="rn-result-stat"><span>Programming Language</span><strong>${escapeHtml(c.languageName || c.languageId || "N/A")}</strong></div>
+        <div class="rn-result-stat"><span>Evaluation Result</span><strong>${escapeHtml(statusBadgeText)}</strong></div>
+        <div class="rn-result-stat"><span>Test Cases Passed / Failed</span><strong>${escapeHtml(c.passedCount)} Passed · ${escapeHtml(c.failedCount)} Failed (${escapeHtml(c.totalCases)} Total)</strong></div>
+        <div class="rn-result-stat"><span>Expected Sample Output</span><strong><code>${escapeHtml(expectedText)}</code></strong></div>
+      </div>
+
+      ${sampleCasesHtml ? `<div style="margin-bottom: 12px;">${sampleCasesHtml}</div>` : ""}
+      ${c.compileOutput ? `<div class="rn-alert rn-alert-error" style="margin-bottom:10px;"><pre style="white-space:pre-wrap;margin:0;">Compilation Output:\n${escapeHtml(c.compileOutput)}</pre></div>` : ""}
+      ${c.stderr ? `<div class="rn-alert rn-alert-error" style="margin-bottom:10px;"><pre style="white-space:pre-wrap;margin:0;">Runtime Error:\n${escapeHtml(c.stderr)}</pre></div>` : ""}
+
+      <div class="rn-review-code-grid">
+        <div class="rn-review-code-box">
+          <h5>Your Submitted Code (${escapeHtml(c.languageName || c.languageId || "None")})</h5>
+          <pre class="rn-review-code-pre"><code>${escapeHtml(submittedCodeText)}</code></pre>
+        </div>
+        <div class="rn-review-code-box">
+          <h5>Sample Solution / Reference Code</h5>
+          <pre class="rn-review-code-pre"><code>${escapeHtml(sampleSolutionText)}</code></pre>
+        </div>
+      </div>
+
+      <div class="rn-review-explanation" style="margin-top: 12px;">
+        <strong><i class="fas fa-lightbulb" aria-hidden="true"></i> Solution Explanation:</strong>
+        ${escapeHtml(solutionExplanationText)}
+      </div>
+    </article>
+  `;
+}
+
+function renderAnswerReview() {
+  const data = state.reviewData;
+  if (!data) return;
+
+  const { allEntries, visibleEntries } = getFilteredReviewEntries();
+  if (!state.reviewActiveItemKey || !visibleEntries.some((e) => e.key === state.reviewActiveItemKey)) {
+    state.reviewActiveItemKey = visibleEntries[0]?.key || null;
+  }
+
+  const att = data.attempt || state.lastResult || {};
+  const lvlLabel = ASSESSMENT_LEVELS[att.level]?.label || att.level || "";
+  if ($("reviewAttemptMeta")) {
+    const score = typeof att.score === "number" ? att.score : 0;
+    const maxScore = typeof att.maxScore === "number" ? att.maxScore : 0;
+    const pct = typeof att.percentage === "number" ? `${Math.round(att.percentage * 100) / 100}%` : "";
+    $("reviewAttemptMeta").textContent = `${att.courseTitle || ""} · ${lvlLabel} · Score: ${score} / ${maxScore}${pct ? ` (${pct})` : ""}`;
+  }
+
+  if ($("reviewCountAll")) $("reviewCountAll").textContent = String(allEntries.length);
+  if ($("reviewCountCorrect")) $("reviewCountCorrect").textContent = String(allEntries.filter((e) => e.status === "correct").length);
+  if ($("reviewCountIncorrect")) $("reviewCountIncorrect").textContent = String(allEntries.filter((e) => e.status === "incorrect").length);
+  if ($("reviewCountUnanswered")) $("reviewCountUnanswered").textContent = String(allEntries.filter((e) => e.status === "unanswered").length);
+
+  document.querySelectorAll("#reviewFilterBar [data-review-filter]").forEach((btn) => {
+    btn.classList.toggle("active", btn.getAttribute("data-review-filter") === state.reviewFilter);
+  });
+
+  if ($("reviewQuestionNav")) {
+    $("reviewQuestionNav").innerHTML = visibleEntries
+      .map((entry) => `
+        <button type="button" class="rn-review-nav-chip is-${escapeHtml(entry.status)}${entry.key === state.reviewActiveItemKey ? " is-active" : ""}" data-review-key="${escapeHtml(entry.key)}">
+          ${escapeHtml(entry.label)}
+        </button>
+      `)
+      .join("");
+  }
+
+  const mcqEntries = visibleEntries.filter((e) => e.kind === "mcq");
+  const codingEntries = visibleEntries.filter((e) => e.kind === "coding");
+
+  if ($("reviewMcqList")) $("reviewMcqList").innerHTML = mcqEntries.map(renderMcqReviewCardHtml).join("");
+  $("reviewMcqSection")?.classList.toggle("rn-hidden", mcqEntries.length === 0);
+
+  if ($("reviewCodingList")) $("reviewCodingList").innerHTML = codingEntries.map(renderCodingReviewCardHtml).join("");
+  $("reviewCodingSection")?.classList.toggle("rn-hidden", codingEntries.length === 0);
+
+  $("reviewEmptyFilterBox")?.classList.toggle("rn-hidden", visibleEntries.length > 0);
+  updateReviewStepButtons();
+}
+
+async function openAnswerReview(attemptId) {
+  if (!state.user || !attemptId) return;
+  state.reviewFilter = "all";
+  state.reviewActiveItemKey = null;
+  state.reviewData = null;
+
+  showBanner($("reviewErrorBanner"), null, "");
+  $("reviewContentWrap")?.classList.add("rn-hidden");
+  $("reviewLoadingBox")?.classList.remove("rn-hidden");
+  setActiveSection("reviewSection");
+
+  try {
+    const idToken = await state.user.getIdToken();
+    const res = await fetchAttemptReview(attemptId, idToken);
+    if (!state.user) return;
+    state.reviewData = res;
+    if (res?.attempt) {
+      const normalizedAttempt = res.attempt.evaluation ? res.attempt.evaluation : res.attempt;
+      state.lastResult = { ...state.lastResult, ...normalizedAttempt, attemptId };
+    }
+    $("reviewLoadingBox")?.classList.add("rn-hidden");
+    $("reviewContentWrap")?.classList.remove("rn-hidden");
+    renderAnswerReview();
+  } catch (err) {
+    $("reviewLoadingBox")?.classList.add("rn-hidden");
+    showBanner(
+      $("reviewErrorBanner"),
+      "error",
+      err?.message || "Unable to load answer review right now. Please try again."
+    );
+  }
 }
 
 function enterResultEvaluationPhase(result, autoSubmitted = false) {
@@ -1284,7 +1768,25 @@ function enterResultEvaluationPhase(result, autoSubmitted = false) {
   }
 }
 
-function initAssessmentModule() {
+function resetUnauthenticatedState() {
+  state.user = null;
+  state.profile = null;
+  state.attempts = [];
+  state.questions = [];
+  state.codingQuestions = [];
+  state.activeAttemptId = null;
+  state.submittedAttemptSnapshot = null;
+  state.lastResult = null;
+  state.reviewData = null;
+  state.answers = {};
+  state.questionTimers = {};
+  state.isSubmitModalOpen = false;
+  state.isExitModalOpen = false;
+  setActiveSection("authSection");
+  switchAuthPanel("login");
+}
+
+async function initAssessmentModule() {
   populateCourseDropdown();
   bindPasswordToggles();
   bindEvents();
@@ -1294,55 +1796,41 @@ function initAssessmentModule() {
     onCodingSubmitted: () => {
       refreshStudentAttempts();
     },
+    onStateChange: () => {
+      updateFinalSubmitSummary();
+    },
     onFinishAssessment: () => {
-      if (!state.activeAttemptId) return;
-      const targetAttemptId = state.activeAttemptId;
-      const existing = state.attempts.find((a) => a.attemptId === targetAttemptId || a.id === targetAttemptId);
-      const course = getRegisteredCourse();
-      enterResultEvaluationPhase(
-        existing
-          ? { ...existing, attemptId: existing.attemptId || existing.id || targetAttemptId }
-          : {
-              attemptId: targetAttemptId,
-              courseTitle: course?.title || state.selectedCourseId,
-              level: state.selectedLevel,
-              assessmentFormat: "combined",
-              codingQuestionIds: state.codingQuestions.map((q) => q.id),
-              totalQuestions: state.questions.length,
-              answeredCount: Object.keys(state.answers).length,
-              durationSeconds: Math.max(1, Math.round((Date.now() - state.quizStartedEpochMs) / 1000)),
-              status: "submitted"
-            },
-        state.pendingAutoSubmitted
-      );
+      openSubmitConfirmation();
     }
   });
   setActiveSection("authLoadingSection");
 
+  await waitForStudentAuthReady();
+
   subscribeToAuthState(async (user) => {
-    if (state.isRegistering) {
-      // Wait for registration to finish writing profile to Firestore before hydrating dashboard
+    if (state.isRegistering || state.isLoggingIn) {
+      // Login / registration handlers explicitly hydrate the dashboard once ready
       return;
     }
 
+    const mySeq = ++state.authEventSeq;
     stopQuestionTimer();
     stopAttemptListener();
     state.codingController?.cleanup();
+
     if (user) {
-      await hydrateAuthenticatedDashboard(user);
+      try {
+        await hydrateAuthenticatedDashboard(user);
+      } catch (err) {
+        if (state.authEventSeq === mySeq) {
+          setActiveSection("dashboardSection");
+          showBanner($("dashboardNotice"), "warning", formatFirebaseError(err));
+        }
+      }
     } else {
-      state.user = null;
-      state.profile = null;
-      state.attempts = [];
-      state.questions = [];
-      state.codingQuestions = [];
-      state.activeAttemptId = null;
-      state.answers = {};
-      state.questionTimers = {};
-      state.isSubmitModalOpen = false;
-      state.isExitModalOpen = false;
-      setActiveSection("authSection");
-      switchAuthPanel("login");
+      if (state.authEventSeq === mySeq) {
+        resetUnauthenticatedState();
+      }
     }
   });
 }

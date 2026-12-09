@@ -4,6 +4,18 @@
  */
 
 const VALID_LEVELS = new Set(["basic", "intermediate", "advanced"]);
+export const MCQ_ONLY_COURSE_IDS = Object.freeze(
+  new Set(["ui-ux-design", "digital-marketing", "business-analytics"])
+);
+
+/**
+ * Returns true when a course ID runs strictly in MCQ-only assessment mode.
+ * @param {string | null | undefined} courseId
+ * @returns {boolean}
+ */
+export function isMcqOnlyCourse(courseId) {
+  return MCQ_ONLY_COURSE_IDS.has(String(courseId || "").trim().toLowerCase());
+}
 
 /**
  * Checks whether an attempt document has already been evaluated.
@@ -12,7 +24,7 @@ const VALID_LEVELS = new Set(["basic", "intermediate", "advanced"]);
  */
 export function isAlreadyEvaluated(attempt) {
   if (!attempt || typeof attempt !== "object") return false;
-  if (attempt.status === "evaluated") return true;
+  if (String(attempt.status || "").trim().toLowerCase() === "evaluated") return true;
   if (typeof attempt.score === "number") return true;
   if (attempt.evaluatedAt !== undefined && attempt.evaluatedAt !== null) return true;
   return false;
@@ -190,11 +202,6 @@ export function computeCombinedAttemptMetrics(mcqEval, codingQuestionIds = [], c
       assessmentFormat: "mcq",
       mcqScore,
       mcqMaxScore,
-      codingScore: 0,
-      codingMaxScore: 0,
-      codingPassedCases: 0,
-      codingTotalCases: 0,
-      codingSubmittedCount: 0,
       score: mcqScore,
       maxScore: mcqMaxScore,
       percentage: pct

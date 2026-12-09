@@ -2,7 +2,6 @@
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: Georgia;
         }
 
         :root {
@@ -20,12 +19,24 @@
             --shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
             --card-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
             --transition: all 0.3s ease;
+            --rn-font-sans: 'IBM Plex Sans', 'Noto Sans Tamil', -apple-system, BlinkMacSystemFont, sans-serif;
         }
 
+        html,
         body {
+            font-family: var(--rn-font-sans);
+            font-weight: 400;
             color: var(--text-black);
             background-color: var(--white);
             line-height: 1.6;
+        }
+
+        button,
+        input,
+        select,
+        textarea,
+        label {
+            font-family: var(--rn-font-sans);
         }
 
         /* Top Bar Styles */
@@ -143,7 +154,7 @@
         /* Active state styles */
         .nav-link.active {
             color: var(--primary-red);
-            font-weight: 600;
+            font-weight: 500;
         }
 
         .nav-link.active::after {
@@ -505,7 +516,7 @@
             font-size: 1.5rem;
             color: var(--primary-red);
             margin-bottom: 15px;
-            font-weight: 700;
+            font-weight: 400;
         }
 
         .section-title p {
@@ -938,7 +949,7 @@
             padding: 10px 20px;
             border-radius: 5px;
             text-decoration: none;
-            font-weight: 600;
+            font-weight: 500;
             transition: all 0.3s;
             border: 2px solid var(--primary-red);
         }

@@ -12,9 +12,12 @@
     content="https://rohil-nextgen-assessment-evaluator.rohil-nextgen.workers.dev/evaluate" />
   <link rel="icon" type="image/webp" href="./optimized-images/rohil_nextgen-removebg-preview.webp" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
-  <link rel="stylesheet" href="./style.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" />
+<link rel="stylesheet" href="./style.css" />
   <link rel="stylesheet" href="./components.css" />
-  <link rel="stylesheet" href="./assessment/assessment.css?v=20261208" />
+  <link rel="stylesheet" href="./assessment/assessment.css?v=20261209-review" />
   <script src="./components.js"></script>
 </head>
 
@@ -282,6 +285,7 @@
                   <th>Percentage</th>
                   <th>Evaluation Status</th>
                   <th>Assessment Date</th>
+                  <th>Review</th>
                 </tr>
               </thead>
               <tbody id="attemptsTableBody"></tbody>
@@ -349,13 +353,9 @@
         <div class="rn-coding-shell">
           <div class="rn-coding-topbar">
             <div class="rn-coding-topbar-left">
+              <span class="rn-pill rn-pill-accent">Section 2: Coding Questions</span>
               <div id="codingQuestionTabs" class="rn-coding-qtabs" role="tablist" aria-label="Coding Questions"></div>
-              <span id="codingProgressSummary" class="rn-coding-progress-pill">0 / 3 Coding Submitted</span>
-            </div>
-            <div class="rn-coding-topbar-actions">
-              <button type="button" id="codingFinishAssessmentBtn" class="rn-btn rn-btn-primary">
-                <i class="fas fa-flag-checkered" aria-hidden="true"></i> Submit Final Assessment
-              </button>
+              <span id="codingProgressSummary" class="rn-coding-progress-pill">0 / 3 Ready</span>
             </div>
           </div>
 
@@ -412,7 +412,7 @@
                     <i class="fas fa-play" aria-hidden="true"></i> Run Code
                   </button>
                   <button type="button" id="codingSubmitBtn" class="rn-btn rn-btn-primary">
-                    <i class="fas fa-paper-plane" aria-hidden="true"></i> Submit Code
+                    <i class="fas fa-bookmark" aria-hidden="true"></i> Save Response
                   </button>
                 </div>
               </div>
@@ -440,6 +440,26 @@
                 <div id="codingConsoleBody" class="rn-console-body"></div>
               </div>
             </div>
+          </div>
+        </div>
+
+        <!-- Final Combined Submission Bar (after Coding Questions section) -->
+        <div class="rn-card rn-final-submit-card">
+          <div id="finalSubmitErrorBanner" class="rn-alert rn-hidden" role="alert"></div>
+          <div id="finalSubmitRetryBar" class="rn-retry-bar rn-hidden" role="alert">
+            <span id="finalSubmitRetryText">Final submission could not be completed. Your MCQ and coding answers are preserved safely.</span>
+            <button type="button" id="codingRetrySubmitBtn" class="rn-btn rn-btn-primary">Retry Final Submission</button>
+          </div>
+          <div class="rn-final-submit-bar">
+            <div>
+              <h3 style="margin: 0 0 4px;">Final Assessment Submission</h3>
+              <p id="finalAssessmentSummary" class="rn-field-hint" style="margin: 0;">
+                Complete your MCQ and Coding responses above, then submit your entire assessment together.
+              </p>
+            </div>
+            <button type="button" id="codingFinishAssessmentBtn" class="rn-btn rn-btn-primary">
+              <i class="fas fa-flag-checkered" aria-hidden="true"></i> Submit Assessment
+            </button>
           </div>
         </div>
       </section>
@@ -476,9 +496,73 @@
             <button type="button" id="retryEvaluationBtn" class="rn-btn rn-btn-secondary rn-hidden">
               <i class="fas fa-rotate-right" aria-hidden="true"></i> Retry Evaluation
             </button>
-            <button type="button" id="backToDashboardBtn" class="rn-btn rn-btn-primary">
+            <button type="button" id="reviewAnswersBtn" class="rn-btn rn-btn-primary rn-hidden">
+              <i class="fas fa-magnifying-glass" aria-hidden="true"></i> Review Answers
+            </button>
+            <button type="button" id="backToDashboardBtn" class="rn-btn rn-btn-secondary">
               Return to Assessment Dashboard
             </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Read-Only Answer Review & Explanations Section -->
+      <section id="reviewSection" class="rn-hidden" aria-label="Assessment Answer Review">
+        <div class="rn-card rn-review-header-card">
+          <div class="rn-review-top">
+            <div>
+              <span class="rn-pill rn-pill-accent"><i class="fas fa-lock" aria-hidden="true"></i> Read-Only Review</span>
+              <h2 id="reviewHeading" style="margin: 8px 0 4px;">Assessment Answer Review</h2>
+              <p id="reviewAttemptMeta" class="rn-field-hint" style="margin: 0;"></p>
+            </div>
+            <div class="rn-review-top-actions">
+              <button type="button" id="backToResultsFromReviewBtn" class="rn-btn rn-btn-secondary">
+                <i class="fas fa-arrow-left" aria-hidden="true"></i> Back to Results
+              </button>
+            </div>
+          </div>
+
+          <div id="reviewFilterBar" class="rn-review-filters" role="group" aria-label="Filter reviewed questions">
+            <button type="button" class="rn-review-filter-btn active" data-review-filter="all">All (<span id="reviewCountAll">0</span>)</button>
+            <button type="button" class="rn-review-filter-btn" data-review-filter="correct">Correct (<span id="reviewCountCorrect">0</span>)</button>
+            <button type="button" class="rn-review-filter-btn" data-review-filter="incorrect">Incorrect (<span id="reviewCountIncorrect">0</span>)</button>
+            <button type="button" class="rn-review-filter-btn" data-review-filter="unanswered">Unanswered (<span id="reviewCountUnanswered">0</span>)</button>
+          </div>
+
+          <div class="rn-review-nav-wrap">
+            <div id="reviewQuestionNav" class="rn-review-qnav" aria-label="Jump to reviewed question"></div>
+            <div class="rn-review-step-btns">
+              <button type="button" id="reviewPrevBtn" class="rn-btn rn-btn-secondary rn-btn-sm">
+                <i class="fas fa-chevron-left" aria-hidden="true"></i> Previous
+              </button>
+              <button type="button" id="reviewNextBtn" class="rn-btn rn-btn-secondary rn-btn-sm">
+                Next <i class="fas fa-chevron-right" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="reviewLoadingBox" class="rn-card rn-auth-loading rn-hidden" aria-live="polite">
+          <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
+          <h3>Loading Verified Answer Review</h3>
+          <p>Retrieving official answer keys, explanations, and your submitted responses...</p>
+        </div>
+
+        <div id="reviewErrorBanner" class="rn-alert rn-hidden" role="alert"></div>
+
+        <div id="reviewContentWrap" class="rn-hidden">
+          <div id="reviewMcqSection" class="rn-review-group rn-hidden">
+            <h3 class="rn-review-section-title"><i class="fas fa-list-check" aria-hidden="true"></i> MCQ Answer Review</h3>
+            <div id="reviewMcqList" class="rn-review-list"></div>
+          </div>
+
+          <div id="reviewCodingSection" class="rn-review-group rn-hidden">
+            <h3 class="rn-review-section-title"><i class="fas fa-code" aria-hidden="true"></i> Coding Question Review &amp; Solutions</h3>
+            <div id="reviewCodingList" class="rn-review-list"></div>
+          </div>
+
+          <div id="reviewEmptyFilterBox" class="rn-card rn-hidden" style="text-align: center; padding: 28px;">
+            <p class="rn-field-hint" style="margin: 0;">No questions match the selected filter.</p>
           </div>
         </div>
       </section>
@@ -516,7 +600,7 @@
   <div id="rn-footer"></div>
   <script>RohilComponents.mountFooter();</script>
 
-  <script type="module" src="./assessment/assessment-app.js"></script>
+  <script type="module" src="./assessment/assessment-app.js?v=20261209-review"></script>
 </body>
 
 </html>

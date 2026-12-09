@@ -162,3 +162,25 @@ export async function submitCodingSolution(payload, idToken, options = {}) {
     timeoutMs: options.timeoutMs || 25_000
   });
 }
+
+export async function fetchAttemptReview(attemptId, idToken, options = {}) {
+  const cleanId = String(attemptId || "").trim();
+  if (!cleanId) {
+    const err = new Error("Missing attemptId for answer review.");
+    err.code = "INVALID_ATTEMPT_ID";
+    throw err;
+  }
+  const baseUrl = buildWorkerRouteUrl("/review", options.endpoint);
+  if (!baseUrl) {
+    const err = new Error("Assessment review service endpoint is not configured yet.");
+    err.code = "EVALUATOR_NOT_CONFIGURED";
+    throw err;
+  }
+  return callWorkerApi(`${baseUrl}?attemptId=${encodeURIComponent(cleanId)}`, {
+    method: "GET",
+    idToken,
+    body: null,
+    fetchFn: options.fetchFn,
+    timeoutMs: options.timeoutMs || DEFAULT_TIMEOUT_MS
+  });
+}
