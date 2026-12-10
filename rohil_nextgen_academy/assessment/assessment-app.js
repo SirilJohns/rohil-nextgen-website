@@ -875,12 +875,12 @@ async function finalizeAndSubmitAssessment(autoSubmitted = false) {
         questionIds: state.questions.map((q) => q.id),
         ...(hasCoding
           ? {
-              assessmentFormat: "combined",
-              codingQuestionIds: state.codingQuestions.map((q) => q.id)
-            }
+            assessmentFormat: "combined",
+            codingQuestionIds: state.codingQuestions.map((q) => q.id)
+          }
           : {
-              assessmentFormat: "mcq"
-            }),
+            assessmentFormat: "mcq"
+          }),
         durationSeconds: elapsedSeconds,
         startedAtIso: state.quizStartedAtIso
       });
@@ -1581,26 +1581,26 @@ function renderCodingReviewCardHtml(entry) {
 
   const sampleCasesHtml = Array.isArray(c.sampleResults) && c.sampleResults.length
     ? c.sampleResults
-        .map(
-          (sr) => `
+      .map(
+        (sr) => `
             <div style="padding: 8px 10px; border: 1px solid #e5e7eb; border-radius: 6px; margin-bottom: 6px; background: ${sr.passed ? "#ecfdf5" : "#fef2f2"};">
               <strong>Sample #${sr.testNumber}: ${sr.passed ? "Passed" : escapeHtml(sr.status || "Failed")}</strong>
               <div style="font-size:0.82rem;margin-top:4px;">Expected: <code>${escapeHtml(sr.expectedOutput || "")}</code> · Actual: <code>${escapeHtml(sr.actualOutput || "")}</code></div>
             </div>
           `
-        )
-        .join("")
+      )
+      .join("")
     : Array.isArray(c.sampleCases) && c.sampleCases.length
       ? c.sampleCases
-          .map(
-            (sc, i) => `
+        .map(
+          (sc, i) => `
               <div style="padding: 8px 10px; border: 1px solid #e5e7eb; border-radius: 6px; margin-bottom: 6px; background: #f9fafb;">
                 <strong>Sample #${i + 1}</strong>
                 <div style="font-size:0.82rem;margin-top:4px;">Input: <code>${escapeHtml(sc.input || "(empty)")}</code> · Expected Output: <code>${escapeHtml(sc.expectedOutput || "")}</code></div>
               </div>
             `
-          )
-          .join("")
+        )
+        .join("")
       : "";
 
   return `
