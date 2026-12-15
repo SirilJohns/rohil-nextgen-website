@@ -1001,8 +1001,10 @@
 
         /* Enhanced Footer */
         .tech-footer {
-            background: linear-gradient(rgba(97, 97, 97, 0.95), rgba(128, 112, 112, 0.98)),
+            background: linear-gradient(rgba(38, 38, 42, 0.95), rgba(52, 46, 48, 0.98)),
                 url('https://images.unsplash.com/photo-1550745165-9bc0b252726f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80');
+            background-size: cover;
+            background-position: center;
             color: var(--white);
             padding: 60px 0 20px;
         }
@@ -1037,7 +1039,7 @@
         .footer-column p {
             font-size: 1rem;
             margin-bottom: 20px;
-            color: rgba(255, 255, 255, 0.9);
+            color: rgba(255, 255, 255, 0.96);
         }
 
         .social-links {
@@ -1072,7 +1074,7 @@
         }
 
         .footer-links a {
-            color: rgba(255, 255, 255, 0.9);
+            color: rgba(255, 255, 255, 0.96);
             text-decoration: none;
             transition: var(--transition);
             display: flex;
@@ -1081,7 +1083,7 @@
         }
 
         .footer-links a:hover {
-            color: var(--primary-red);
+            color: #ffb3be;
             transform: translateX(5px);
         }
 
@@ -1106,7 +1108,7 @@
         }
 
         .footer-bottom p {
-            color: rgba(255, 255, 255, 0.8);
+            color: rgba(255, 255, 255, 0.96);
             margin: 0;
         }
 

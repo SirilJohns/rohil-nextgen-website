@@ -13,13 +13,14 @@
     return /^expert(?:[0-9]+|-[a-z0-9-]+)?\.html$/i.test(page);
   }
 
-  function linkHtml(href, label, isActive, extraClass) {
+  function linkHtml(href, label, isActive, extraClass, basePath) {
     var cls = (extraClass || "nav-link") + (isActive ? " active" : "");
     var aria = isActive ? ' aria-current="page"' : "";
-    return '<a href="' + href + '" class="' + cls + '"' + aria + ">" + label + "</a>";
+    return '<a href="' + (basePath || "") + href + '" class="' + cls + '"' + aria + ">" + label + "</a>";
   }
 
-  function buildNavbarHtml(currentPage) {
+  function buildNavbarHtml(currentPage, basePath) {
+    var prefix = basePath || "";
     var isHome = currentPage === "index.html";
     var isTechblog = currentPage === "techblog.html";
     var isCareer = currentPage === "career.html";
@@ -45,33 +46,33 @@
       '<nav class="navbar" data-rn-shared="navbar">' +
         '<div class="nav-container">' +
           '<div class="logo">' +
-            '<a href="index.html" class="logo-link" aria-label="Rohil NextGen Home">' +
-              '<img src="./optimized-images/rohil_nextgen-removebg-preview.webp" alt="Rohil NextGen Logo" width="120" height="60" loading="' + loadingAttr + '" decoding="async" />' +
+            '<a href="' + prefix + 'index.html" class="logo-link" aria-label="Rohil NextGen Home">' +
+              '<img src="' + prefix + 'optimized-images/rohil_nextgen-removebg-preview.webp" alt="Rohil NextGen Logo" width="120" height="60" loading="' + loadingAttr + '" decoding="async" />' +
             "</a>" +
           "</div>" +
           '<ul class="nav-menu" id="navMenu">' +
             '<li class="nav-item dropdown-parent">' +
-              '<a href="index.html" class="nav-link dropdown-toggle' + (isHomeSection ? " active" : "") + '"' + (isHome ? ' aria-current="page"' : "") + ' aria-haspopup="true" aria-expanded="false">Home <i class="fas fa-chevron-down"></i></a>' +
+              '<a href="' + prefix + 'index.html" class="nav-link dropdown-toggle' + (isHomeSection ? " active" : "") + '"' + (isHome ? ' aria-current="page"' : "") + ' aria-haspopup="true" aria-expanded="false">Home <i class="fas fa-chevron-down"></i></a>' +
               '<div class="dropdown">' +
-                linkHtml("techblog.html", "Techblog", isTechblog, "dropdown-item") +
-                linkHtml("career.html", "Careers", isCareer, "dropdown-item") +
+                linkHtml("techblog.html", "Techblog", isTechblog, "dropdown-item", prefix) +
+                linkHtml("career.html", "Careers", isCareer, "dropdown-item", prefix) +
               "</div>" +
             "</li>" +
-            '<li class="nav-item">' + linkHtml("assessment.html", "Assessment", isAssessment) + "</li>" +
-            '<li class="nav-item">' + linkHtml("browsecourse.html", "Browse Courses", isBrowse) + "</li>" +
-            '<li class="nav-item">' + linkHtml("expert.html", "Expert Courses", isExpert) + "</li>" +
+            '<li class="nav-item">' + linkHtml("assessment.html", "Assessment", isAssessment, "", prefix) + "</li>" +
+            '<li class="nav-item">' + linkHtml("browsecourse.html", "Browse Courses", isBrowse, "", prefix) + "</li>" +
+            '<li class="nav-item">' + linkHtml("expert.html", "Expert Courses", isExpert, "", prefix) + "</li>" +
             '<li class="nav-item dropdown-parent">' +
               '<a href="#" class="nav-link dropdown-toggle' + (isSupportSection ? " active" : "") + '" aria-haspopup="true" aria-expanded="false">Support <i class="fas fa-chevron-down"></i></a>' +
               '<div class="dropdown">' +
-                linkHtml("placement.html", "Placement Training", isPlacement, "dropdown-item") +
-                linkHtml("companies.html", "Tied-up Companies", isCompanies, "dropdown-item") +
-                linkHtml("colleges.html", "Tied-up Colleges", isColleges, "dropdown-item") +
-                linkHtml("placement-success.html", "Placement Success", isPlacementSuccess, "dropdown-item") +
+                linkHtml("placement.html", "Placement Training", isPlacement, "dropdown-item", prefix) +
+                linkHtml("companies.html", "Tied-up Companies", isCompanies, "dropdown-item", prefix) +
+                linkHtml("colleges.html", "Tied-up Colleges", isColleges, "dropdown-item", prefix) +
+                linkHtml("placement-success.html", "Placement Success", isPlacementSuccess, "dropdown-item", prefix) +
               "</div>" +
             "</li>" +
-            '<li class="nav-item">' + linkHtml("gallery.html", "Gallery", isGallery) + "</li>" +
-            '<li class="nav-item">' + linkHtml("testimonials.html", "Testimonials", isTestimonials) + "</li>" +
-            '<li class="nav-item">' + linkHtml("contact.html", "Contact", isContact) + "</li>" +
+            '<li class="nav-item">' + linkHtml("gallery.html", "Gallery", isGallery, "", prefix) + "</li>" +
+            '<li class="nav-item">' + linkHtml("testimonials.html", "Testimonials", isTestimonials, "", prefix) + "</li>" +
+            '<li class="nav-item">' + linkHtml("contact.html", "Contact", isContact, "", prefix) + "</li>" +
           "</ul>" +
           '<div class="hamburger" id="hamburgerBtn" aria-label="Toggle menu" role="button" tabindex="0">' +
             '<i class="fas fa-bars"></i>' +
@@ -81,7 +82,8 @@
     );
   }
 
-  function buildFooterHtml() {
+  function buildFooterHtml(basePath) {
+    var prefix = basePath || "";
     return (
       '<footer class="tech-footer" data-rn-shared="footer">' +
         '<div class="footer-content">' +
@@ -99,12 +101,12 @@
           '<div class="footer-column">' +
             "<h3>Quick Links</h3>" +
             '<ul class="footer-links">' +
-              '<li><a href="index.html"><i class="fas fa-chevron-right"></i> Home</a></li>' +
-              '<li><a href="browsecourse.html"><i class="fas fa-chevron-right"></i> Browse Courses</a></li>' +
-              '<li><a href="expert.html"><i class="fas fa-chevron-right"></i> Expert Courses</a></li>' +
-              '<li><a href="companies.html"><i class="fas fa-chevron-right"></i> Tied-up Companies</a></li>' +
-              '<li><a href="placement-success.html"><i class="fas fa-chevron-right"></i> Placements</a></li>' +
-              '<li><a href="contact.html"><i class="fas fa-chevron-right"></i> Contact</a></li>' +
+              '<li><a href="' + prefix + 'index.html"><i class="fas fa-chevron-right"></i> Home</a></li>' +
+              '<li><a href="' + prefix + 'browsecourse.html"><i class="fas fa-chevron-right"></i> Browse Courses</a></li>' +
+              '<li><a href="' + prefix + 'expert.html"><i class="fas fa-chevron-right"></i> Expert Courses</a></li>' +
+              '<li><a href="' + prefix + 'companies.html"><i class="fas fa-chevron-right"></i> Tied-up Companies</a></li>' +
+              '<li><a href="' + prefix + 'placement-success.html"><i class="fas fa-chevron-right"></i> Placements</a></li>' +
+              '<li><a href="' + prefix + 'contact.html"><i class="fas fa-chevron-right"></i> Contact</a></li>' +
             "</ul>" +
           "</div>" +
           '<div class="footer-column">' +
@@ -229,18 +231,18 @@
     }
   }
 
-  function mountNavbar(targetId) {
+  function mountNavbar(targetId, basePath) {
     var el = document.getElementById(targetId || "rn-navbar");
     if (!el) return;
-    el.outerHTML = buildNavbarHtml(getCurrentPage());
+    el.outerHTML = buildNavbarHtml(getCurrentPage(), basePath);
     var navEl = document.querySelector("nav.navbar[data-rn-shared='navbar']");
     bindNavbarEvents(navEl);
   }
 
-  function mountFooter(targetId) {
+  function mountFooter(targetId, basePath) {
     var el = document.getElementById(targetId || "rn-footer");
     if (!el) return;
-    el.outerHTML = buildFooterHtml();
+    el.outerHTML = buildFooterHtml(basePath);
   }
 
   window.RohilComponents = {

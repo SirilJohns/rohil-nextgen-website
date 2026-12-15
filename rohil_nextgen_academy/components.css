@@ -320,7 +320,7 @@ body {
 
 /* Common Footer (Home Page Reference) */
 .tech-footer {
-  background: linear-gradient(rgba(97, 97, 97, 0.95), rgba(128, 112, 112, 0.98)),
+  background: linear-gradient(rgba(38, 38, 42, 0.95), rgba(52, 46, 48, 0.98)),
     url("https://images.unsplash.com/photo-1550745165-9bc0b252726f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80");
   background-size: cover;
   background-position: center;
@@ -358,7 +358,7 @@ body {
 .footer-column p {
   font-size: 1rem;
   margin-bottom: 20px;
-  color: rgba(255, 255, 255, 0.9);
+  color: rgba(255, 255, 255, 0.96);
   line-height: 1.6;
 }
 
@@ -396,7 +396,7 @@ body {
 }
 
 .footer-links a {
-  color: rgba(255, 255, 255, 0.9);
+  color: rgba(255, 255, 255, 0.96);
   text-decoration: none;
   transition: var(--transition);
   display: flex;
@@ -405,7 +405,7 @@ body {
 }
 
 .footer-links a:hover {
-  color: var(--primary-red);
+  color: #ffb3be;
   transform: translateX(5px);
 }
 
@@ -430,7 +430,7 @@ body {
 }
 
 .footer-bottom p {
-  color: rgba(255, 255, 255, 0.8);
+  color: rgba(255, 255, 255, 0.96);
   margin: 0;
   font-size: 1rem;
 }
@@ -482,6 +482,13 @@ html body .section-title h1,
 html body .rn-assessment-hero h1 {
   font-weight: 300;
   letter-spacing: -0.015em;
+}
+
+html body .banner ~ .overview-section .section-title h1,
+html body .banner ~ .overview-section .overview-content .section-title h1,
+html body .jr-hero[class] h1,
+html body .jr-hero h1#jrHeroHeading {
+  font-weight: 600;
 }
 
 html body h2,

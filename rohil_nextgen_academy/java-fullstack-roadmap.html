@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <script src="/gtm.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Java Full Stack Development Roadmap - Rohil NextGen, Virudhunagar</title>
+  <meta name="description"
+    content="Explore the interactive 8-stage Java Full Stack Development Roadmap at Rohil NextGen: Programming Fundamentals, Web Fundamentals, Core Java, MySQL, Advanced Java, Hibernate &amp; JPA, Spring Boot, and Projects &amp; Career Preparation." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://www.rohilnextgen.com/java-fullstack-roadmap.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Java Full Stack Development Roadmap - Rohil NextGen" />
+  <meta property="og:description"
+    content="Your complete journey from programming beginner to Full Stack Java Developer across 8 interactive learning stages." />
+  <meta property="og:url" content="https://www.rohilnextgen.com/java-fullstack-roadmap.html" />
+  <meta property="og:image" content="https://www.rohilnextgen.com/optimized-images/learning.webp" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Java Full Stack Development Roadmap - Rohil NextGen" />
+  <meta name="twitter:description"
+    content="Your complete journey from programming beginner to Full Stack Java Developer across 8 interactive learning stages." />
+  <meta name="twitter:image" content="https://www.rohilnextgen.com/optimized-images/learning.webp" />
+
+  <link rel="icon" type="image/webp" href="./optimized-images/rohil_nextgen-removebg-preview.webp" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="./components.css" />
+  <link rel="stylesheet" href="./java-roadmap.css" />
+  <script src="./components.js"></script>
+</head>
+
+<body>
+  <!-- Top Bar -->
+  <div class="top-bar">
+    <div class="top-bar-container">
+      <div class="contact-info">
+        <div>
+          <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
+          <span>Virudhunagar</span>
+        </div>
+        <div>
+          <i class="fas fa-envelope" aria-hidden="true"></i>
+          <span>admin@rohiltechnologies.com</span>
+        </div>
+        <div>
+          <i class="fas fa-phone" aria-hidden="true"></i>
+          <span>+91 97518 67879</span>
+        </div>
+      </div>
+      <div class="social-icons">
+        <a href="https://www.facebook.com/profile.php?id=61574571321905" aria-label="Facebook">
+          <i class="fab fa-facebook-f" aria-hidden="true"></i>
+        </a>
+        <a href="https://www.instagram.com/rohil_nextgen/" aria-label="Instagram">
+          <i class="fab fa-instagram" aria-hidden="true"></i>
+        </a>
+        <a href="https://youtube.com/@rohiltechdigitalteam?si=ziFJIu4UCkfetVE1" aria-label="YouTube">
+          <i class="fab fa-youtube" aria-hidden="true"></i>
+        </a>
+        <a href="https://www.linkedin.com/in/sofia-deepanraj-37740a3b3/" aria-label="LinkedIn" target="_blank"
+          rel="noopener">
+          <i class="fab fa-linkedin-in" aria-hidden="true"></i>
+        </a>
+        <a href="https://x.com/RNextgen86200" aria-label="Twitter" target="_blank" rel="noopener">
+          <i class="fab fa-x-twitter" aria-hidden="true"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="mobile-overlay" id="mobileOverlay"></div>
+
+  <!-- Navigation -->
+  <div id="rn-navbar"></div>
+  <script>RohilComponents.mountNavbar();</script>
+
+  <main id="mainContent">
+    <!-- Roadmap Header -->
+    <section class="jr-hero" aria-labelledby="jrHeroHeading">
+      <div class="jr-container">
+        <div class="jr-hero-top">
+          <a href="roadmap.html" class="jr-back-link">
+            <i class="fas fa-arrow-left" aria-hidden="true"></i>
+            Back to All Roadmaps
+          </a>
+        </div>
+        <div class="jr-hero-inner">
+          <span class="jr-hero-badge">
+            <i class="fa-brands fa-java" aria-hidden="true"></i>
+            Interactive Learning Path
+          </span>
+          <h1 id="jrHeroHeading">Java Full Stack Development Roadmap</h1>
+          <p class="jr-hero-subtitle">
+            Your Complete Journey from Programming Beginner to Full Stack Java Developer.
+          </p>
+          <div class="jr-hero-highlights">
+            <span class="jr-highlight-chip">
+              <i class="fas fa-signal" aria-hidden="true"></i>
+              Beginner to Advanced
+            </span>
+            <span class="jr-highlight-chip">
+              <i class="fas fa-route" aria-hidden="true"></i>
+              8 Learning Stages
+            </span>
+            <span class="jr-highlight-chip">
+              <i class="fas fa-layer-group" aria-hidden="true"></i>
+              Technology Stack
+            </span>
+            <span class="jr-highlight-chip">
+              <i class="fas fa-briefcase" aria-hidden="true"></i>
+              Career Preparation
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Stage Selector -->
+    <section class="jr-stage-nav-wrap" aria-label="Jump to learning stage">
+      <div class="jr-container">
+        <p class="jr-stage-nav-label">Click any milestone along the road or pick a stage below to inspect its learning topics and subtopics.</p>
+        <div class="jr-stage-nav" id="jrStageNav"></div>
+        <div class="jr-walk-toolbar">
+          <span class="jr-walk-status" id="jrWalkStatus" aria-live="polite">
+            <i class="fas fa-arrows-up-down" aria-hidden="true"></i>
+            <span>Scroll down to walk along the Java roadmap</span>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Winding Curved Road Journey -->
+    <section class="jr-journey-section" aria-label="Java Full Stack Development 8-Stage Road Map">
+      <div class="jr-container">
+        <div class="jr-road-canvas" id="jrRoadCanvas">
+          <!-- Start & Finish Badges -->
+          <div class="jr-endpoint jr-endpoint-start">
+            <i class="fas fa-play" aria-hidden="true"></i>
+            <span>Start: Beginner</span>
+          </div>
+          <div class="jr-endpoint jr-endpoint-end" id="jrGoalEndpoint">
+            <i class="fas fa-flag-checkered" aria-hidden="true"></i>
+            <span>Goal: Career Ready</span>
+          </div>
+
+          <!-- Sticky Viewport Layer for 2D Walking Character -->
+          <div class="jr-walker-sticky-layer" id="jrWalkerLayer" aria-hidden="true">
+            <div class="jr-walker is-facing-right" id="jrWalker">
+              <div class="jr-walker-callout" id="jrWalkerCallout">Career Ready!</div>
+              <div class="jr-walker-sparkles">
+                <span class="jr-sparkle jr-sp-1"><i class="fas fa-star"></i></span>
+                <span class="jr-sparkle jr-sp-2"><i class="fas fa-star"></i></span>
+                <span class="jr-sparkle jr-sp-3"><i class="fas fa-star"></i></span>
+              </div>
+              <svg class="jr-walker-svg" viewBox="0 0 64 84" width="52" height="68" focusable="false">
+                <!-- Ground shadow -->
+                <ellipse class="jr-walker-shadow" cx="32" cy="79" rx="14" ry="4" fill="rgba(0, 0, 0, 0.28)" />
+                <g class="jr-walker-body">
+                  <!-- Back Arm -->
+                  <g class="jr-arm jr-arm-back">
+                    <path d="M30 33 L23 48" stroke="#A50D28" stroke-width="5.5" stroke-linecap="round" />
+                    <circle cx="22.5" cy="49.5" r="2.8" fill="#F1C29B" />
+                  </g>
+                  <!-- Back Leg -->
+                  <g class="jr-leg jr-leg-back">
+                    <path d="M30 51 L26 71" stroke="#181818" stroke-width="6.5" stroke-linecap="round" />
+                    <path d="M24 72.5 L31 72.5" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" />
+                    <path d="M24 74.5 L31.5 74.5" stroke="#D01031" stroke-width="2" stroke-linecap="round" />
+                  </g>
+                  <!-- Student Backpack -->
+                  <rect class="jr-backpack" x="18" y="29" width="10" height="19" rx="4" fill="#A50D28"
+                    stroke="#FFFFFF" stroke-width="1.2" />
+                  <path d="M20 35 H26" stroke="#FCECEF" stroke-width="1.4" stroke-linecap="round" />
+                  <!-- Torso Jacket -->
+                  <rect x="25" y="29" width="14" height="23" rx="6.5" fill="#D01031" stroke="#FFFFFF" stroke-width="1.2" />
+                  <path d="M29 30 L32 35 L35 30" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"
+                    stroke-linejoin="round" />
+                  <!-- Neck & Head -->
+                  <rect x="30" y="24.5" width="4.5" height="5" rx="2" fill="#E5B188" />
+                  <circle cx="33" cy="17.5" r="8.8" fill="#F1C29B" />
+                  <!-- Hair -->
+                  <path d="M24.2 16.5 C24.2 10.5, 29.5 7.5, 35.5 8.8 C39.8 9.8, 42 13, 41.8 15.6 C38 13.8, 30.5 13.8, 27 16.2 Z"
+                    fill="#222222" />
+                  <!-- Eye & Friendly Smile -->
+                  <circle cx="36.8" cy="17.5" r="1.25" fill="#222222" />
+                  <path d="M34.5 21.4 Q36.6 22.8 38.4 21.3" fill="none" stroke="#7C3F2C" stroke-width="1.2"
+                    stroke-linecap="round" />
+                  <!-- Front Leg -->
+                  <g class="jr-leg jr-leg-front">
+                    <path d="M34 51 L38 71" stroke="#2B2B2B" stroke-width="6.8" stroke-linecap="round" />
+                    <path d="M36 72.5 L44 72.5" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" />
+                    <path d="M36 74.5 L44.5 74.5" stroke="#D01031" stroke-width="2" stroke-linecap="round" />
+                  </g>
+                  <!-- Front Arm -->
+                  <g class="jr-arm jr-arm-front">
+                    <path d="M34 33 L41 47.5" stroke="#D01031" stroke-width="5.8" stroke-linecap="round" />
+                    <circle cx="41.5" cy="49" r="2.9" fill="#F1C29B" />
+                  </g>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Desktop Curved S-Road SVG -->
+          <svg class="jr-road-svg-desktop" viewBox="0 0 1100 1760" preserveAspectRatio="none" aria-hidden="true">
+            <path class="jr-road-shadow" id="jrRoadShadow"
+              d="M 550 55 C 550 105, 400 95, 400 175 C 400 280, 700 280, 700 385 C 700 490, 400 490, 400 595 C 400 700, 700 700, 700 805 C 700 910, 400 910, 400 1015 C 400 1120, 700 1120, 700 1225 C 700 1330, 400 1330, 400 1435 C 400 1540, 700 1530, 700 1615 C 700 1685, 550 1665, 550 1715" />
+            <path class="jr-road-asphalt" id="jrRoadAsphalt"
+              d="M 550 55 C 550 105, 400 95, 400 175 C 400 280, 700 280, 700 385 C 700 490, 400 490, 400 595 C 400 700, 700 700, 700 805 C 700 910, 400 910, 400 1015 C 400 1120, 700 1120, 700 1225 C 700 1330, 400 1330, 400 1435 C 400 1540, 700 1530, 700 1615 C 700 1685, 550 1665, 550 1715" />
+            <path class="jr-road-center" id="jrRoadCenterLine"
+              d="M 550 55 C 550 105, 400 95, 400 175 C 400 280, 700 280, 700 385 C 700 490, 400 490, 400 595 C 400 700, 700 700, 700 805 C 700 910, 400 910, 400 1015 C 400 1120, 700 1120, 700 1225 C 700 1330, 400 1330, 400 1435 C 400 1540, 700 1530, 700 1615 C 700 1685, 550 1665, 550 1715" />
+
+            <!-- Subtle Animated Travelers Moving Between Milestones -->
+            <g class="jr-traveler-group" id="jrTravelers">
+              <circle r="7" fill="#D01031" stroke="#FFFFFF" stroke-width="2.5">
+                <animateMotion dur="16s" repeatCount="indefinite"
+                  path="M 550 55 C 550 105, 400 95, 400 175 C 400 280, 700 280, 700 385 C 700 490, 400 490, 400 595 C 400 700, 700 700, 700 805 C 700 910, 400 910, 400 1015 C 400 1120, 700 1120, 700 1225 C 700 1330, 400 1330, 400 1435 C 400 1540, 700 1530, 700 1615 C 700 1685, 550 1665, 550 1715" />
+              </circle>
+              <circle r="5.5" fill="#FFFFFF" stroke="#D01031" stroke-width="2">
+                <animateMotion dur="16s" begin="8s" repeatCount="indefinite"
+                  path="M 550 55 C 550 105, 400 95, 400 175 C 400 280, 700 280, 700 385 C 700 490, 400 490, 400 595 C 400 700, 700 700, 700 805 C 700 910, 400 910, 400 1015 C 400 1120, 700 1120, 700 1225 C 700 1330, 400 1330, 400 1435 C 400 1540, 700 1530, 700 1615 C 700 1685, 550 1665, 550 1715" />
+              </circle>
+            </g>
+          </svg>
+
+          <!-- Mobile Curved Wave Left-Rail Road SVG -->
+          <svg class="jr-road-svg-mobile" viewBox="0 0 64 1200" preserveAspectRatio="none" aria-hidden="true">
+            <path class="jr-road-asphalt" id="jrMobileRoadFill" stroke-width="28"
+              d="M 32 0 C 48 90, 16 150, 32 225 C 48 300, 16 375, 32 450 C 48 525, 16 600, 32 675 C 48 750, 16 825, 32 900 C 48 975, 16 1050, 32 1125 C 42 1165, 32 1185, 32 1200" />
+            <path class="jr-road-center" id="jrMobileCenterLine" stroke-width="2.5"
+              d="M 32 0 C 48 90, 16 150, 32 225 C 48 300, 16 375, 32 450 C 48 525, 16 600, 32 675 C 48 750, 16 825, 32 900 C 48 975, 16 1050, 32 1125 C 42 1165, 32 1185, 32 1200" />
+          </svg>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Interactive Milestone Inspector Modal -->
+  <div class="jr-modal-backdrop" id="jrModalBackdrop" aria-hidden="true">
+    <div class="jr-modal" role="dialog" aria-modal="true" aria-labelledby="jrModalTitle">
+      <div class="jr-modal-head">
+        <button type="button" class="jr-modal-close" id="jrModalClose" aria-label="Close stage details">
+          <i class="fas fa-times" aria-hidden="true"></i>
+        </button>
+
+        <div class="jr-modal-title-row">
+          <span class="jr-modal-icon" id="jrModalIcon" aria-hidden="true"></span>
+          <div>
+            <div class="jr-modal-badges">
+              <span class="jr-modal-stage-badge" id="jrModalBadge"></span>
+              <span class="jr-modal-phase-badge" id="jrModalPhase"></span>
+            </div>
+            <h2 class="jr-modal-title" id="jrModalTitle"></h2>
+          </div>
+        </div>
+
+        <p class="jr-modal-desc" id="jrModalDesc"></p>
+
+        <div class="jr-modal-meta-bar">
+          <div class="jr-modal-stats">
+            <span>
+              <i class="fas fa-layer-group" aria-hidden="true"></i>
+              <strong>Stage Level:</strong>
+              <span id="jrModalStageFocus"></span>
+            </span>
+            <span>
+              <i class="fas fa-list-check" aria-hidden="true"></i>
+              <span id="jrModalTopicCount"></span>
+            </span>
+          </div>
+          <div class="jr-modal-tech-list" id="jrModalTechList"></div>
+        </div>
+      </div>
+
+      <div class="jr-modal-body">
+        <div class="jr-topics-toolbar">
+          <h3 class="jr-topics-heading">Stage Topics &amp; Subtopics</h3>
+          <button type="button" class="jr-expand-btn" id="jrExpandAllBtn" data-state="collapsed">
+            Expand All Topics
+          </button>
+        </div>
+        <div class="jr-topics-list" id="jrTopicsList"></div>
+      </div>
+
+      <div class="jr-modal-footer">
+        <button type="button" class="jr-modal-nav-btn" id="jrModalPrev">
+          <i class="fas fa-arrow-left" aria-hidden="true"></i>
+          Previous Stage
+        </button>
+        <button type="button" class="jr-modal-nav-btn jr-btn-primary" id="jrModalNext">
+          Next Stage
+          <i class="fas fa-arrow-right" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div id="rn-footer"></div>
+  <script>RohilComponents.mountFooter();</script>
+
+  <script src="./java-roadmap.js" defer></script>
+</body>
+
+</html>

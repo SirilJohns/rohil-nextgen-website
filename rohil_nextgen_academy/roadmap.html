@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <script src="/gtm.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search || "");
+      var target = params.get("course") || params.get("id") || params.get("slug");
+      if (target) {
+        var cleanMode = window.location.protocol !== "file:" && !/\.html?$/i.test(window.location.pathname || "");
+        var destFile = cleanMode ? "/roadmap/roadmap" : "/roadmap/roadmap.html";
+        var destPath = (window.location.pathname || "").replace(/\/roadmap(?:\.html)?\/?$/i, destFile);
+        if (!/\/roadmap\/roadmap(?:\.html)?$/i.test(destPath)) {
+          destPath = cleanMode ? "roadmap/roadmap" : "roadmap/roadmap.html";
+        }
+        window.location.replace(destPath + window.location.search + window.location.hash);
+      }
+    })();
+  </script>
+  <title>Explore Course Roadmaps - Rohil NextGen, Virudhunagar</title>
+  <meta name="description"
+    content="Explore structured career roadmaps across 20 popular technology courses at Rohil NextGen, Virudhunagar including Full Stack Development, AI, Data Science, Cloud, DevOps, Design, and Cyber Security." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://www.rohilnextgen.com/roadmap.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Explore Course Roadmaps - Rohil NextGen, Virudhunagar" />
+  <meta property="og:description"
+    content="Choose your career path and discover the skills you need to master across 20 popular technology courses at Rohil NextGen." />
+  <meta property="og:url" content="https://www.rohilnextgen.com/roadmap.html" />
+  <meta property="og:image" content="https://www.rohilnextgen.com/optimized-images/learning.webp" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Explore Course Roadmaps - Rohil NextGen, Virudhunagar" />
+  <meta name="twitter:description"
+    content="Choose your career path and discover the skills you need to master across 20 popular technology courses at Rohil NextGen." />
+  <meta name="twitter:image" content="https://www.rohilnextgen.com/optimized-images/learning.webp" />
+
+  <link rel="icon" type="image/webp" href="./optimized-images/rohil_nextgen-removebg-preview.webp" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="./components.css" />
+  <link rel="stylesheet" href="./roadmap.css?v=3" />
+  <script src="./components.js"></script>
+</head>
+
+<body>
+  <!-- Top Bar -->
+  <div class="top-bar">
+    <div class="top-bar-container">
+      <div class="contact-info">
+        <div>
+          <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
+          <span>Virudhunagar</span>
+        </div>
+        <div>
+          <i class="fas fa-envelope" aria-hidden="true"></i>
+          <span>admin@rohiltechnologies.com</span>
+        </div>
+        <div>
+          <i class="fas fa-phone" aria-hidden="true"></i>
+          <span>+91 97518 67879</span>
+        </div>
+      </div>
+      <div class="social-icons">
+        <a href="https://www.facebook.com/profile.php?id=61574571321905" aria-label="Facebook">
+          <i class="fab fa-facebook-f" aria-hidden="true"></i>
+        </a>
+        <a href="https://www.instagram.com/rohil_nextgen/" aria-label="Instagram">
+          <i class="fab fa-instagram" aria-hidden="true"></i>
+        </a>
+        <a href="https://youtube.com/@rohiltechdigitalteam?si=ziFJIu4UCkfetVE1" aria-label="YouTube">
+          <i class="fab fa-youtube" aria-hidden="true"></i>
+        </a>
+        <a href="https://www.linkedin.com/in/sofia-deepanraj-37740a3b3/" aria-label="LinkedIn" target="_blank"
+          rel="noopener">
+          <i class="fab fa-linkedin-in" aria-hidden="true"></i>
+        </a>
+        <a href="https://x.com/RNextgen86200" aria-label="Twitter" target="_blank" rel="noopener">
+          <i class="fab fa-x-twitter" aria-hidden="true"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="mobile-overlay" id="mobileOverlay"></div>
+
+  <!-- Navigation -->
+  <div id="rn-navbar"></div>
+  <script>RohilComponents.mountNavbar();</script>
+
+  <main id="mainContent">
+    <!-- Hero Section -->
+    <section class="roadmap-hero" aria-labelledby="roadmapHeroTitle">
+      <img
+        src="./banner images/explore_learning.png"
+        alt=""
+        class="roadmap-hero-bg-img"
+        width="2172"
+        height="724"
+        loading="eager"
+        decoding="async"
+        fetchpriority="high"
+        aria-hidden="true"
+      />
+      <div class="roadmap-hero-overlay" aria-hidden="true"></div>
+      <div class="roadmap-container">
+        <div class="roadmap-hero-inner">
+          <span class="roadmap-hero-badge">
+            <i class="fas fa-route" aria-hidden="true"></i>
+            Career Learning Roadmaps
+          </span>
+          <h1 id="roadmapHeroTitle">Explore Your Learning Journey</h1>
+          <p class="roadmap-hero-subtitle">
+            Choose your career path and discover the skills you need to master.
+          </p>
+          <div class="roadmap-hero-highlights">
+            <span class="roadmap-highlight-chip">
+              <i class="fas fa-graduation-cap" aria-hidden="true"></i>
+              20 Popular Career Tracks
+            </span>
+            <span class="roadmap-highlight-chip">
+              <i class="fas fa-compass" aria-hidden="true"></i>
+              Industry-Aligned Skill Paths
+            </span>
+            <span class="roadmap-highlight-chip">
+              <i class="fas fa-layer-group" aria-hidden="true"></i>
+              6 Core Technology Domains
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Search & Category Filter Controls -->
+    <section class="roadmap-controls-section" aria-label="Filter and search courses">
+      <div class="roadmap-container">
+        <div class="roadmap-controls-panel">
+          <div class="roadmap-search-row">
+            <div class="roadmap-search-box">
+              <label for="roadmapSearch" class="sr-only">Search courses by name</label>
+              <i class="fas fa-search roadmap-search-icon" aria-hidden="true"></i>
+              <input type="search" id="roadmapSearch" class="roadmap-search-input"
+                placeholder="Search courses by name (e.g., Java, Python, AI, DevOps)..." autocomplete="off" />
+              <button type="button" id="roadmapClearSearch" class="roadmap-clear-btn" aria-label="Clear search">
+                <i class="fas fa-times" aria-hidden="true"></i>
+              </button>
+            </div>
+            <div class="roadmap-results-meta" id="roadmapResultCount" aria-live="polite">
+              Showing 20 of 20 courses
+            </div>
+          </div>
+
+          <div class="roadmap-filter-bar" id="roadmapFilterBar" role="group" aria-label="Course categories"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Course Cards Grid -->
+    <section class="roadmap-courses-section" aria-label="Popular technology courses">
+      <div class="roadmap-container">
+        <div class="roadmap-grid" id="roadmapGrid"></div>
+
+        <div class="roadmap-empty-state" id="roadmapEmptyState" role="status" aria-live="polite">
+          <div class="roadmap-empty-icon" aria-hidden="true">
+            <i class="fas fa-search"></i>
+          </div>
+          <h2>No Matching Courses Found</h2>
+          <p>Try searching with a different keyword or switching back to all categories.</p>
+          <button type="button" id="roadmapResetBtn" class="roadmap-reset-btn">
+            <i class="fas fa-rotate-left" aria-hidden="true"></i>
+            Show All Courses
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Phase-1 Roadmap Preview Modal -->
+  <div class="roadmap-modal-backdrop" id="roadmapModalBackdrop" aria-hidden="true">
+    <div class="roadmap-modal" role="dialog" aria-modal="true" aria-labelledby="roadmapModalTitle">
+      <button type="button" class="roadmap-modal-close" id="roadmapModalClose" aria-label="Close modal">
+        <i class="fas fa-times" aria-hidden="true"></i>
+      </button>
+      <div class="roadmap-modal-header">
+        <span class="roadmap-modal-icon" id="roadmapModalIcon" aria-hidden="true"></span>
+        <div>
+          <span class="roadmap-modal-category" id="roadmapModalCategory"></span>
+          <h2 class="roadmap-modal-title" id="roadmapModalTitle"></h2>
+        </div>
+      </div>
+      <p class="roadmap-modal-desc" id="roadmapModalDesc"></p>
+      <div class="roadmap-modal-note">
+        <i class="fas fa-circle-info" aria-hidden="true"></i>
+        <span id="roadmapModalNoteText"></span>
+      </div>
+      <div class="roadmap-modal-actions">
+        <a href="browsecourse.html" class="roadmap-modal-secondary">Browse Courses</a>
+        <button type="button" class="roadmap-modal-primary" id="roadmapModalOk">Got It</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div id="rn-footer"></div>
+  <script>RohilComponents.mountFooter();</script>
+
+  <script src="./roadmap-courses.js?v=5" defer></script>
+  <script src="./roadmap-app.js?v=5" defer></script>
+</body>
+
+</html>
