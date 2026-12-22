@@ -7,7 +7,7 @@
     "title": "Java Full Stack Development Roadmap",
     "subtitle": "Your Complete Journey from Programming Beginner to Full Stack Java Developer.",
     "heroIcon": "fa-brands fa-java",
-    "bannerImage": "banner images/java programming.png",
+    "bannerImage": "banner images/java programming.webp",
     "bannerAlt": "Java Full Stack Development Roadmap banner showing Java emblem and code architecture",
     "bannerPosition": "center center",
     "highlights": [

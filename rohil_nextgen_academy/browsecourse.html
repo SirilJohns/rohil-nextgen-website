@@ -109,7 +109,7 @@
     .banner {
       background-image:
         linear-gradient(rgba(0, 0, 0, 0.7), rgba(36, 36, 36, 0.7)),
-        url("./New folder/browse_courses.png");
+        url("./New folder/browse_courses.webp");
       background-size: cover;
       background-position: center;
       color: var(--white);
@@ -1291,7 +1291,7 @@
     .courses-grid {
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
-      grid-auto-rows: 1fr;
+      grid-auto-rows: auto;
       gap: 18px;
       align-items: stretch;
     }
@@ -1357,20 +1357,21 @@
     }
 
     .course-content {
-      padding: 12px 12px 14px;
+      padding: 10px 11px;
       display: flex;
       flex-direction: column;
       flex: 1 1 auto;
+      gap: 5px;
     }
 
     .courses-grid .course-title {
       font-family: var(--rn-font-sans, 'IBM Plex Sans', 'Noto Sans Tamil', sans-serif);
       font-size: 0.94rem;
       font-weight: 700;
-      line-height: 1.32;
-      margin: 0 0 7px 0;
+      line-height: 1.25;
+      margin: 0;
       color: #222222;
-      min-height: 2.64em;
+      min-height: 0;
       text-align: left;
       word-wrap: break-word;
     }
@@ -1378,9 +1379,10 @@
     .course-description {
       font-family: var(--rn-font-sans, 'IBM Plex Sans', 'Noto Sans Tamil', sans-serif);
       font-size: 0.75rem;
-      line-height: 1.38;
+      line-height: 1.32;
       color: #555555;
-      margin: 0 0 13px 0;
+      margin: 0;
+      min-height: 0;
       flex: 0 0 auto;
     }
 
@@ -1389,6 +1391,7 @@
       grid-template-columns: 1fr 1fr;
       gap: 8px;
       margin-top: auto;
+      padding-top: 4px;
       width: 100%;
     }
 
@@ -1398,8 +1401,8 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-height: 36px;
-      padding: 7px 6px;
+      min-height: 33px;
+      padding: 6px 5px;
       border-radius: 5px;
       font-size: 0.78rem;
       font-weight: 600;
@@ -1607,7 +1610,7 @@
       <div class="search-container">
         <div class="search-box">
           <input type="text" class="search-input" id="searchInput"
-            placeholder="Search across all 11 categories and courses..." />
+            placeholder="Search across all 12 categories and courses..." />
         </div>
         <button class="search-btn" id="searchBtn">
           <i class="fas fa-search"></i> Search
@@ -1623,7 +1626,7 @@
   <section class="courses-section" id="courses">
     <div class="container">
       <div id="coursesCatalog">
-        <!-- 11 approved course categories will be dynamically loaded here -->
+        <!-- 12 approved course categories will be dynamically loaded here -->
       </div>
 
       <div class="no-results" id="noResults">
@@ -1748,7 +1751,7 @@
     <div class="chat-container" id="chatContainer">
       <div class="chat-header">
         <div>
-          <img src="./optimized-images/rohil_nextgen-removebg-preview.webp" alt="Chatbot" class="chatbot-image"
+          <img src="./optimized-images/rohil_nextgen-removebg-preview.webp" alt="Rohil NextGen Course Assistant Chatbot" class="chatbot-image"
             style="width: 50px; height: 50px" loading="lazy" decoding="async" width="225" height="225"/>
           <h3>Course Information</h3>
           <div class="chat-status">
@@ -2040,7 +2043,10 @@
         filteredCourses = filteredCourses.filter(
           (course) =>
             course.title.toLowerCase().includes(searchTerm) ||
-            course.description.toLowerCase().includes(searchTerm),
+            course.description.toLowerCase().includes(searchTerm) ||
+            (Array.isArray(course.topics) &&
+              course.topics.some((t) => t.toLowerCase().includes(searchTerm))) ||
+            (course.keywords && course.keywords.toLowerCase().includes(searchTerm)),
         );
       }
 

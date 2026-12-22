@@ -221,6 +221,11 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://www.rohilnextgen.com/ai-video-generation.html</loc>
+    <lastmod>2026-12-18</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://www.rohilnextgen.com/ai-voice-assistant-development.html</loc>
     <lastmod>2026-12-03</lastmod>
     <priority>0.8</priority>
@@ -861,6 +866,11 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://www.rohilnextgen.com/expert-ai-video-generation.html</loc>
+    <lastmod>2026-12-18</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://www.rohilnextgen.com/expert-ai-voice-assistant-development.html</loc>
     <lastmod>2026-12-02</lastmod>
     <priority>0.8</priority>
@@ -1028,6 +1038,11 @@
   <url>
     <loc>https://www.rohilnextgen.com/expert-category-full-stack.html</loc>
     <lastmod>2026-12-03</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.rohilnextgen.com/expert-category-game-development.html</loc>
+    <lastmod>2026-12-22</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
@@ -3018,6 +3033,41 @@
   <url>
     <loc>https://www.rohilnextgen.com/workflow-automation.html</loc>
     <lastmod>2026-12-02</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.rohilnextgen.com/expert-unity-game-development.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.rohilnextgen.com/expert-unreal-engine-development.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.rohilnextgen.com/expert-2d-game-development.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.rohilnextgen.com/expert-3d-game-development.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.rohilnextgen.com/expert-mobile-game-development.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.rohilnextgen.com/expert-game-art-and-animation.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.rohilnextgen.com/expert-ai-in-game-development.html</loc>
+    <lastmod>2026-12-22</lastmod>
     <priority>0.8</priority>
   </url>
 </urlset>

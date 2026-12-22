@@ -7,7 +7,7 @@
     "title": "Generative AI Roadmap",
     "subtitle": "Build Production LLM Apps Using Prompt Engineering, RAG, Vector Databases, LangChain, LangGraph, and Agents.",
     "heroIcon": "fa-solid fa-wand-magic-sparkles",
-    "bannerImage": "New folder/AI.png",
+    "bannerImage": "New folder/AI.webp",
     "bannerAlt": "Generative AI Roadmap banner displaying AI agent orchestration and smart tool workflows",
     "bannerPosition": "center center",
     "highlights": [

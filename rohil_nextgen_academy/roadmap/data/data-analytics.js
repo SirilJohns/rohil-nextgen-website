@@ -7,7 +7,7 @@
     "title": "Data Analytics Roadmap",
     "subtitle": "Turn Raw Business Data into Clear Insights Using Excel, SQL, Statistics, Python, Power BI, and Tableau.",
     "heroIcon": "fa-solid fa-chart-line",
-    "bannerImage": "New folder/data_analysis.png",
+    "bannerImage": "New folder/data_analysis.webp",
     "bannerAlt": "Data Analytics Roadmap banner showing analytics workflows and data visualization streams",
     "bannerPosition": "center center",
     "highlights": [

@@ -763,6 +763,7 @@ label {
 }
 
 @media (max-width: 640px) {
+
   .rn-topbar,
   .rn-content {
     padding-left: 16px;
@@ -953,6 +954,7 @@ label {
 }
 
 @media (max-width: 640px) {
+
   .rn-q-filters-grid,
   .rn-modal-form-grid,
   .rn-bulk-summary {
@@ -1202,8 +1204,137 @@ label {
 }
 
 @media (max-width: 720px) {
+
   .rn-case-row,
   .rn-tc-row-grid {
     grid-template-columns: 1fr;
   }
+}
+
+/* Chatbot Enquiries & HR Sharing Styles */
+.rn-enq-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.rn-enq-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.rn-enq-new {
+  background: #EFF6FF;
+  color: #1D4ED8;
+}
+
+.rn-enq-contacted {
+  background: #FEF3C7;
+  color: #92400E;
+}
+
+.rn-enq-followup {
+  background: #FCECEF;
+  color: #A50D28;
+}
+
+.rn-enq-converted {
+  background: #ECFDF5;
+  color: #065F46;
+}
+
+.rn-enq-inactive {
+  background: #F3F4F6;
+  color: #6B7280;
+}
+
+.rn-enq-status-bar {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+  padding: 14px;
+  background: #F9FAFB;
+  border: 1px solid var(--rn-border);
+  border-radius: 10px;
+}
+
+.rn-enq-share-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.rn-conv-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 360px;
+  overflow-y: auto;
+  padding: 14px;
+  background: #F9FAFB;
+  border: 1px solid var(--rn-border);
+  border-radius: 10px;
+}
+
+.rn-conv-msg {
+  max-width: 85%;
+  padding: 10px 13px;
+  border-radius: 12px;
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.rn-conv-user {
+  align-self: flex-end;
+  background: var(--rn-red-soft);
+  border: 1px solid #f2cbd2;
+  color: var(--rn-ink);
+}
+
+.rn-conv-bot {
+  align-self: flex-start;
+  background: var(--rn-white);
+  border: 1px solid var(--rn-border);
+  color: var(--rn-ink);
+}
+
+.rn-conv-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.74rem;
+  color: var(--rn-muted);
+  margin-bottom: 4px;
+}
+
+.rn-conv-text {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.rn-filters-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 12px;
+}
+
+.rn-empty-state {
+  text-align: center;
+  padding: 36px 20px;
+  color: var(--rn-muted);
+}
+
+.rn-empty-state i {
+  font-size: 1.8rem;
+  margin-bottom: 8px;
+  opacity: 0.55;
 }

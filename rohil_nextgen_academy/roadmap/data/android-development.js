@@ -7,7 +7,7 @@
     "title": "Android App Development Roadmap",
     "subtitle": "Build Modern Native Android Mobile Apps Using Kotlin, Jetpack Compose, Room, Retrofit, and Firebase.",
     "heroIcon": "fa-brands fa-android",
-    "bannerImage": "New folder/mobile_app_development.png",
+    "bannerImage": "New folder/mobile_app_development.webp",
     "bannerAlt": "Android App Development Roadmap banner showing Kotlin and Android developer workstation",
     "bannerPosition": "center center",
     "highlights": [

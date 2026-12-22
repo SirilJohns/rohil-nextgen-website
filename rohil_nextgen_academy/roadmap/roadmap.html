@@ -84,8 +84,8 @@
         <div class="jr-error-card">
           <span class="jr-error-icon" aria-hidden="true"><i class="fas fa-compass"></i></span>
           <h1>Roadmap Not Found</h1>
-          <p>We could not find a matching course roadmap for this URL. Choose any of our 20 technology career paths below.</p>
-          <a href="../roadmap.html" class="jr-error-btn">Browse All 20 Roadmaps</a>
+          <p>We could not find a matching course roadmap for this URL. Choose any of our 21 technology career paths below.</p>
+          <a href="../roadmap.html" class="jr-error-btn">Browse All 21 Roadmaps</a>
         </div>
       </div>
     </section>
@@ -113,10 +113,14 @@
       <!-- Roadmap Header -->
       <section class="jr-hero" aria-labelledby="jrHeroHeading">
         <div class="jr-container">
-          <div class="jr-hero-top">
+          <div class="jr-hero-top" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
             <a href="../roadmap.html" class="jr-back-link">
               <i class="fas fa-arrow-left" aria-hidden="true"></i>
               Back to All Roadmaps
+            </a>
+            <a href="../browsecourse.html" class="jr-back-link" id="jrCoursePageLink" hidden>
+              <i class="fas fa-external-link-alt" aria-hidden="true"></i>
+              View Course Details
             </a>
           </div>
           <div class="jr-hero-inner">
@@ -330,7 +334,7 @@
   <div id="rn-footer"></div>
   <script>RohilComponents.mountFooter("rn-footer", "../");</script>
 
-  <script src="assets/roadmap.js?v=6"></script>
+  <script src="assets/roadmap.js?v=7"></script>
 </body>
 
 </html>

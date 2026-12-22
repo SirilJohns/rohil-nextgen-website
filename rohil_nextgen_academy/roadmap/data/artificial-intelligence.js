@@ -7,7 +7,7 @@
     "title": "Artificial Intelligence Roadmap",
     "subtitle": "Master Search Algorithms, Machine Learning, Deep Neural Networks, Computer Vision, NLP, and Intelligent Agents.",
     "heroIcon": "fa-solid fa-brain",
-    "bannerImage": "New folder/AI.png",
+    "bannerImage": "New folder/AI.webp",
     "bannerAlt": "Artificial Intelligence Roadmap banner illustrating AI neural network and intelligent systems",
     "bannerPosition": "center center",
     "highlights": [

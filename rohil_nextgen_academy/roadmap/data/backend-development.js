@@ -7,7 +7,7 @@
     "title": "Backend Development Roadmap",
     "subtitle": "Architect Scalable APIs, High-Speed Databases, Security Controls, and Distributed Backend Services.",
     "heroIcon": "fa-solid fa-server",
-    "bannerImage": "banner images/rest api.png",
+    "bannerImage": "banner images/rest api.webp",
     "bannerAlt": "Backend Development Roadmap banner highlighting REST API, HTTP methods, JSON, and CRUD architecture",
     "bannerPosition": "center center",
     "highlights": [

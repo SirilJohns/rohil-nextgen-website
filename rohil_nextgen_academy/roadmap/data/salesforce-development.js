@@ -7,7 +7,7 @@
     "title": "Salesforce Development Roadmap",
     "subtitle": "Master CRM Administration, Declarative Flows, Apex Programming, SOQL, Lightning Web Components, and SFDX.",
     "heroIcon": "fa-brands fa-salesforce",
-    "bannerImage": "courses_banner_images/salesforce_development.png",
+    "bannerImage": "courses_banner_images/salesforce_development.webp",
     "bannerAlt": "Salesforce Development Roadmap banner highlighting Salesforce CRM cloud and apex code workflows",
     "bannerPosition": "center 55%",
     "highlights": [

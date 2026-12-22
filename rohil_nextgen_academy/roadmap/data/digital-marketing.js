@@ -7,7 +7,7 @@
     "title": "Digital Marketing Roadmap",
     "subtitle": "Drive Measurable Brand Growth Using SEO, Content Strategy, Google & Meta Performance Ads, and GA4 Analytics.",
     "heroIcon": "fa-solid fa-bullhorn",
-    "bannerImage": "New folder/advanced_digital_marketing.png",
+    "bannerImage": "New folder/advanced_digital_marketing.webp",
     "bannerAlt": "Digital Marketing Roadmap banner showing SEO, social media, paid ads, email, and analytics channels",
     "bannerPosition": "center center",
     "highlights": [

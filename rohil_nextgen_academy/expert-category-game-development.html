@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <script src="/gtm.js"></script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Game Development | Expert Courses | Rohil NextGen</title>
+    <meta name="description" content="Game Development: Design, build, animate, and publish interactive 2D, 3D, mobile, and AI-powered games." />
+    <meta name="author" content="Rohil NextGen" />
+    <link rel="icon" type="image/webp" href="./optimized-images/rohil_nextgen-removebg-preview.webp" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./components.css" />
+    <script src="./components.js"></script>
+    <script src="./courses-data.js"></script>
+
+    <style>
+        /* Hero Section Text Visibility matching expert.html */
+        .hero {
+            background-image: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), url("./banner%20images/game%20development.png");
+            background-size: cover;
+            background-position: center;
+            color: #FFFFFF;
+        }
+
+        .hero h1,
+        .hero-content h1 {
+            color: #FFFFFF;
+            opacity: 1;
+        }
+
+        .hero p,
+        .hero-content p {
+            color: #FFFFFF;
+            opacity: 1;
+        }
+
+        .scroll-indicator {
+            color: #FFFFFF;
+            opacity: 1;
+        }
+
+        .scroll-indicator p,
+        .scroll-indicator i {
+            color: #FFFFFF;
+            opacity: 1;
+        }
+
+        /* Courses Section matching expert.html */
+        .courses-section {
+            padding: 80px 0;
+            background: var(--white);
+        }
+
+        .category-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 35px;
+        }
+
+        .back-categories-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--primary-red);
+            background: var(--white);
+            border: 2px solid var(--primary-red);
+            padding: 9px 18px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .back-categories-btn:hover {
+            background: var(--primary-red);
+            color: var(--white);
+        }
+
+        .category-count-badge {
+            background: var(--light-grey);
+            color: var(--text-black);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            border-left: 4px solid var(--primary-red);
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .section-title h2 {
+            font-size: 2.5rem;
+            color: var(--primary-red);
+            margin-bottom: 15px;
+        }
+
+        .section-title p {
+            font-size: 1.2rem;
+            color: var(--text-grey);
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .courses-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+        }
+
+        .course-card {
+            background: var(--light-grey);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+            border-top: 4px solid var(--primary-red);
+            background-position: center;
+            background-size: cover;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .course-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .course-image {
+            height: 200px;
+            overflow: hidden;
+        }
+
+        .course-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s;
+        }
+
+        .course-card:hover .course-image img {
+            transform: scale(1.05);
+        }
+
+        .course-content {
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .course-content h3 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: var(--text-black);
+        }
+
+        .course-content p {
+            color: var(--text-grey);
+            margin-bottom: 20px;
+            flex-grow: 1;
+        }
+
+        .know-more-btn {
+            display: inline-block;
+            background: var(--primary-red);
+            color: var(--white);
+            padding: 10px 20px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+            border: 2px solid var(--primary-red);
+            cursor: pointer;
+            align-self: flex-start;
+        }
+
+        .know-more-btn:hover {
+            background: transparent;
+            color: var(--primary-red);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            background: var(--light-grey);
+            border-radius: 10px;
+            border-top: 4px solid var(--primary-red);
+        }
+
+        .empty-state h3 {
+            color: var(--text-black);
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            color: var(--text-grey);
+            margin-bottom: 20px;
+        }
+
+        /* Back to Top Button */
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: var(--primary-red);
+            color: var(--white);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            opacity: 0;
+            visibility: hidden;
+            z-index: 99;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .back-to-top.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .back-to-top:hover {
+            background: var(--dark-red);
+            transform: translateY(-5px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Responsive Design matching expert.html */
+        @media (max-width: 992px) {
+            .top-bar {
+                height: 200px;
+            }
+
+            .courses-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .courses-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .hero-content h1 {
+                font-size: 2rem;
+            }
+
+            .section-title h2 {
+                font-size: 2rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .top-bar {
+                height: 200px;
+            }
+        }
+    </style>
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://www.rohilnextgen.com/expert-category-game-development.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Game Development | Expert Courses | Rohil NextGen" />
+  <meta property="og:description" content="Game Development: Design, build, animate, and publish interactive 2D, 3D, mobile, and AI-powered games." />
+  <meta property="og:url" content="https://www.rohilnextgen.com/expert-category-game-development.html" />
+  <meta property="og:image" content="https://www.rohilnextgen.com/banner%20images/game%20development.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Game Development | Expert Courses | Rohil NextGen" />
+  <meta name="twitter:description" content="Game Development: Design, build, animate, and publish interactive 2D, 3D, mobile, and AI-powered games." />
+  <meta name="twitter:image" content="https://www.rohilnextgen.com/banner%20images/game%20development.png" />
+  <script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[{"@type":"Course","@id":"https://www.rohilnextgen.com/expert-category-game-development.html#course","name":"Game Development | Expert Courses","description":"Game Development: Design, build, animate, and publish interactive 2D, 3D, mobile, and AI-powered games.","url":"https://www.rohilnextgen.com/expert-category-game-development.html","image":"https://www.rohilnextgen.com/banner%20images/game%20development.png","inLanguage":"en","provider":{"@type":"EducationalOrganization","@id":"https://www.rohilnextgen.com/#organization","name":"Rohil NextGen","url":"https://www.rohilnextgen.com/","address":{"@type":"PostalAddress","addressLocality":"Virudhunagar","addressRegion":"Tamil Nadu","addressCountry":"IN"}}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.rohilnextgen.com/"},{"@type":"ListItem","position":2,"name":"Expert Courses","item":"https://www.rohilnextgen.com/expert.html"},{"@type":"ListItem","position":3,"name":"Game Development | Expert Courses","item":"https://www.rohilnextgen.com/expert-category-game-development.html"}]}]}
+  </script>
+</head>
+
+<body data-category="game-development">
+    <!-- Top Bar -->
+    <div class="top-bar">
+        <div class="top-bar-container">
+            <div class="contact-info">
+                <div><i class="fas fa-map-marker-alt"></i><span itemprop="address" itemscope
+                        itemtype="https://schema.org/PostalAddress">Virudhunagar</span></div>
+                <div><i class="fas fa-envelope"></i><span itemprop="email">admin@rohiltechnologies.com</span></div>
+                <div><i class="fas fa-phone"></i><span itemprop="telephone">+91 97518 67879</span></div>
+            </div>
+            <div class="social-icons">
+                <a href="https://www.facebook.com/profile.php?id=61574571321905" aria-label="Facebook"><i
+                        class="fab fa-facebook-f"></i></a>
+                <a href="https://www.instagram.com/rohil_nextgen/" aria-label="Instagram"><i
+                        class="fab fa-instagram"></i></a>
+                <a href="https://youtube.com/@rohiltechdigitalteam?si=ziFJIu4UCkfetVE1" aria-label="YouTube"><i
+                        class="fab fa-youtube"></i></a>
+                <a href="https://www.linkedin.com/in/sofia-deepanraj-37740a3b3/" aria-label="LinkedIn" target="_blank"
+                    rel="noopener">
+                    <i class="fab fa-linkedin-in"></i>
+                </a>
+                <a href="https://x.com/RNextgen86200" aria-label="Twitter" target="_blank" rel="noopener">
+                    <i class="fab fa-x-twitter"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <div id="rn-navbar"></div>
+    <script>RohilComponents.mountNavbar();</script>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container hero-content">
+            <h1 id="categoryHeroTitle">Game Development</h1>
+            <p id="categoryHeroSubtitle">Design, build, animate, and publish interactive 2D, 3D, mobile, and AI-powered games.</p>
+            <div class="scroll-indicator">
+                <p>CONTINUE SCROLLING</p>
+                <i class="fas fa-chevron-down"></i>
+            </div>
+        </div>
+    </section>
+
+    <!-- Search Section -->
+    <section class="search-section">
+        <div class="container search-container">
+            <div class="search-box">
+                <input type="text" id="categorySearchInput" placeholder="Search courses in this category..."
+                    aria-label="Search courses in this category">
+                <button type="button" id="categorySearchBtn" aria-label="Search"><i class="fas fa-search"></i></button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Category Courses Section -->
+    <section class="courses-section" id="category-courses">
+        <div class="container">
+            <div class="category-toolbar">
+                <a href="expert.html" class="back-categories-btn">
+                    <i class="fas fa-arrow-left"></i> Back to Expert Courses
+                </a>
+                <span class="category-count-badge" id="categoryCountBadge">Loading courses...</span>
+            </div>
+
+            <div class="section-title">
+                <h2 id="categorySectionTitle">Game Development Courses</h2>
+                <p id="categorySectionSubtitle">Design, build, animate, and publish interactive 2D, 3D, mobile, and AI-powered games.</p>
+            </div>
+
+            <div class="courses-grid" id="categoryCoursesGrid"></div>
+            <div class="empty-state" id="categoryEmptyState" style="display: none;">
+                <h3>No matching courses found</h3>
+                <p id="emptyStateText">Try clearing your search filter or browse all Expert Course categories.</p>
+                <button type="button" class="know-more-btn" id="resetSearchBtn">Show All Courses</button>
+            </div>
+        </div>
+
+        <!-- Back to Top Button -->
+        <div class="back-to-top" id="backToTop">
+            <i class="fas fa-arrow-up"></i>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <div id="rn-footer"></div>
+    <script>RohilComponents.mountFooter();</script>
+
+    <script>
+        (function () {
+            "use strict";
+
+            var catalog = window.ROHIL_COURSE_CATALOG || { categories: [], courses: [] };
+            var params = new URLSearchParams(window.location.search);
+            var pathFile = (window.location.pathname || "").split("/").pop().replace(/\.html$/i, "").toLowerCase();
+            var pathCategoryMatch = pathFile.match(/^expert-category-(.+)$/);
+            var requestedId =
+                (document.body && document.body.getAttribute("data-category")) ||
+                window.ROHIL_EXPERT_CATEGORY ||
+                params.get("category") ||
+                (window.location.hash ? window.location.hash.slice(1) : "") ||
+                (pathCategoryMatch ? pathCategoryMatch[1] : "");
+
+            var category = requestedId
+                ? catalog.categories.find(function (cat) { return cat.id === requestedId; }) || null
+                : null;
+
+            var gridEl = document.getElementById("categoryCoursesGrid");
+            var emptyEl = document.getElementById("categoryEmptyState");
+            var badgeEl = document.getElementById("categoryCountBadge");
+            var searchInput = document.getElementById("categorySearchInput");
+            var searchBtn = document.getElementById("categorySearchBtn");
+            var resetBtn = document.getElementById("resetSearchBtn");
+
+            if (!category) {
+                document.title = "Expert Course Categories | Rohil NextGen";
+                document.getElementById("categoryHeroTitle").textContent = "Expert Courses";
+                document.getElementById("categoryHeroSubtitle").textContent = "Choose a category below to explore its dedicated Expert Courses.";
+                document.getElementById("categorySectionTitle").textContent = "All Expert Course Categories";
+                document.getElementById("categorySectionSubtitle").textContent = "Select a category to view all specialized courses.";
+                badgeEl.textContent = catalog.categories.length + " Categories Available";
+                gridEl.style.display = "none";
+                emptyEl.style.display = "block";
+                document.getElementById("emptyStateText").textContent = "No specific category was selected. Please return to Expert Courses and choose a category.";
+                resetBtn.textContent = "View Expert Categories";
+                resetBtn.addEventListener("click", function () {
+                    window.location.href = "expert.html";
+                });
+                return;
+            }
+
+            var categoryCourses = catalog.courses.filter(function (course) {
+                return course.category === category.id;
+            });
+
+            document.title = category.title + " | Expert Courses | Rohil NextGen";
+            document.getElementById("categoryHeroTitle").textContent = category.title;
+            document.getElementById("categoryHeroSubtitle").textContent = category.subtitle;
+            document.getElementById("categorySectionTitle").textContent = category.title + " Courses";
+            document.getElementById("categorySectionSubtitle").textContent = category.subtitle;
+
+            function createCourseCard(course) {
+                var card = document.createElement("div");
+                card.className = "course-card";
+
+                var imgWrap = document.createElement("div");
+                imgWrap.className = "course-image";
+
+                var img = document.createElement("img");
+                img.src = course.image;
+                img.alt = course.title;
+                img.loading = "lazy";
+                img.decoding = "async";
+                imgWrap.appendChild(img);
+
+                var content = document.createElement("div");
+                content.className = "course-content";
+
+                var titleEl = document.createElement("h3");
+                titleEl.textContent = course.title;
+
+                var descEl = document.createElement("p");
+                descEl.textContent = course.description;
+
+                var btnEl = document.createElement("a");
+                btnEl.href = "expert-" + course.detailsUrl;
+                btnEl.className = "know-more-btn";
+                btnEl.textContent = "Know More";
+
+                content.appendChild(titleEl);
+                content.appendChild(descEl);
+                content.appendChild(btnEl);
+
+                card.appendChild(imgWrap);
+                card.appendChild(content);
+                return card;
+            }
+
+            function renderCourses(queryText) {
+                var term = (queryText || "").trim().toLowerCase();
+                var filtered = term
+                    ? categoryCourses.filter(function (c) {
+                        return (
+                            c.title.toLowerCase().includes(term) ||
+                            c.description.toLowerCase().includes(term)
+                        );
+                    })
+                    : categoryCourses;
+
+                gridEl.innerHTML = "";
+
+                if (filtered.length === 0) {
+                    gridEl.style.display = "none";
+                    emptyEl.style.display = "block";
+                    badgeEl.textContent = "0 Courses Found";
+                    return;
+                }
+
+                gridEl.style.display = "grid";
+                emptyEl.style.display = "none";
+                badgeEl.textContent =
+                    filtered.length + (filtered.length === 1 ? " Course Available" : " Courses Available");
+
+                var fragment = document.createDocumentFragment();
+                filtered.forEach(function (course) {
+                    fragment.appendChild(createCourseCard(course));
+                });
+                gridEl.appendChild(fragment);
+            }
+
+            renderCourses("");
+
+            searchInput.addEventListener("input", function () {
+                renderCourses(searchInput.value);
+            });
+
+            searchBtn.addEventListener("click", function () {
+                renderCourses(searchInput.value);
+            });
+
+            searchInput.addEventListener("keypress", function (e) {
+                if (e.key === "Enter") {
+                    renderCourses(searchInput.value);
+                }
+            });
+
+            resetBtn.addEventListener("click", function () {
+                searchInput.value = "";
+                renderCourses("");
+                searchInput.focus();
+            });
+
+            // Back to Top Button
+            var backToTopButton = document.getElementById("backToTop");
+            window.addEventListener("scroll", function () {
+                if (window.pageYOffset > 300) {
+                    backToTopButton.classList.add("show");
+                } else {
+                    backToTopButton.classList.remove("show");
+                }
+            });
+
+            backToTopButton.addEventListener("click", function () {
+                window.scrollTo({
+                    top: 0,
+                    behavior: "smooth"
+                });
+            });
+        })();
+    </script>
+
+    <script src="/image-optimizer.js" defer></script>
+</body>
+
+</html>

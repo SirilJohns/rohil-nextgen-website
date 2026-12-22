@@ -7,7 +7,7 @@
     "title": "Web Development Roadmap",
     "subtitle": "Learn to Design, Build, Optimize, and Launch Responsive Modern Websites from Scratch.",
     "heroIcon": "fa-solid fa-globe",
-    "bannerImage": "New folder/web_application_development.png",
+    "bannerImage": "New folder/web_application_development.webp",
     "bannerAlt": "Web Development Roadmap banner displaying HTML5, CSS3, JavaScript, and web application icons",
     "bannerPosition": "center center",
     "highlights": [

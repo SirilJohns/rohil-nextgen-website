@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <script src="/gtm.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- SEO Title -->
+  <title>Expert Unity Game Development Course | Rohil NextGen</title>
+
+  <!-- Primary Meta Tags -->
+  <meta name="title" content="Expert Unity Game Development Course | Rohil NextGen" />
+  <meta name="description" content="Master Expert Unity Game Development with C#, 2D/3D physics, custom character controllers, URP lighting, and multiplayer foundations at Rohil NextGen with hands-on game projects." />
+  <meta name="keywords" content="Expert Unity Game Development, Unity 3D Course, C# Game Programming, Unity Certification Virudhunagar, Game Developer Course, Rohil NextGen" />
+  <meta name="author" content="Rohil NextGen" />
+  <meta name="robots" content="index, follow" />
+
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Expert Unity Game Development Course | Rohil NextGen" />
+  <meta property="og:description" content="Master Expert Unity Game Development with C#, 2D/3D physics, custom character controllers, URP lighting, and multiplayer foundations at Rohil NextGen with hands-on game projects." />
+  <meta property="og:image" content="https://www.rohilnextgen.com/banner%20images/unity_game_development.png" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Expert Unity Game Development Course | Rohil NextGen" />
+  <meta name="twitter:description" content="Master Expert Unity Game Development with C#, 2D/3D physics, custom character controllers, URP lighting, and multiplayer foundations at Rohil NextGen with hands-on game projects." />
+  <meta name="twitter:image" content="https://www.rohilnextgen.com/banner%20images/unity_game_development.png" />
+
+  <!-- Favicon (Correct Type) -->
+  <link rel="icon" type="image/png" href="./optimized-images/rohil_nextgen-removebg-preview.webp" />
+
+  <!-- Canonical URL -->
+  <link rel="canonical" href="https://www.rohilnextgen.com/expert-unity-game-development.html" />
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <!-- Main CSS -->
+  <link rel="stylesheet" href="./style.css" />
+  <style>
+    :root {
+      --primary-red: #D01031;
+      --dark-red: #A50D28;
+      --light-red: #FCECEF;
+      --white: #FFFFFF;
+      --light-gray: #f5f5f5;
+      --dark-gray: #222222;
+      --medium-gray: #666666;
+      --shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      --transition: all 0.3s ease;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: var(--rn-font-sans, 'IBM Plex Sans', 'Noto Sans Tamil', sans-serif);
+      line-height: 1.6;
+      color: var(--dark-gray);
+      background-color: var(--white);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Top Bar Styles */
+    .top-bar {
+      background-color: var(--primary-red);
+      color: var(--white);
+      padding: 15px 0;
+      font-size: 15px;
+      height: 60px;
+    }
+
+    .top-bar-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .contact-info {
+      display: flex;
+      gap: 20px;
+    }
+
+    .contact-info div {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .social-icons {
+      display: flex;
+      gap: 18px;
+    }
+
+    .social-icons a {
+      color: var(--white);
+      font-size: 25px;
+      transition: opacity 0.3s;
+    }
+
+    .social-icons a:hover {
+      color: var(--light-gray);
+      transform: translateY(-3px) scale(1.1);
+    }
+
+    /* Navigation Styles */
+    .navbar {
+      background-color: var(--white);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .nav-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+      height: 80px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+    }
+
+    .logo img {
+      height: 100px;
+      width: 120px;
+    }
+
+    .nav-menu {
+      display: flex;
+      list-style: none;
+      gap: 30px;
+    }
+
+    .nav-item {
+      position: relative;
+    }
+
+    .nav-link {
+      text-decoration: none;
+      color: var(--text-black);
+      font-weight: 500;
+      font-size: 16px;
+      transition: color 0.3s;
+      padding: 10px 0;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .nav-link:hover {
+      color: var(--primary-red);
+    }
+
+    .dropdown {
+      position: absolute;
+      background-color: var(--white);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      min-width: 200px;
+      top: 100%;
+      left: 0;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(10px);
+      transition: all 0.3s;
+      z-index: 100;
+    }
+
+    .nav-item:hover .dropdown {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .dropdown-item {
+      display: block;
+      padding: 12px 20px;
+      text-decoration: none;
+      color: var(--text-grey);
+      border-bottom: 1px solid #eee;
+      transition: all 0.3s;
+    }
+
+    .dropdown-item:hover {
+      background-color: var(--light-grey);
+      color: var(--primary-red);
+      padding-left: 25px;
+    }
+
+    .hamburger {
+      display: none;
+      cursor: pointer;
+      font-size: 24px;
+      background: none;
+      border: none;
+      color: var(--text-black);
+      z-index: 1001;
+    }
+
+    /* Mobile Overlay */
+    .mobile-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.5);
+      z-index: 998;
+      opacity: 0;
+      visibility: hidden;
+      transition: var(--transition);
+    }
+
+    .mobile-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    /* Enhanced Banner Section */
+    .banner {
+      background-image: url("./banner%20images/unity_game_development.png");
+      background-position: center;
+      background-size: cover;
+      color: var(--white);
+      padding: 120px 0;
+      text-align: center;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 500px;
+    }
+
+    .banner-content {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 0 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .cta-button:hover {
+      background-color: var(--dark-red);
+      transform: translateY(-3px);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Overview Section */
+    .overview-section {
+      padding: 60px 0;
+    }
+
+    .section-title {
+      margin-bottom: 30px;
+    }
+
+    .section-title h1 {
+      font-size: 2.5rem;
+      margin-bottom: 15px;
+      color: var(--dark-gray);
+    }
+
+    .section-title p {
+      font-size: 1.2rem;
+      color: var(--medium-gray);
+    }
+
+    .highlight-box {
+      background-color: var(--light-gray);
+      padding: 25px;
+      border-radius: 8px;
+      margin-bottom: 25px;
+      box-shadow: var(--shadow);
+      border-left: 5px solid var(--primary-red);
+    }
+
+    .highlight-box p {
+      font-size: 1.1rem;
+      line-height: 1.7;
+    }
+
+    .highlight-box p + p {
+      margin-top: 15px;
+    }
+
+    .highlight-box p strong {
+      color: var(--primary-red);
+    }
+
+    .rating {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .rating-badge {
+      background-color: var(--primary-red);
+      color: var(--white);
+      padding: 8px 15px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      font-weight: bold;
+    }
+
+    /* Enhanced Course Overview Section */
+    .course-overview {
+      padding: 40px 0 60px;
+    }
+
+    .course-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .stat {
+      text-align: center;
+      padding: 25px 15px;
+      background-color: var(--light-gray);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    }
+
+    .stat-value {
+      font-size: 2.5rem;
+      font-weight: bold;
+      color: var(--primary-red);
+      margin-bottom: 10px;
+    }
+
+    .stat-label {
+      font-size: 1rem;
+      color: var(--dark-gray);
+      font-weight: 500;
+    }
+
+    /* Enhanced Certification Section */
+    .certification-section {
+      background-color: #f8f9fa;
+      padding: 60px 0;
+      text-align: center;
+    }
+
+    .certification-title {
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: var(--dark-gray);
+      margin-bottom: 40px;
+    }
+
+    .certification-content {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 30px;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    .course-goals h3 {
+      color: var(--primary-red);
+    }
+
+    .future-scope h3 {
+      color: var(--primary-red);
+    }
+
+    .certification-info-box {
+      background-color: var(--white);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      padding: 30px 20px;
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .certification-info-box:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+    }
+
+    .certification-icon {
+      font-size: 48px;
+      color: var(--primary-red);
+      margin-bottom: 20px;
+    }
+
+    .certification-subtitle {
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: var(--dark-gray);
+      margin-bottom: 10px;
+    }
+
+    .certification-description {
+      font-size: 1rem;
+      color: var(--medium-gray);
+      margin-bottom: 15px;
+    }
+
+    .certification-number {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--dark-gray);
+    }
+
+    /* Course Details Section */
+    .course-details-section {
+      max-width: 1000px;
+      margin: 50px auto;
+      padding: 30px;
+      border-radius: 12px;
+    }
+
+    .course-header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .course-header h2 {
+      font-size: 2.2rem;
+      color: var(--dark-gray);
+      margin-bottom: 15px;
+    }
+
+    .course-subtitle {
+      font-size: 1.2rem;
+      color: var(--medium-gray);
+      font-style: italic;
+    }
+
+    .course-description,
+    .course-goals,
+    .future-scope {
+      margin-bottom: 40px;
+    }
+
+    .course-description h3,
+    .course-goals h3,
+    .future-scope h3 {
+      font-size: 1.5rem;
+      color: var(--primary-red);
+      margin-bottom: 15px;
+      position: relative;
+      padding-bottom: 10px;
+    }
+
+    .course-description h3::after,
+    .course-goals h3::after,
+    .future-scope h3::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 60px;
+      height: 3px;
+      background-color: var(--primary-red);
+    }
+
+    .course-description p {
+      font-size: 1.1rem;
+      line-height: 1.7;
+      color: var(--medium-gray);
+    }
+
+    .course-description p + p {
+      margin-top: 16px;
+    }
+
+    .course-goals ul,
+    .future-scope ul {
+      list-style: none;
+      padding-left: 0;
+    }
+
+    .course-goals li,
+    .future-scope li {
+      padding: 10px 0;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .course-goals i,
+    .future-scope i {
+      color: var(--primary-red);
+      margin-top: 5px;
+    }
+
+    /* Syllabus Download Button */
+    .syllabus-download-wrapper {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-top: 35px;
+    }
+
+    .btn-download-syllabus {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 16px 42px;
+      background-color: var(--primary-red);
+      color: #FFFFFF !important;
+      font-family: var(--rn-font-sans, 'IBM Plex Sans', 'Noto Sans Tamil', sans-serif);
+      font-size: 1.15rem;
+      font-weight: 600;
+      text-decoration: none;
+      border-radius: 50px;
+      box-shadow: 0 8px 22px rgba(208, 16, 49, 0.32);
+      transition: all 0.3s ease;
+      cursor: pointer;
+      border: 2px solid var(--primary-red);
+    }
+
+    .btn-download-syllabus:hover {
+      background-color: var(--dark-red);
+      border-color: var(--dark-red);
+      transform: translateY(-3px);
+      box-shadow: 0 12px 28px rgba(208, 16, 49, 0.42);
+      color: #FFFFFF !important;
+    }
+
+    .btn-download-syllabus i {
+      font-size: 1.25rem;
+    }
+
+    /* Enhanced FAQ Section */
+    .section-title h2 {
+      color: var(--dark-gray);
+    }
+
+    .faq-section {
+      padding: 80px 0;
+      background-color: var(--light-gray);
+    }
+
+    .faq-content {
+      background-color: var(--white);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .faq-item {
+      border-bottom: 1px solid #eee;
+    }
+
+    .faq-item:last-child {
+      border-bottom: none;
+    }
+
+    .faq-question {
+      padding: 20px 25px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: var(--transition);
+    }
+
+    .faq-question:hover {
+      background-color: var(--light-red);
+    }
+
+    .faq-question h3 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--dark-gray);
+      margin: 0;
+    }
+
+    .faq-icon {
+      color: var(--primary-red);
+      font-size: 1.2rem;
+      transition: var(--transition);
+    }
+
+    .faq-answer {
+      padding: 0 25px;
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s ease, padding 0.4s ease;
+      background-color: var(--light-red);
+    }
+
+    .faq-answer p {
+      padding: 20px 0;
+      color: var(--medium-gray);
+      margin: 0;
+    }
+
+    .faq-item.active .faq-question {
+      background-color: var(--light-red);
+    }
+
+    .faq-item.active .faq-icon {
+      transform: rotate(180deg);
+    }
+
+    .faq-item.active .faq-answer {
+      max-height: 500px;
+      padding: 0 25px;
+    }
+
+    /* Enhanced Footer */
+    .tech-footer {
+      background-color: #656566;
+      color: var(--white);
+      padding: 60px 0 20px;
+    }
+
+    .footer-content {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 40px;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .footer-column h3 {
+      font-size: 1.3rem;
+      margin-bottom: 20px;
+      color: var(--white);
+      position: relative;
+      padding-bottom: 10px;
+    }
+
+    .footer-column h3::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 50px;
+      height: 2px;
+      background-color: var(--primary-red);
+    }
+
+    .footer-column p {
+      margin-bottom: 20px;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .social-links {
+      display: flex;
+      gap: 15px;
+    }
+
+    .social-links a {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      background-color: rgba(255, 255, 255, 0.2);
+      border-radius: 50%;
+      color: var(--white);
+      transition: var(--transition);
+    }
+
+    .social-links a:hover {
+      background-color: var(--primary-red);
+      transform: translateY(-3px);
+    }
+
+    .footer-links {
+      list-style: none;
+      padding: 0;
+    }
+
+    .footer-links li {
+      margin-bottom: 10px;
+    }
+
+    .footer-links a {
+      color: rgba(255, 255, 255, 0.9);
+      text-decoration: none;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .footer-links a:hover {
+      color: var(--primary-red);
+      transform: translateX(5px);
+    }
+
+    .footer-links i {
+      font-size: 0.8rem;
+      color: var(--primary-red);
+    }
+
+    .footer-bottom {
+      border-top: 1px solid rgba(255, 255, 255, 0.3);
+      padding-top: 20px;
+      margin-top: 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      max-width: 1200px;
+      margin-left: auto;
+      margin-right: auto;
+      padding-left: 20px;
+      padding-right: 20px;
+    }
+
+    .footer-bottom p {
+      color: rgba(255, 255, 255, 0.8);
+      margin: 0;
+    }
+
+    /* Back to Top Button */
+    .back-to-top {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      width: 50px;
+      height: 50px;
+      background-color: var(--primary-red);
+      color: var(--white);
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      opacity: 0;
+      visibility: hidden;
+      transition: var(--transition);
+      z-index: 999;
+    }
+
+    .back-to-top.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .back-to-top:hover {
+      background-color: var(--dark-red);
+    }
+
+    /* Responsive Styles */
+    @media (max-width: 992px) {
+      .section-title h1 {
+        font-size: 2rem;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .hamburger {
+        display: block;
+      }
+
+      .mobile-overlay {
+        display: block;
+      }
+
+      .nav-menu {
+        position: fixed;
+        top: 0;
+        left: -100%;
+        flex-direction: column;
+        background-color: var(--white);
+        width: 280px;
+        height: 100vh;
+        transition: 0.4s ease;
+        box-shadow: 2px 0 15px rgba(0, 0, 0, 0.1);
+        padding: 80px 0 20px;
+        gap: 0;
+        overflow-y: auto;
+        z-index: 999;
+      }
+
+      .nav-menu.active {
+        left: 0;
+      }
+
+      .nav-item {
+        margin: 0;
+        width: 100%;
+      }
+
+      .nav-link {
+        padding: 15px 25px;
+        width: 100%;
+        justify-content: space-between;
+        border-bottom: 1px solid #eee;
+        font-size: 16px;
+      }
+
+      .dropdown {
+        position: static;
+        opacity: 1;
+        visibility: visible;
+        transform: none;
+        box-shadow: none;
+        display: none;
+        background-color: var(--light-grey);
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.3s ease;
+        width: 100%;
+      }
+
+      .dropdown.active {
+        display: block;
+        max-height: 300px;
+      }
+
+      .dropdown-item {
+        padding: 12px 40px;
+        border-bottom: 1px solid #ddd;
+        font-size: 14px;
+      }
+
+      .nav-link i.fa-chevron-down {
+        transition: transform 0.3s ease;
+      }
+
+      .nav-link.active i.fa-chevron-down {
+        transform: rotate(180deg);
+      }
+
+      .top-bar-container {
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .top-bar {
+        height: 120px;
+      }
+
+      .contact-info {
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .banner {
+        padding: 80px 0;
+        min-height: 300px;
+        background-size: cover;
+      }
+
+      .section-title h1 {
+        font-size: 1.8rem;
+      }
+
+      .section-title p {
+        font-size: 1.1rem;
+      }
+
+      .course-stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .footer-bottom {
+        flex-direction: column;
+        gap: 10px;
+        text-align: center;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .syllabus-download-wrapper {
+        margin-top: 30px;
+      }
+
+      .btn-download-syllabus {
+        width: 100%;
+        max-width: 320px;
+        padding: 14px 24px;
+        font-size: 1.05rem;
+      }
+    }
+
+    @media (max-width: 576px) {
+      .contact-info {
+        flex-direction: column;
+        gap: 10px;
+        align-items: center;
+      }
+
+      .course-stats {
+        grid-template-columns: 1fr;
+      }
+
+      .stat-value {
+        font-size: 2rem;
+      }
+
+      .back-to-top {
+        bottom: 20px;
+        right: 20px;
+        width: 40px;
+        height: 40px;
+      }
+    }
+  </style>
+  <!-- Meta Pixel Code -->
+  <script>
+    !function (f, b, e, v, n, t, s) {
+      if (f.fbq) return; n = f.fbq = function () {
+        n.callMethod ?
+        n.callMethod.apply(n, arguments) : n.queue.push(arguments)
+      };
+      if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0';
+      n.queue = []; t = b.createElement(e); t.async = !0;
+      t.src = v; s = b.getElementsByTagName(e)[0];
+      s.parentNode.insertBefore(t, s)
+    }(window, document, 'script',
+      'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '2068205667229556');
+    fbq('track', 'PageView');
+  </script>
+  <noscript><img alt="" height="1" width="1" style="display:none"
+      src="https://www.facebook.com/tr?id=2068205667229556&ev=PageView&noscript=1" /></noscript>
+  <!-- End Meta Pixel Code -->
+  <link rel="stylesheet" href="./components.css" />
+  <script src="./components.js"></script>
+  <meta property="og:url" content="https://www.rohilnextgen.com/expert-unity-game-development.html" />
+  <script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[{"@type":"Course","@id":"https://www.rohilnextgen.com/expert-unity-game-development.html#course","name":"Expert Unity Game Development Course","description":"Master Expert Unity Game Development with C#, 2D/3D physics, custom character controllers, URP lighting, and multiplayer foundations at Rohil NextGen with hands-on game projects.","url":"https://www.rohilnextgen.com/expert-unity-game-development.html","image":"https://www.rohilnextgen.com/banner%20images/unity_game_development.png","inLanguage":"en","provider":{"@type":"EducationalOrganization","@id":"https://www.rohilnextgen.com/#organization","name":"Rohil NextGen","url":"https://www.rohilnextgen.com/","address":{"@type":"PostalAddress","addressLocality":"Virudhunagar","addressRegion":"Tamil Nadu","addressCountry":"IN"}}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.rohilnextgen.com/"},{"@type":"ListItem","position":2,"name":"Expert Courses","item":"https://www.rohilnextgen.com/expert.html"},{"@type":"ListItem","position":3,"name":"Game Development","item":"https://www.rohilnextgen.com/expert-category-game-development.html"},{"@type":"ListItem","position":4,"name":"Expert Unity Game Development","item":"https://www.rohilnextgen.com/expert-unity-game-development.html"}]}]}
+  </script>
+</head>
+
+<body>
+
+    <!-- Mobile Overlay -->
+  <div class="mobile-overlay" id="mobileOverlay"></div>
+
+  <!-- Navigation -->
+  <div id="rn-navbar"></div>
+  <script>RohilComponents.mountNavbar();</script>
+
+  <!-- Enhanced Hero Section -->
+  <section class="banner">
+    <div class="banner-content"></div>
+  </section>
+
+  <!-- Overview Section -->
+  <section class="overview-section" id="overview">
+    <div class="container">
+      <div class="overview-container">
+        <div class="overview-content">
+          <div class="section-title">
+            <h1 style="text-align: center">Expert Unity Game Development Overview</h1>
+            <p style="text-align: center; font-weight: bold">Master Unity Engine, C# Gameplay Architecture, 2D/3D Physics, Character Controllers & Multiplayer Systems!</p>
+          </div>
+          <div class="highlight-box">
+            <p><strong>Rohil NextGen</strong> delivers an intensive Expert Unity Game Development program engineered for aspiring gameplay programmers and technical designers ready to build shipping-grade 2D and 3D games.</p>
+            <p>Across supervised lab sessions, learners progress from clean object-oriented C# scripting, prefabs, and ScriptableObjects to custom rigidbody physics, Cinemachine camera rigs, animation state machines, UI Toolkit systems, and frame-time profiling.</p>
+            <p>By building complete playable vertical slices and networked multiplayer prototypes, students graduate with a studio-ready Unity portfolio built around clean software architecture and performance optimization.</p>
+          </div>
+          <!-- Rating -->
+          <div class="rating">
+            <span class="rating-badge">TOP RATED 4.9</span>
+            <span>4.9 / 5 Rating</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Course Overview Section -->
+  <section class="course-overview">
+    <div class="container">
+      <div class="course-content">
+        <div class="course-text">
+          <div class="course-stats">
+            <div class="stat">
+              <div class="stat-value" style="font-size: 1.55rem; line-height: 1.2; padding: 4px 0;">Unity & C#</div>
+              <div class="stat-label">Game Specialization</div>
+            </div>
+            <div class="stat">
+              <div class="stat-value">90</div>
+              <div class="stat-label">Course Duration (Hours)</div>
+            </div>
+            <div class="stat">
+              <div class="stat-value">30</div>
+              <div class="stat-label">Theory Hours</div>
+            </div>
+            <div class="stat">
+              <div class="stat-value">60</div>
+              <div class="stat-label">Practical Hours</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Certification Section -->
+  <section class="certification-section">
+    <div class="container">
+      <h2 class="certification-title">
+        Why Choose Unity Game Development Certification?
+      </h2>
+      <div class="certification-content">
+        <div class="certification-info-box">
+          <i class="fas fa-code certification-icon"></i>
+          <h3 class="certification-subtitle">Annual Income</h3>
+          <p class="certification-description">Estimated Salary</p>
+          <h3 class="certification-number">₹ 14 L</h3>
+        </div>
+        <div class="certification-info-box">
+          <i class="fas fa-briefcase certification-icon"></i>
+          <h3 class="certification-subtitle">Career Opportunities</h3>
+          <p class="certification-description">Growth Rate This Year</p>
+          <h3 class="certification-number">58%</h3>
+        </div>
+        <div class="certification-info-box">
+          <i class="fas fa-users certification-icon"></i>
+          <h3 class="certification-subtitle">Industry Demand</h3>
+          <p class="certification-description">Projected by 2026</p>
+          <h3 class="certification-number">3.2 L</h3>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Course Details Section -->
+  <section class="course-details-section">
+    <div class="container">
+      <div class="course-header">
+        <h2>Master Unity Game Development</h2>
+        <p class="course-subtitle">
+          <span style="font-size: 30px; color: var(--primary-red); font-weight: bold;">&ldquo;</span>
+          Engineer Production-Ready 2D & 3D Games with Unity Engine and C#
+          <span style="font-size: 30px; color: var(--primary-red); font-weight: bold;">&rdquo;</span>
+        </p>
+      </div>
+
+      <div class="course-description">
+        <h3>Course Overview</h3>
+        <p>Master Expert Unity Game Development with C#, 2D/3D physics, custom character controllers, URP lighting, and multiplayer foundations at Rohil NextGen with hands-on game projects.</p>
+      </div>
+
+      <div class="course-goals">
+        <h3>What You Will Learn</h3>
+        <ul>
+          <li>
+            <i class="fas fa-code"></i> Write modular C# gameplay scripts using events, interfaces, generics, and ScriptableObjects.
+          </li>
+          <li>
+            <i class="fas fa-cubes"></i> Architect multi-scene Unity 2D and 3D projects with prefabs, Addressables, and Input System.
+          </li>
+          <li>
+            <i class="fas fa-atom"></i> Configure Rigidbodies, Colliders, raycasting, hinge joints, and deterministic physics steps.
+          </li>
+          <li>
+            <i class="fas fa-person-running"></i> Build responsive FPS, third-person, and platformer controllers with Animator blend trees.
+          </li>
+          <li>
+            <i class="fas fa-network-wired"></i> Implement lobby systems, networked state synchronization, and client-server game loops.
+          </li>
+        </ul>
+      </div>
+
+      <div class="course-goals">
+        <h3>Advanced Concepts</h3>
+        <ul>
+          <li>
+            <i class="fas fa-bolt"></i> C# memory optimization, object pooling, Job System basics, and GC-free update loops.
+          </li>
+          <li>
+            <i class="fas fa-sun"></i> Universal Render Pipeline (URP) lighting, post-processing volumes, Shader Graph, and baking.
+          </li>
+          <li>
+            <i class="fas fa-microchip"></i> Event-driven decouplers, finite state machines (FSM), save/load serialization, and audio mixers.
+          </li>
+          <li>
+            <i class="fas fa-gauge-high"></i> Unity Profiler deep-dives: draw-call batching, GPU instancing, and LOD optimization.
+          </li>
+        </ul>
+      </div>
+
+      <div class="course-goals">
+        <h3>Practical Training Modules</h3>
+        <ul>
+          <li>
+            <i class="fas fa-sliders"></i> Module A — C# Gameplay Architecture, Unity Editor Tooling & New Input System Integration.
+          </li>
+          <li>
+            <i class="fas fa-compass"></i> Module B — 2D/3D Physics Sandboxes, Cinemachine Camera Switching & Animator Controllers.
+          </li>
+          <li>
+            <i class="fas fa-palette"></i> Module C — URP Scene Lighting, Particle VFX, HUD/Inventory Systems & Profiler Tuning.
+          </li>
+          <li>
+            <i class="fas fa-users-gear"></i> Module D — Multiplayer Session Flow, Build Pipelines & Multi-Platform Packaging.
+          </li>
+        </ul>
+      </div>
+
+      <div class="course-goals">
+        <h3>Hands-on Projects</h3>
+        <ul>
+          <li>
+            <i class="fas fa-gamepad"></i> 3D Third-Person Action Prototype featuring stamina combat, lock-on camera, and hitboxes.
+          </li>
+          <li>
+            <i class="fas fa-trophy"></i> 2D Endless Platformer with object-pooled obstacles, parallax layers, and leaderboard persistence.
+          </li>
+          <li>
+            <i class="fas fa-wifi"></i> 2-Player Co-Op Arena Lobby demonstrating synchronized transforms and networked health triggers.
+          </li>
+        </ul>
+      </div>
+
+      <div class="course-goals">
+        <h3>Tools &amp; Technologies</h3>
+        <ul>
+          <li>
+            <i class="fas fa-wrench"></i> Unity LTS Engine (2022/6), Visual Studio / Rider, C# (.NET), Universal Render Pipeline (URP), Cinemachine, Animator, Unity Profiler, Netcode / Photon basics, and Git LFS.
+          </li>
+        </ul>
+      </div>
+
+      <div class="course-goals">
+        <h3>Skills You Will Develop</h3>
+        <ul>
+          <li>
+            <i class="fas fa-check-circle"></i> Production C# gameplay programming, physics debugging, UI architecture, frame-rate optimization, shader/lighting setup, and multiplayer prototyping.
+          </li>
+        </ul>
+      </div>
+
+      <div class="future-scope">
+        <h3>Career Opportunities</h3>
+        <ul>
+          <li>
+            <i class="fas fa-gamepad"></i> Game Developer
+          </li>
+          <li>
+            <i class="fas fa-cubes"></i> Unity Developer
+          </li>
+          <li>
+            <i class="fas fa-code"></i> Unreal Engine Developer
+          </li>
+          <li>
+            <i class="fas fa-pen-ruler"></i> Game Designer
+          </li>
+          <li>
+            <i class="fas fa-cube"></i> 3D Artist
+          </li>
+          <li>
+            <i class="fas fa-person-walking"></i> Game Animator
+          </li>
+          <li>
+            <i class="fas fa-palette"></i> Game UI/UX Designer
+          </li>
+          <li>
+            <i class="fas fa-vial"></i> Game Tester / QA Engineer
+          </li>
+          <li>
+            <i class="fas fa-vr-cardboard"></i> AR/VR Developer
+          </li>
+        </ul>
+      </div>
+
+      <!-- Syllabus Download Button -->
+      <div class="syllabus-download-wrapper">
+        <a href="./syllabus/Unity_Game_Development_course.png" download="unity-game-development-syllabus.png" class="btn-download-syllabus">
+          <i class="fas fa-file-download"></i> Download Syllabus
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ Section -->
+  <section class="faq-section">
+    <div class="container">
+      <div class="section-title">
+        <h2 style="text-align: center">Frequently Asked Questions</h2>
+      </div>
+
+      <div class="faq-content">
+        <div class="faq-item">
+          <div class="faq-question">
+            <h3>What distinguishes the Expert Unity Game Development course?</h3>
+            <span class="faq-icon"><i class="fas fa-chevron-down"></i></span>
+          </div>
+          <div class="faq-answer">
+            <p>It combines C# software engineering patterns (ScriptableObjects, pooling, FSMs), 2D/3D physics, URP lighting, profiling, and multiplayer prototypes in a structured studio curriculum.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <h3>Do I need prior C# experience to join?</h3>
+            <span class="faq-icon"><i class="fas fa-chevron-down"></i></span>
+          </div>
+          <div class="faq-answer">
+            <p>No prior coding experience is required. We start with C# programming fundamentals tailored specifically for game loops before advancing into complex Unity systems.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <h3>What playable projects will I graduate with?</h3>
+            <span class="faq-icon"><i class="fas fa-chevron-down"></i></span>
+          </div>
+          <div class="faq-answer">
+            <p>You will build a 3D third-person combat prototype, an optimized 2D arcade platformer, and a networked co-op arena prototype.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <h3>What career roles does this Unity track prepare me for?</h3>
+            <span class="faq-icon"><i class="fas fa-chevron-down"></i></span>
+          </div>
+          <div class="faq-answer">
+            <p>Graduates target Unity Developer, Gameplay Programmer, Technical Designer, and Interactive AR/VR Simulation Developer positions.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <div id="rn-footer"></div>
+  <script>RohilComponents.mountFooter();</script>
+
+  <!-- Back to Top Button -->
+  <div class="back-to-top" id="backToTop">
+    <i class="fas fa-arrow-up"></i>
+  </div>
+
+  <script>
+    // FAQ Accordion Functionality
+    document.querySelectorAll(".faq-question").forEach((question) => {
+      question.addEventListener("click", () => {
+        const faqItem = question.parentElement;
+
+        // Close all other FAQ items
+        document.querySelectorAll(".faq-item").forEach((item) => {
+          if (item !== faqItem) {
+            item.classList.remove("active");
+          }
+        });
+
+        // Toggle current FAQ item
+        faqItem.classList.toggle("active");
+      });
+    });
+
+    // Smooth scrolling for navigation links
+    document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+      anchor.addEventListener("click", function (e) {
+        e.preventDefault();
+
+        const targetId = this.getAttribute("href");
+        if (targetId === "#") return;
+
+        const targetElement = document.querySelector(targetId);
+        if (targetElement) {
+          window.scrollTo({
+            top: targetElement.offsetTop - 80,
+            behavior: "smooth",
+          });
+        }
+      });
+    });
+
+    // Back to Top Button
+    const backToTopButton = document.getElementById("backToTop");
+
+    window.addEventListener("scroll", () => {
+      if (window.pageYOffset > 300) {
+        backToTopButton.classList.add("active");
+      } else {
+        backToTopButton.classList.remove("active");
+      }
+    });
+
+    backToTopButton.addEventListener("click", () => {
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth",
+      });
+    });
+  </script>
+  <script src="./syllabus-data.js" defer></script>
+</body>
+
+</html>

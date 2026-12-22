@@ -414,7 +414,7 @@
 
         /*Banner*/
         .banner {
-            background-image: url(./optimized-images/artificial.jpg);
+            background-image: url(./optimized-images/artificial.webp);
             background-size: cover;
             background-position: center;
             color: var(--white);

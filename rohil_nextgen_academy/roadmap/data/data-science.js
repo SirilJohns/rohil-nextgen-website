@@ -7,7 +7,7 @@
     "title": "Data Science Roadmap",
     "subtitle": "Master Python Scientific Computing, Applied Math, Statistical Modeling, Machine Learning, and Production Deployment.",
     "heroIcon": "fa-solid fa-flask",
-    "bannerImage": "New folder/data_science.png",
+    "bannerImage": "New folder/data_science.webp",
     "bannerAlt": "Data Science Roadmap banner featuring data science globe, algorithms, and analytical charts",
     "bannerPosition": "center center",
     "highlights": [

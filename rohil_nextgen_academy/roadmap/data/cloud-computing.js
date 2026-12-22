@@ -8,7 +8,7 @@
     "subtitle": "Design, Deploy, Secure, and Scale Resilient Cloud Infrastructure Using AWS, VPCs, Serverless, and Terraform.",
     "heroIcon": "fa-solid fa-cloud",
     "bannerImage": "optimized-images/cloud.webp",
-    "bannerAlt": "Cloud Computing Roadmap banner featuring cloud infrastructure, servers, storage, and serverless services",
+    "bannerAlt": "Cloud Computing Roadmap banner showing cloud servers, storage, and serverless services",
     "bannerPosition": "center center",
     "highlights": [
       {

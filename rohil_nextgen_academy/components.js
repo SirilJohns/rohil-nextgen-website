@@ -24,7 +24,8 @@
     var isHome = currentPage === "index.html";
     var isTechblog = currentPage === "techblog.html";
     var isCareer = currentPage === "career.html";
-    var isHomeSection = isHome || isTechblog || isCareer;
+    var isGallery = currentPage === "gallery.html";
+    var isHomeSection = isHome || isTechblog || isCareer || isGallery;
 
     var isAssessment = currentPage === "assessment.html";
     var isBrowse = currentPage === "browsecourse.html";
@@ -36,7 +37,7 @@
     var isPlacementSuccess = currentPage === "placement-success.html";
     var isSupportSection = isPlacement || isCompanies || isColleges || isPlacementSuccess;
 
-    var isGallery = currentPage === "gallery.html";
+    var isRoadmap = currentPage === "roadmap.html";
     var isTestimonials = currentPage === "testimonials.html";
     var isContact = currentPage === "contact.html";
 
@@ -56,6 +57,7 @@
               '<div class="dropdown">' +
                 linkHtml("techblog.html", "Techblog", isTechblog, "dropdown-item", prefix) +
                 linkHtml("career.html", "Careers", isCareer, "dropdown-item", prefix) +
+                linkHtml("gallery.html", "Gallery", isGallery, "dropdown-item", prefix) +
               "</div>" +
             "</li>" +
             '<li class="nav-item">' + linkHtml("assessment.html", "Assessment", isAssessment, "", prefix) + "</li>" +
@@ -70,7 +72,7 @@
                 linkHtml("placement-success.html", "Placement Success", isPlacementSuccess, "dropdown-item", prefix) +
               "</div>" +
             "</li>" +
-            '<li class="nav-item">' + linkHtml("gallery.html", "Gallery", isGallery, "", prefix) + "</li>" +
+            '<li class="nav-item">' + linkHtml("roadmap.html", "Roadmap", isRoadmap, "", prefix) + "</li>" +
             '<li class="nav-item">' + linkHtml("testimonials.html", "Testimonials", isTestimonials, "", prefix) + "</li>" +
             '<li class="nav-item">' + linkHtml("contact.html", "Contact", isContact, "", prefix) + "</li>" +
           "</ul>" +
@@ -112,11 +114,17 @@
           '<div class="footer-column">' +
             "<h3>Contact Rohil NextGen</h3>" +
             '<ul class="footer-links">' +
-              '<li><a href="#"><i class="fas fa-map-marker-alt"></i> Rohil NextGen, Virudhunagar, Tamil Nadu</a></li>' +
+              '<li><a href="https://www.google.com/maps/search/?api=1&query=1st+Floor%2C+Canara+Bank+Building%2C+Madura+Coats+Colony%2C+Sivagami+Puram%2C+Virudhunagar%2C+Tamil+Nadu+626001" class="footer-address-link" target="_blank" rel="noopener noreferrer"><i class="fas fa-map-marker-alt"></i> 1st Floor, Canara Bank Building, Madura Coats Colony, Sivagami Puram, Virudhunagar, Tamil Nadu 626001</a></li>' +
               '<li><a href="tel:+919751867879"><i class="fas fa-phone"></i> +91 97518 67879</a></li>' +
               '<li><a href="mailto:admin@rohiltechnologies.com"><i class="fas fa-envelope"></i> admin@rohiltechnologies.com</a></li>' +
               '<li><a href="#"><i class="fas fa-clock"></i> Mon - Sat: 9:00 AM - 7:00 PM</a></li>' +
             "</ul>" +
+          "</div>" +
+          '<div class="footer-column">' +
+            "<h3>Find Us</h3>" +
+            '<div class="footer-map">' +
+              '<iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3934.0081782459893!2d77.9552722!3d9.5945627!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8e92e1d2827dd61b%3A0x9d5c3ab3c6f73659!2sRohil%20Technologies!5e0!3m2!1sen!2sin!4v1746714301791!5m2!1sen!2sin" width="100%" height="250" style="border:0;width:100%;height:250px;display:block;border-radius:8px;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Rohil NextGen Location Map"></iframe>' +
+            "</div>" +
           "</div>" +
         "</div>" +
         '<div class="footer-bottom">' +
@@ -244,6 +252,77 @@
     if (!el) return;
     el.outerHTML = buildFooterHtml(basePath);
   }
+
+  var componentBaseUrl = (function () {
+    var current = document.currentScript;
+    if (current && current.src) {
+      var idx = current.src.lastIndexOf("/");
+      if (idx !== -1) return current.src.slice(0, idx + 1);
+    }
+    return "./";
+  })();
+
+  function loadScriptOnce(src, onDone) {
+    var existing = document.querySelector('script[data-rn-src="' + src + '"]');
+    if (existing) {
+      if (existing.dataset.rnLoaded === "true") {
+        if (onDone) onDone();
+      } else if (onDone) {
+        existing.addEventListener("load", onDone, { once: true });
+        existing.addEventListener("error", onDone, { once: true });
+      }
+      return;
+    }
+
+    var script = document.createElement("script");
+    script.src = src;
+    script.async = false;
+    script.dataset.rnSrc = src;
+    script.onload = function () {
+      script.dataset.rnLoaded = "true";
+      if (onDone) onDone();
+    };
+    script.onerror = function () {
+      script.dataset.rnLoaded = "true";
+      if (onDone) onDone();
+    };
+    document.head.appendChild(script);
+  }
+
+  function bootstrapChatbotAssistant() {
+    if (window.__rnChatbotBootstrapped) return;
+
+    function start() {
+      if (!document.getElementById("chatContainer") || !document.getElementById("chatInput")) {
+        return;
+      }
+      window.__rnChatbotBootstrapped = true;
+
+      function loadDetailsAndAssistant() {
+        loadScriptOnce(componentBaseUrl + "chatbot-course-details.js", function () {
+          loadScriptOnce(componentBaseUrl + "chatbot-assistant.js", function () {
+            if (window.RohilChatbotAssistant && typeof window.RohilChatbotAssistant.init === "function") {
+              window.RohilChatbotAssistant.init();
+            }
+          });
+        });
+      }
+
+      if (window.ROHIL_COURSE_CATALOG && Array.isArray(window.ROHIL_COURSE_CATALOG.courses)) {
+        loadDetailsAndAssistant();
+      } else {
+        loadScriptOnce(componentBaseUrl + "courses-data.js", loadDetailsAndAssistant);
+      }
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", start);
+    } else {
+      start();
+    }
+  }
+
+  bootstrapChatbotAssistant();
 
   window.RohilComponents = {
     mountNavbar: mountNavbar,

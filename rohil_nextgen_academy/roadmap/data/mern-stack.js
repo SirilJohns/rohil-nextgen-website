@@ -7,7 +7,7 @@
     "title": "MERN Stack Development Roadmap",
     "subtitle": "Build Modern Full-Stack JavaScript Web Apps with MongoDB, Express.js, React, and Node.js.",
     "heroIcon": "fa-solid fa-layer-group",
-    "bannerImage": "banner images/mern_stack.png",
+    "bannerImage": "banner images/mern_stack.webp",
     "bannerAlt": "MERN Stack Development Roadmap banner featuring MongoDB and full-stack coding workstation",
     "bannerPosition": "center center",
     "highlights": [

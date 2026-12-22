@@ -5,7 +5,7 @@
 
 const VALID_LEVELS = new Set(["basic", "intermediate", "advanced"]);
 export const MCQ_ONLY_COURSE_IDS = Object.freeze(
-  new Set(["ui-ux-design", "digital-marketing", "business-analytics"])
+  new Set(["ui-ux-design", "digital-marketing", "business-analytics", "game-development"])
 );
 
 /**

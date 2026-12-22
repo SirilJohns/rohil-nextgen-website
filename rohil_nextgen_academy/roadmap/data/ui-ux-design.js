@@ -7,7 +7,7 @@
     "title": "UI/UX Design Roadmap",
     "subtitle": "Design Intuitive Digital Products with User Research, Wireframing, Figma Design Systems, and Usability Testing.",
     "heroIcon": "fa-solid fa-pen-ruler",
-    "bannerImage": "courses_banner_images/ui_ux.png",
+    "bannerImage": "courses_banner_images/ui_ux.webp",
     "bannerAlt": "UI/UX Design Roadmap banner showcasing interactive interface design and wireframe tools",
     "bannerPosition": "center 46%",
     "highlights": [

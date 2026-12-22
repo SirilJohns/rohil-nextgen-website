@@ -71,7 +71,8 @@ export const APPROVED_COURSES = Object.freeze([
   { courseId: "database-management", title: "Database Management", category: "Databases & Core IT" },
   { courseId: "salesforce-development", title: "Salesforce Development", category: "ERP & CRM Enterprise" },
   { courseId: "graphic-design", title: "Graphic Design", category: "UI/UX & Design" },
-  { courseId: "video-editing", title: "Video Editing", category: "UI/UX & Design" }
+  { courseId: "video-editing", title: "Video Editing", category: "UI/UX & Design" },
+  { courseId: "game-development", title: "Game Development", category: "Game Development" }
 ]).map((course, index) => ({
   ...course,
   order: index + 1,
@@ -85,7 +86,7 @@ export const APPROVED_COURSES = Object.freeze([
 }));
 
 export const MCQ_ONLY_COURSE_IDS = Object.freeze(
-  new Set(["ui-ux-design", "digital-marketing", "business-analytics"])
+  new Set(["ui-ux-design", "digital-marketing", "business-analytics", "game-development"])
 );
 
 /**

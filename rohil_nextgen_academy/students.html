@@ -102,6 +102,9 @@
         <button type="button" class="rn-nav-btn" data-tab="questionsTab">
           <i class="fas fa-circle-question" aria-hidden="true"></i> Question Management
         </button>
+        <button type="button" class="rn-nav-btn" data-tab="enquiriesTab">
+          <i class="fas fa-comments" aria-hidden="true"></i> Chatbot Enquiries
+        </button>
       </nav>
 
       <div class="rn-sidebar-footer">
@@ -206,7 +209,7 @@
             <div class="rn-panel-head">
               <div>
                 <h2>Course-wise Student Distribution</h2>
-                <p>Registered student count across the 21 approved courses</p>
+                <p>Registered student count across the 22 approved courses</p>
               </div>
             </div>
             <div id="overviewCourseCounts" class="rn-course-counts-grid"></div>
@@ -324,11 +327,11 @@
             </div>
           </section>
 
-          <!-- All 21 Courses Clickable Selection Cards -->
+          <!-- All 22 Courses Clickable Selection Cards -->
           <section id="qCoursesCardsSection" class="rn-panel" aria-label="Course Selection">
             <div class="rn-panel-head">
               <div>
-                <h2>Select a Course to Manage Questions (21 Approved Courses)</h2>
+                <h2>Select a Course to Manage Questions (22 Approved Courses)</h2>
                 <p>Click any course card to view and manage only that course's questions, counts, and bulk uploads.</p>
               </div>
             </div>
@@ -340,7 +343,7 @@
             <div class="rn-panel-head">
               <div>
                 <h2 id="qBankHeading">Question Bank &amp; Filters</h2>
-                <p id="qBankSubheading">Manage MCQs across all 21 courses and Basic (15), Intermediate (15), and
+                <p id="qBankSubheading">Manage MCQs across all 22 courses and Basic (15), Intermediate (15), and
                   Advanced (20) levels. Answer keys are stored separately in <code>questionKeys</code>.</p>
               </div>
               <div class="rn-question-toolbar-actions">
@@ -370,7 +373,7 @@
               <div class="rn-form-group">
                 <label for="qCourseFilter">Filter by Course</label>
                 <select id="qCourseFilter" class="rn-control">
-                  <option value="">All 21 Courses</option>
+                  <option value="">All 22 Courses</option>
                 </select>
               </div>
               <div class="rn-form-group">
@@ -412,12 +415,101 @@
           <section id="qCourseCoverageSection" class="rn-panel" aria-label="Course-wise Question Coverage">
             <div class="rn-panel-head">
               <div>
-                <h2>Course-wise Question Coverage (21 Courses)</h2>
+                <h2>Course-wise Question Coverage (22 Courses)</h2>
                 <p>A course is <strong>Ready</strong> only when active question counts meet Basic (15), Intermediate
                   (15), and Advanced (20) targets (50 total).</p>
               </div>
             </div>
             <div id="courseCoverageWrap" class="rn-table-wrap"></div>
+          </section>
+        </section>
+        <!-- Tab 6: Chatbot Enquiries -->
+        <section id="enquiriesTab" class="rn-tab-section rn-hidden" aria-label="Chatbot Enquiries">
+          <div id="enquiriesErrorBanner" class="rn-alert rn-alert-error rn-hidden" role="alert"></div>
+
+          <section class="rn-kpi-grid" aria-label="Chatbot Enquiry Summary">
+            <div class="rn-kpi-card">
+              <div class="rn-kpi-label"><span>Total Enquiries</span><i class="fas fa-comments" aria-hidden="true"></i></div>
+              <div id="enqKpiTotal" class="rn-kpi-value">0</div>
+            </div>
+            <div class="rn-kpi-card">
+              <div class="rn-kpi-label"><span>New</span><i class="fas fa-inbox" aria-hidden="true"></i></div>
+              <div id="enqKpiNew" class="rn-kpi-value">0</div>
+            </div>
+            <div class="rn-kpi-card">
+              <div class="rn-kpi-label"><span>Follow-up</span><i class="fas fa-clock" aria-hidden="true"></i></div>
+              <div id="enqKpiFollowup" class="rn-kpi-value">0</div>
+            </div>
+            <div class="rn-kpi-card">
+              <div class="rn-kpi-label"><span>Converted</span><i class="fas fa-circle-check" aria-hidden="true"></i></div>
+              <div id="enqKpiConverted" class="rn-kpi-value">0</div>
+            </div>
+          </section>
+
+          <section class="rn-panel" aria-label="Enquiry Filters">
+            <div class="rn-panel-head">
+              <div>
+                <h2>Filter &amp; Search Enquiries</h2>
+                <p>Search by student name, mobile, email, or Enquiry ID, and filter by course, date, or status</p>
+              </div>
+              <div class="rn-enq-actions">
+                <button type="button" id="manageHrContactsBtn" class="rn-btn rn-btn-secondary">
+                  <i class="fas fa-address-book" aria-hidden="true"></i> Manage HR Contacts
+                </button>
+                <button type="button" id="refreshEnquiriesBtn" class="rn-btn rn-btn-secondary">
+                  <i class="fas fa-rotate" aria-hidden="true"></i> Refresh
+                </button>
+              </div>
+            </div>
+
+            <div class="rn-filters-grid">
+              <div class="rn-form-group">
+                <label for="enqSearchInput">Search Name / Mobile / ID</label>
+                <input type="text" id="enqSearchInput" class="rn-control" placeholder="Search name, phone, email, or ID..." />
+              </div>
+              <div class="rn-form-group">
+                <label for="enqCourseFilter">Interested Course</label>
+                <select id="enqCourseFilter" class="rn-control">
+                  <option value="">All Courses</option>
+                </select>
+              </div>
+              <div class="rn-form-group">
+                <label for="enqDateFilter">Enquiry Date</label>
+                <input type="date" id="enqDateFilter" class="rn-control" />
+              </div>
+              <div class="rn-form-group">
+                <label for="enqStatusFilter">Status</label>
+                <select id="enqStatusFilter" class="rn-control">
+                  <option value="">All Statuses</option>
+                  <option value="New">New</option>
+                  <option value="Contacted">Contacted</option>
+                  <option value="Follow-up">Follow-up</option>
+                  <option value="Converted">Converted</option>
+                </select>
+              </div>
+              <div class="rn-form-group">
+                <label for="enqSortSelect">Sort Order</label>
+                <select id="enqSortSelect" class="rn-control">
+                  <option value="newest">Newest First</option>
+                  <option value="oldest">Oldest First</option>
+                </select>
+              </div>
+              <div class="rn-form-group" style="display:flex;align-items:flex-end;">
+                <button type="button" id="resetEnqFiltersBtn" class="rn-btn rn-btn-secondary rn-btn-block">
+                  <i class="fas fa-filter-circle-xmark" aria-hidden="true"></i> Reset
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <section class="rn-panel" aria-label="Chatbot Enquiries Table">
+            <div class="rn-panel-head">
+              <div>
+                <h2>Chatbot Enquiries</h2>
+                <p>View full conversations, update enquiry status, and share individual enquiries with HR</p>
+              </div>
+            </div>
+            <div id="enquiriesTableWrap" class="rn-table-wrap"></div>
           </section>
         </section>
       </main>
@@ -908,6 +1000,174 @@
             <i class="fas fa-cloud-arrow-up" aria-hidden="true"></i> Import Valid Coding Questions
           </button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Enquiry Details Modal -->
+  <div id="enquiryDetailModal" class="rn-modal-backdrop rn-hidden" role="dialog" aria-modal="true"
+    aria-labelledby="enqModalTitle">
+    <div class="rn-modal-panel">
+      <div class="rn-modal-head">
+        <div>
+          <h3 id="enqModalTitle">Enquiry Details</h3>
+          <p id="enqModalSubtitle" style="font-size: 0.84rem; color: var(--rn-muted);"></p>
+        </div>
+        <button type="button" id="closeEnquiryModalBtn" class="rn-btn rn-btn-secondary rn-btn-sm">
+          <i class="fas fa-times" aria-hidden="true"></i> Close
+        </button>
+      </div>
+      <div class="rn-modal-body">
+        <div id="enqModalAlert" class="rn-alert rn-alert-info rn-hidden" role="status"></div>
+        <div id="enqModalDetailsGrid" class="rn-detail-grid"></div>
+
+        <div class="rn-enq-status-bar">
+          <div class="rn-form-group" style="margin-bottom:0;min-width:200px;flex:1;">
+            <label for="enqModalStatusSelect">Update Enquiry Status</label>
+            <select id="enqModalStatusSelect" class="rn-control">
+              <option value="New">New</option>
+              <option value="Contacted">Contacted</option>
+              <option value="Follow-up">Follow-up</option>
+              <option value="Converted">Converted</option>
+            </select>
+          </div>
+          <button type="button" id="saveEnqStatusBtn" class="rn-btn rn-btn-primary">
+            <i class="fas fa-save" aria-hidden="true"></i> Save Status
+          </button>
+          <button type="button" id="shareFromDetailBtn" class="rn-btn rn-btn-secondary">
+            <i class="fas fa-share-nodes" aria-hidden="true"></i> Share with HR
+          </button>
+        </div>
+
+        <h4 style="margin:18px 0 10px;font-size:1rem;">Complete Chat Conversation</h4>
+        <div id="enqModalConversationWrap" class="rn-conv-wrap"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Share with HR Modal -->
+  <div id="shareHrModal" class="rn-modal-backdrop rn-hidden" role="dialog" aria-modal="true"
+    aria-labelledby="shareHrTitle">
+    <div class="rn-modal-panel rn-modal-panel-md">
+      <div class="rn-modal-head">
+        <div>
+          <h3 id="shareHrTitle">Share with HR</h3>
+          <p id="shareHrSubtitle" style="font-size: 0.84rem; color: var(--rn-muted);"></p>
+        </div>
+        <button type="button" id="closeShareHrModalBtn" class="rn-btn rn-btn-secondary rn-btn-sm">
+          <i class="fas fa-times" aria-hidden="true"></i> Close
+        </button>
+      </div>
+      <div class="rn-modal-body">
+        <div id="shareHrAlert" class="rn-alert rn-alert-info rn-hidden" role="status"></div>
+
+        <div class="rn-form-group">
+          <label for="shareHrContactSelect">Select Saved HR Contact</label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <select id="shareHrContactSelect" class="rn-control" style="flex:1;min-width:220px;">
+              <option value="">-- Select HR Recipient --</option>
+            </select>
+            <button type="button" id="shareOpenHrManagerBtn" class="rn-btn rn-btn-secondary rn-btn-sm">
+              <i class="fas fa-address-book" aria-hidden="true"></i> Manage
+            </button>
+          </div>
+        </div>
+
+        <div class="rn-modal-form-grid">
+          <div class="rn-form-group">
+            <label for="shareHrEmailInput">HR Email Address</label>
+            <input type="email" id="shareHrEmailInput" class="rn-control" placeholder="Enter HR email address" />
+          </div>
+          <div class="rn-form-group">
+            <label for="shareHrPhoneInput">HR WhatsApp Number (optional)</label>
+            <input type="tel" id="shareHrPhoneInput" class="rn-control" placeholder="e.g. 919876543210" />
+          </div>
+        </div>
+
+        <div class="rn-form-group">
+          <label for="shareHrEmailSubject">Email Subject</label>
+          <input type="text" id="shareHrEmailSubject" class="rn-control" />
+        </div>
+
+        <div class="rn-form-group">
+          <label class="rn-checkbox-label">
+            <input type="checkbox" id="shareIncludeConversation" checked />
+            <span>Include complete chat conversation</span>
+          </label>
+        </div>
+
+        <div class="rn-form-group">
+          <label for="shareHrMessagePreview">Review Enquiry Message</label>
+          <textarea id="shareHrMessagePreview" class="rn-control rn-textarea" rows="10"></textarea>
+        </div>
+
+        <div class="rn-enq-share-buttons">
+          <button type="button" id="shareViaWhatsappBtn" class="rn-btn rn-btn-primary">
+            <i class="fab fa-whatsapp" aria-hidden="true"></i> Share via WhatsApp
+          </button>
+          <button type="button" id="shareViaEmailBtn" class="rn-btn rn-btn-secondary">
+            <i class="fas fa-envelope" aria-hidden="true"></i> Share via Email
+          </button>
+          <button type="button" id="copyEnquiryBtn" class="rn-btn rn-btn-secondary">
+            <i class="fas fa-copy" aria-hidden="true"></i> Copy Enquiry Details
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HR Contact Management Modal -->
+  <div id="hrContactsModal" class="rn-modal-backdrop rn-hidden" role="dialog" aria-modal="true"
+    aria-labelledby="hrContactsTitle">
+    <div class="rn-modal-panel">
+      <div class="rn-modal-head">
+        <div>
+          <h3 id="hrContactsTitle">HR Contact Management</h3>
+          <p style="font-size: 0.84rem; color: var(--rn-muted);">Authorized admins only — manage verified HR recipients stored in <code>hrContacts</code>.</p>
+        </div>
+        <button type="button" id="closeHrContactsModalBtn" class="rn-btn rn-btn-secondary rn-btn-sm">
+          <i class="fas fa-times" aria-hidden="true"></i> Close
+        </button>
+      </div>
+      <div class="rn-modal-body">
+        <div id="hrContactsAlert" class="rn-alert rn-alert-info rn-hidden" role="status"></div>
+
+        <form id="hrContactForm" novalidate style="margin-bottom:18px;">
+          <input type="hidden" id="hrContactIdInput" value="" />
+          <div class="rn-modal-form-grid">
+            <div class="rn-form-group">
+              <label for="hrNameInput">Full Name <span class="rn-required">*</span></label>
+              <input type="text" id="hrNameInput" class="rn-control" placeholder="HR contact name" maxlength="120" required />
+            </div>
+            <div class="rn-form-group">
+              <label for="hrRoleInput">Role / Department</label>
+              <input type="text" id="hrRoleInput" class="rn-control" placeholder="e.g. HR Manager / Admissions" maxlength="100" />
+            </div>
+            <div class="rn-form-group">
+              <label for="hrEmailInput">Email Address <span class="rn-required">*</span></label>
+              <input type="email" id="hrEmailInput" class="rn-control" placeholder="Enter verified HR email" maxlength="160" required />
+            </div>
+            <div class="rn-form-group">
+              <label for="hrPhoneInput">WhatsApp / Mobile Number</label>
+              <input type="tel" id="hrPhoneInput" class="rn-control" placeholder="e.g. +919876543210" maxlength="15" />
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+            <label class="rn-checkbox-label">
+              <input type="checkbox" id="hrActiveCheckbox" checked />
+              <span>Active recipient</span>
+            </label>
+            <div class="rn-enq-actions">
+              <button type="button" id="cancelHrEditBtn" class="rn-btn rn-btn-secondary rn-hidden">Cancel Edit</button>
+              <button type="submit" id="saveHrContactBtn" class="rn-btn rn-btn-primary">
+                <i class="fas fa-plus" aria-hidden="true"></i> Add HR Contact
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <h4 style="margin-bottom:10px;font-size:1rem;">Saved HR Contacts</h4>
+        <div id="hrContactsListWrap" class="rn-table-wrap"></div>
       </div>
     </div>
   </div>

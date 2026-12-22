@@ -7,7 +7,7 @@
     "title": "Graphic Design Roadmap",
     "subtitle": "Master Visual Communication, Typography, Brand Identity, Adobe Illustrator, Photoshop, and Print Craft.",
     "heroIcon": "fa-solid fa-palette",
-    "bannerImage": "courses_banner_images/graphic_design.png",
+    "bannerImage": "courses_banner_images/graphic_design.webp",
     "bannerAlt": "Graphic Design Roadmap banner displaying creative studio workspace, tablet, and Adobe design tools",
     "bannerPosition": "center 45%",
     "highlights": [

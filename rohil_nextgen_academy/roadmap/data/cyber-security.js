@@ -7,7 +7,7 @@
     "title": "Cyber Security Roadmap",
     "subtitle": "Learn Network Defense, Ethical Hacking, OWASP Web Security, SOC Monitoring, SIEM, and Cloud Security.",
     "heroIcon": "fa-solid fa-shield-halved",
-    "bannerImage": "courses_banner_images/cyber_security_fundamentals.png",
+    "bannerImage": "courses_banner_images/cyber_security_fundamentals.webp",
     "bannerAlt": "Cyber Security Roadmap banner depicting ethical hacking, security monitoring, and network protection",
     "bannerPosition": "center center",
     "highlights": [

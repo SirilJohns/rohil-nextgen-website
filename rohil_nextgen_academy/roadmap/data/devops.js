@@ -8,7 +8,7 @@
     "subtitle": "Automate Software Delivery End-to-End Using Linux, Git, Docker, Kubernetes, CI/CD, Terraform, and Observability.",
     "heroIcon": "fa-solid fa-infinity",
     "bannerImage": "optimized-images/devops.webp",
-    "bannerAlt": "DevOps Roadmap banner highlighting continuous integration, delivery pipeline, testing, and monitoring",
+    "bannerAlt": "DevOps Roadmap banner featuring CI/CD pipelines, testing, deployment, and monitoring",
     "bannerPosition": "center 50%",
     "highlights": [
       {

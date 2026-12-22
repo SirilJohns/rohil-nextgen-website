@@ -148,6 +148,84 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
+    function validEnquiryString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function validEmail(val) {
+      return val is string
+        && val.size() >= 5
+        && val.size() <= 160
+        && val.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
+    }
+
+    function validPhone(val) {
+      return val is string
+        && val.size() >= 10
+        && val.size() <= 15
+        && val.matches('^\\+?[0-9]{10,15}$');
+    }
+
+    // Chatbot course enquiries:
+    // - Public visitors may ONLY create a validated new enquiry with explicit consent.
+    // - Reading, listing, updating status, and deleting are STRICTLY admin-only.
+    match /chatbotEnquiries/{enquiryId} {
+      allow read: if isAdmin();
+
+      allow create: if request.resource.data.keys().hasOnly([
+          'enquiryId', 'fullName', 'mobile', 'email', 'interestedCourse',
+          'conversation', 'enquiryDate', 'enquiryTime', 'status',
+          'consentGiven', 'consentTimestamp', 'source', 'dedupeKey',
+          'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.enquiryId is string
+        && request.resource.data.enquiryId == enquiryId
+        && request.resource.data.enquiryId.matches('^RNQ-[0-9]{8}-[A-Z0-9]{6}$')
+        && validEnquiryString(request.resource.data.fullName, 2, 120)
+        && validPhone(request.resource.data.mobile)
+        && validEmail(request.resource.data.email)
+        && validEnquiryString(request.resource.data.interestedCourse, 2, 160)
+        && request.resource.data.conversation is list
+        && request.resource.data.conversation.size() <= 100
+        && request.resource.data.enquiryDate is string
+        && request.resource.data.enquiryDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && validEnquiryString(request.resource.data.enquiryTime, 3, 32)
+        && request.resource.data.status == 'New'
+        && request.resource.data.consentGiven == true
+        && validEnquiryString(request.resource.data.consentTimestamp, 10, 40)
+        && request.resource.data.source == 'chatbot'
+        && validEnquiryString(request.resource.data.dedupeKey, 8, 220)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && hasNoPasswordFields(request.resource.data);
+
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && request.resource.data.status in ['New', 'Contacted', 'Follow-up', 'Converted']
+        && request.resource.data.updatedAt == request.time;
+
+      allow delete: if isAdmin();
+    }
+
+    // HR contacts used for sharing enquiries from the Admin Dashboard (strictly admin-only)
+    match /hrContacts/{contactId} {
+      allow read, delete: if isAdmin();
+
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly([
+          'name', 'role', 'email', 'phone', 'isActive', 'createdAt', 'updatedAt'
+        ])
+        && validEnquiryString(request.resource.data.name, 2, 120)
+        && request.resource.data.role is string
+        && request.resource.data.role.size() <= 100
+        && validEmail(request.resource.data.email)
+        && request.resource.data.phone is string
+        && (request.resource.data.phone == '' || validPhone(request.resource.data.phone))
+        && request.resource.data.isActive is bool
+        && request.resource.data.updatedAt == request.time
+        && hasNoPasswordFields(request.resource.data);
+    }
+
     // Deny all other collections by default
     match /{document=**} {
       allow read, write: if false;

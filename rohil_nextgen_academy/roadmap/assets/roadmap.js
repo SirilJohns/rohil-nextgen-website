@@ -21,7 +21,8 @@
     "devops",
     "digital-marketing",
     "salesforce-development",
-    "software-testing"
+    "software-testing",
+    "game-development"
   ];
 
   function escapeHtml(value) {
@@ -150,8 +151,8 @@
       var p = errEl.querySelector("p");
       if (p) {
         p.textContent = slug
-          ? 'No roadmap matched "' + slug + '". Choose any of our 20 technology career paths below.'
-          : "No course ID was provided in the URL. Choose any of our 20 technology career paths below.";
+          ? 'No roadmap matched "' + slug + '". Choose any of our 21 technology career paths below.'
+          : "No course ID was provided in the URL. Choose any of our 21 technology career paths below.";
       }
     }
     document.title = "Roadmap Not Found - Rohil NextGen";
@@ -1066,6 +1067,11 @@
     renderQuickNav();
     renderMilestones();
     renderFinalOutcome();
+    var coursePageLink = document.getElementById("jrCoursePageLink");
+    if (coursePageLink && courseData.courseUrl) {
+      coursePageLink.setAttribute("href", courseData.courseUrl);
+      coursePageLink.hidden = false;
+    }
     animateRoadPaths();
     initScrollLinkedJourney();
   }
@@ -1086,7 +1092,7 @@
     return;
   }
 
-  var dataScriptUrl = ROADMAP_BASE_URL + "data/" + encodeURIComponent(slug) + ".js?v=6";
+  var dataScriptUrl = ROADMAP_BASE_URL + "data/" + encodeURIComponent(slug) + ".js?v=7";
   window.ROHIL_ROADMAP_COURSE_DATA = null;
   Promise.all([domReadyPromise, loadScript(dataScriptUrl)])
     .then(function () {

@@ -8,7 +8,8 @@
     { id: "data-ai", label: "Data & AI" },
     { id: "cyber-security", label: "Cyber Security" },
     { id: "digital-marketing", label: "Digital Marketing" },
-    { id: "cloud-devops", label: "Cloud & DevOps" }
+    { id: "cloud-devops", label: "Cloud & DevOps" },
+    { id: "game-development", label: "Game Development" }
   ];
 
   var courses = [
@@ -211,6 +212,17 @@
       icon: "fa-solid fa-check-double",
       description: "Ensure software quality with manual test design, SQL checks, Selenium automation, API testing, and CI/CD.",
       roadmapUrl: "roadmap/roadmap.html?course=software-testing"
+    },
+    {
+      id: 21,
+      slug: "game-development",
+      title: "Game Development Roadmap",
+      category: "game-development",
+      categoryLabel: "Game Development",
+      icon: "fa-solid fa-gamepad",
+      description: "Complete 7-stage path covering Game Design, C# Programming, Unity, Unreal Engine, 2D & 3D Games, AI, VFX, multiplayer & publishing.",
+      roadmapUrl: "roadmap/roadmap.html?course=game-development",
+      courseUrl: "browsecourse.html"
     }
   ];
 

@@ -1139,6 +1139,14 @@
       "downloadFilename": "ai-security-and-responsibility-syllabus.png"
     },
     {
+      "id": 254,
+      "title": "AI Video Generation",
+      "category": "ai-ml",
+      "detailsUrl": "ai-video-generation.html",
+      "syllabusPath": "./syllabus/Ai_video_generation.png",
+      "downloadFilename": "ai-video-generation-syllabus.png"
+    },
+    {
       "id": 143,
       "title": "Cloud Computing Fundamentals",
       "category": "cloud-devops",
@@ -2025,6 +2033,62 @@
       "detailsUrl": "freelancing-agency-management-and-business-development.html",
       "syllabusPath": "./syllabus/Freelancing_Agency%20Management.png",
       "downloadFilename": "freelancing-agency-management-and-business-development-syllabus.png"
+    },
+    {
+      "id": 255,
+      "title": "Unity Game Development",
+      "category": "game-development",
+      "detailsUrl": "unity-game-development.html",
+      "syllabusPath": "./syllabus/Unity_Game_Development_course.png",
+      "downloadFilename": "unity-game-development-syllabus.png"
+    },
+    {
+      "id": 256,
+      "title": "Unreal Engine Development",
+      "category": "game-development",
+      "detailsUrl": "unreal-engine-development.html",
+      "syllabusPath": "./syllabus/Unreal_Engine_development_course.png",
+      "downloadFilename": "unreal-engine-development-syllabus.png"
+    },
+    {
+      "id": 257,
+      "title": "2D Game Development",
+      "category": "game-development",
+      "detailsUrl": "2d-game-development.html",
+      "syllabusPath": "./syllabus/2D_Game_Development_Course_Topics.png",
+      "downloadFilename": "2d-game-development-syllabus.png"
+    },
+    {
+      "id": 258,
+      "title": "3D Game Development",
+      "category": "game-development",
+      "detailsUrl": "3d-game-development.html",
+      "syllabusPath": "./syllabus/3D_Game_Development_course.png",
+      "downloadFilename": "3d-game-development-syllabus.png"
+    },
+    {
+      "id": 259,
+      "title": "Mobile Game Development",
+      "category": "game-development",
+      "detailsUrl": "mobile-game-development.html",
+      "syllabusPath": "./syllabus/Mobile_game_development_course.png",
+      "downloadFilename": "mobile-game-development-syllabus.png"
+    },
+    {
+      "id": 260,
+      "title": "Game Art & Animation",
+      "category": "game-development",
+      "detailsUrl": "game-art-and-animation.html",
+      "syllabusPath": "./syllabus/Game_Art_Animation_Course.png",
+      "downloadFilename": "game-art-and-animation-syllabus.png"
+    },
+    {
+      "id": 261,
+      "title": "AI in Game Development",
+      "category": "game-development",
+      "detailsUrl": "ai-in-game-development.html",
+      "syllabusPath": "./syllabus/AI_in_Game_Development_course.png",
+      "downloadFilename": "ai-in-game-development-syllabus.png"
     }
   ];
 

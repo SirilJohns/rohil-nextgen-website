@@ -1921,8 +1921,8 @@
         const message =
           `ðŸ“Œ *New Job Application - Rohil NextGen*\n\n` +
           `ðŸ‘¤ *Name:* ${name}\n` +
-          `ðŸ“§ *Email:* ${email}\n` +
-          `ðŸ“± *Phone:* ${phone}\n` +
+          `📧 *Email:* ${email}\n` +
+          `📱 *Phone:* ${phone}\n` +
           `ðŸ’¼ *Position:* ${job}\n` +
           `ðŸ¢ *Company:* Rohil NextGen\n` +
           `ðŸ“… *Applied:* ${new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}\n` +
@@ -1991,7 +1991,7 @@
       function getBotResponse(m) {
         const msg = m.toLowerCase();
         if (msg.includes("hi") || msg.includes("hello"))
-          return "Hi there! ðŸ‘‹ Welcome to Rohil NextGen. How can I help you?";
+          return "Hi there! 👋 Welcome to Rohil NextGen. How can I help you?";
         if (msg.includes("courses")) {
           courseList.style.display = "flex";
           return "Here are our trending courses! Click any course to learn more.";
@@ -2003,8 +2003,8 @@
         if (msg.includes("placement") || msg.includes("job"))
           return "We provide 100% placement assistance! Check our Careers page for job openings.";
         if (msg.includes("contact"))
-          return "ðŸ“ž +91 97518 67879 | ðŸ“§ admin@rohiltechnologies.com | ðŸ’¬ WhatsApp: wa.me/919751867879";
-        if (msg.includes("thank")) return "You're welcome! ðŸ˜Š";
+          return "📞 +91 97518 67879 | 📧 admin@rohiltechnologies.com | 💬 WhatsApp: wa.me/919751867879";
+        if (msg.includes("thank")) return "You're welcome! 😊";
         if (msg.includes("apply"))
           return "You can apply for jobs on our Careers page! Click the 'Apply via WhatsApp' button on any job card.";
         return "Type 'courses' to see our programs! Or ask about 'placement', 'contact', or 'apply'.";

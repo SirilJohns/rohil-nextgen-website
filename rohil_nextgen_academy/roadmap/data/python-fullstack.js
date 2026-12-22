@@ -7,7 +7,7 @@
     "title": "Python Full Stack Development Roadmap",
     "subtitle": "Master Python, Modern Web UI, Django, FastAPI, Databases, and Cloud Deployment Step by Step.",
     "heroIcon": "fa-brands fa-python",
-    "bannerImage": "banner images/django.png",
+    "bannerImage": "banner images/django.webp",
     "bannerAlt": "Python Full Stack Development Roadmap banner with Python and Django full-stack icons",
     "bannerPosition": "center center",
     "highlights": [

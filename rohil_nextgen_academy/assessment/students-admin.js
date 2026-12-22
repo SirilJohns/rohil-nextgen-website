@@ -18,6 +18,7 @@ const auth = firebaseConfigMod.adminAuth || firebaseConfigMod.auth;
 const db = firebaseConfigMod.adminDb || firebaseConfigMod.db;
 import { APPROVED_COURSES, ASSESSMENT_LEVELS, COLLECTIONS } from "./firestore-service.js";
 import { requestAttemptEvaluation, fetchSupportedCompilers } from "./evaluator-client.js";
+import { initEnquiriesAdmin, loadEnquiriesData, resetEnquiriesState } from "./chatbot-enquiries-admin.js";
 
 const QUESTION_KEYS_COLLECTION = "questionKeys";
 const CODING_KEYS_COLLECTION = "codingQuestionKeys";
@@ -794,6 +795,7 @@ async function loadAdminData() {
     renderKpiSummary();
     renderFilteredViews();
     await loadQuestionsData();
+    await loadEnquiriesData();
   } catch (err) {
     showInfo($("dashboardInfoBanner"), "");
     showError(
@@ -809,20 +811,22 @@ async function loadAdminData() {
 
 function switchTab(tabId) {
   state.activeTab = tabId;
-  const isQuestionsTab = tabId === "questionsTab";
+  const hideStudentChrome = tabId === "questionsTab" || tabId === "enquiriesTab";
   const titles = {
     overviewTab: "Dashboard Summary",
     studentsTab: "Registered Students",
     attemptsTab: "Assessment History",
     coursesTab: "Course Breakdown",
-    questionsTab: "Question Management"
+    questionsTab: "Question Management",
+    enquiriesTab: "Chatbot Enquiries"
   };
   const subtitles = {
     overviewTab: "Manage registered students and monitor Basic, Intermediate & Advanced performance",
     studentsTab: "View registered student profiles and level-wise summaries",
     attemptsTab: "Monitor assessment submissions and evaluation status",
-    coursesTab: "Track enrollment and assessment volume across all 21 courses",
-    questionsTab: "Manage MCQs in questions, answer keys in questionKeys, and 21-course coverage"
+    coursesTab: "Track enrollment and assessment volume across all 22 courses",
+    questionsTab: "Manage MCQs in questions, answer keys in questionKeys, and 22-course coverage",
+    enquiriesTab: "Manage student enquiries collected from the website chatbot and share with HR"
   };
 
   document.querySelectorAll(".rn-tab-section").forEach((sec) => {
@@ -832,9 +836,9 @@ function switchTab(tabId) {
     btn.classList.toggle("active", btn.getAttribute("data-tab") === tabId);
   });
 
-  $("studentKpiSection")?.classList.toggle("rn-hidden", isQuestionsTab);
-  $("studentFiltersSection")?.classList.toggle("rn-hidden", isQuestionsTab);
-  $("exportExcelBtn")?.classList.toggle("rn-hidden", isQuestionsTab);
+  $("studentKpiSection")?.classList.toggle("rn-hidden", hideStudentChrome);
+  $("studentFiltersSection")?.classList.toggle("rn-hidden", hideStudentChrome);
+  $("exportExcelBtn")?.classList.toggle("rn-hidden", hideStudentChrome);
 
   if ($("topbarTitle")) $("topbarTitle").textContent = titles[tabId] || "Student Management";
   if ($("topbarSubtitle")) $("topbarSubtitle").textContent = subtitles[tabId] || "";
@@ -1381,8 +1385,8 @@ function renderQuestionViewMode() {
     }
     if ($("qBankSubheading")) {
       $("qBankSubheading").innerHTML = isCoding
-        ? "Manage multi-language coding challenges across all 21 courses (Basic: 3, Intermediate: 3, Advanced: 3). Hidden test cases are stored separately in <code>codingQuestionKeys</code>."
-        : "Manage MCQs across all 21 courses and Basic (15), Intermediate (15), and Advanced (20) levels. Answer keys are stored separately in <code>questionKeys</code>.";
+        ? "Manage multi-language coding challenges across all 22 courses (Basic: 3, Intermediate: 3, Advanced: 3). Hidden test cases are stored separately in <code>codingQuestionKeys</code>."
+        : "Manage MCQs across all 22 courses and Basic (15), Intermediate (15), and Advanced (20) levels. Answer keys are stored separately in <code>questionKeys</code>.";
     }
     if ($("qCourseFilter")) {
       $("qCourseFilter").disabled = false;
@@ -3915,11 +3919,13 @@ function resetAdminUnauthenticatedState() {
   state.pendingDeleteType = "mcq";
   closeStudentDetailModal();
   closeAllQuestionModals();
+  resetEnquiriesState();
   showAdminGate("");
 }
 
 async function initAdminStudentsModule() {
   bindEvents();
+  initEnquiriesAdmin({ db, requireAdminUser });
 
   if (typeof firebaseConfigMod.waitForAuthReady === "function") {
     await firebaseConfigMod.waitForAuthReady(auth);
