@@ -5,10 +5,6 @@
 /ux-ai-course                      /uxui.html   301
 /mean-stack-course                 /fullstack-web.html   301
 /java-course                       /java.html   301
-/kotlin.html                       /mobileapp.html   301
-/swift.html                        /mobileapp.html   301
-/docker.html                       /devops.html   301
-/kubernetes.html                   /devops.html   301
 /cyber-security-course-virudhunagar   /cybersecurity.html   301
 /c-cpp-programming-course-virudhunagar.html   /c-cpp.html   301
 /autocad-expert.html               /expert-autocad.html   301
@@ -17,3 +13,14 @@
 /iot.html                          /classic-iot.html   301
 /vlsi.html                         /classic-vlsi.html   301
 /vlsi-expert.html                  /expert-vlsi.html   301
+
+# Consolidate redundant legacy and numeric Expert pages
+/expert6.html                      /fullstack-web.html   301
+/expert13.html                     /expert-asp-net-core.html   301
+/expert14.html                     /expert-php-development.html   301
+/expert15.html                     /expert-python-full-stack.html   301
+/expert16.html                     /expert-automation-testing.html   301
+/expert18.html                     /expert-business-analytics.html   301
+/expert24.html                     /expert-frappe-framework.html   301
+/excel.html                        /advanced-excel.html   301
+/hacking.html                      /ethical-hacking.html   301

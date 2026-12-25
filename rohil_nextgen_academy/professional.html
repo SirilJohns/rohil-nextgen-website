@@ -2,885 +2,892 @@
 <html lang="en">
 
 <head>
-  <script src="/gtm.js"></script>
+    <script src="/gtm.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Professional Certification Courses in Virudhunagar | Rohil NextGen</title>
     <link rel="icon" type="image/webp" href="./optimized-images/rohil_nextgen-removebg-preview.webp">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap"
+    <link
+        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="./style.css">
     <!-- EmailJS SDK -->
     <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
 
-<style>
-    /* Chat Widget Styles - LEFT SIDE */
-    .chat-widget {
-        position: fixed;
-        bottom: 20px;
-        left: 20px;
-        z-index: 1000;
-        font-family: var(--rn-font-sans, 'IBM Plex Sans', 'Noto Sans Tamil', sans-serif);
-    }
-
-    .chat-toggle {
-        width: 60px;
-        height: 60px;
-        background: linear-gradient(135deg, var(--primary-red), var(--primary-red));
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-        transition: all 0.3s ease;
-        color: white;
-        font-size: 24px;
-    }
-
-    .chat-toggle:hover {
-        transform: scale(1.05);
-        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
-    }
-
-    .chat-container {
-        width: 350px;
-        height: 500px;
-        background: white;
-        border-radius: 12px;
-        box-shadow: 0 5px 25px rgba(0, 0, 0, 0.15);
-        display: none;
-        flex-direction: column;
-        overflow: hidden;
-        margin-bottom: 15px;
-    }
-
-    .chat-header {
-        background: linear-gradient(135deg, var(--primary-red), var(--dark-red));
-        color: white;
-        padding: 15px 20px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-    }
-
-    .chat-header h3 {
-        margin: 0;
-        font-size: 16px;
-        font-weight: 600;
-    }
-
-    .chat-status {
-        display: flex;
-        align-items: center;
-        font-size: 12px;
-    }
-
-    .status-indicator {
-        width: 8px;
-        height: 8px;
-        background-color: #2ecc71;
-        border-radius: 50%;
-        margin-right: 5px;
-    }
-
-    .chat-close {
-        background: none;
-        border: none;
-        color: white;
-        font-size: 18px;
-        cursor: pointer;
-    }
-
-    .chat-messages {
-        flex: 1;
-        padding: 15px;
-        overflow-y: auto;
-        background-color: #f9f9f9;
-    }
-
-    .message {
-        margin-bottom: 15px;
-        display: flex;
-    }
-
-    .message.user {
-        justify-content: flex-end;
-    }
-
-    .message.bot {
-        justify-content: flex-start;
-    }
-
-    .message-content {
-        max-width: 80%;
-        padding: 10px 15px;
-        border-radius: 18px;
-        font-size: 14px;
-        line-height: 1.4;
-    }
-
-    .user .message-content {
-        background: linear-gradient(135deg, var(--primary-red), var(--dark-red));
-        color: white;
-        border-bottom-right-radius: 5px;
-    }
-
-    .bot .message-content {
-        background: white;
-        color: #333;
-        border: 1px solid #e0e0e0;
-        border-bottom-left-radius: 5px;
-    }
-
-    .chat-input-container {
-        padding: 15px;
-        border-top: 1px solid #e0e0e0;
-        display: flex;
-        background: white;
-    }
-
-    .chatbot-image {
-        width: 60px;
-        height: 60px;
-        border-radius: 50%;
-        background-color: white;
-    }
-
-    .chat-logo img {
-        width: 80px;
-        height: 80px;
-        border-radius: 50%;
-        position: fixed;
-        bottom: 110px;
-        left: 20px;
-        z-index: 999;
-        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
-    }
-
-    .chat-input {
-        flex: 1;
-        padding: 12px 15px;
-        border: 1px solid #e0e0e0;
-        border-radius: 25px;
-        outline: none;
-        font-family: var(--rn-font-sans, 'IBM Plex Sans', 'Noto Sans Tamil', sans-serif);
-        font-size: 14px;
-    }
-
-    .chat-input:focus {
-        border-color: var(--primary-red);
-    }
-
-    .send-button {
-        background: linear-gradient(135deg, var(--primary-red), var(--dark-red));
-        color: white;
-        border: none;
-        border-radius: 50%;
-        width: 40px;
-        height: 40px;
-        margin-left: 10px;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        transition: all 0.2s ease;
-    }
-
-    .send-button:hover {
-        transform: scale(1.05);
-    }
-
-    .typing-indicator {
-        display: none;
-        padding: 10px 15px;
-        font-style: italic;
-        color: #777;
-        font-size: 12px;
-    }
-
-    .typing-dots {
-        display: inline-block;
-    }
-
-    .typing-dots span {
-        animation: typing 1.4s infinite;
-        opacity: 0.6;
-    }
-
-    .typing-dots span:nth-child(2) {
-        animation-delay: 0.2s;
-    }
-
-    .typing-dots span:nth-child(3) {
-        animation-delay: 0.4s;
-    }
-
-    @keyframes typing {
-
-        0%,
-        60%,
-        100% {
-            opacity: 0.6;
-        }
-
-        30% {
-            opacity: 1;
-        }
-    }
-
-    /* Course List Styles */
-    .course-list {
-        display: none;
-        flex-direction: column;
-        gap: 10px;
-        margin-top: 10px;
-    }
-
-    .course-item {
-        background: white;
-        border-radius: 8px;
-        padding: 12px;
-        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-        cursor: pointer;
-        transition: all 0.3s;
-        border-left: 3px solid var(--primary-red);
-    }
-
-    .course-item:hover {
-        transform: translateX(5px);
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
-    }
-
-    .course-title {
-        font-weight: 600;
-        color: var(--dark-red);
-        margin-bottom: 5px;
-    }
-
-    .course-duration {
-        font-size: 12px;
-        color: #777;
-    }
-
-    .course-details {
-        display: none;
-        margin-top: 10px;
-        padding: 10px;
-        background: #f5f5f5;
-        border-radius: 5px;
-        font-size: 13px;
-    }
-
-    .course-details.active {
-        display: block;
-    }
-
-    .quick-actions {
-        display: flex;
-        gap: 10px;
-        margin-top: 10px;
-    }
-
-    .quick-action-btn {
-        background: var(--primary-red);
-        color: white;
-        border: none;
-        border-radius: 15px;
-        padding: 5px 10px;
-        font-size: 11px;
-        cursor: pointer;
-        transition: background 0.3s;
-    }
-
-    .quick-action-btn:hover {
-        background: var(--dark-red);
-    }
-
-    /* Responsive adjustments */
-    @media (max-width: 768px) {
-
-        .chat-container {
-            width: 290px;
-            height: 450px;
-        }
-    }
-
-    @media (max-width: 480px) {
-
-
-        .chat-container {
-            width: 300px;
-            left: 10px;
-        }
-    }
-
-
-    /* Newsletter Subscription Styles */
-    .newsletter-section {
-        background: linear-gradient(135deg, var(--primary-red), var(--dark-red));
-        padding: 40px 0;
-        margin-top: 40px;
-        color: white;
-    }
-
-    .newsletter-container {
-        max-width: 1200px;
-        margin: 0 auto;
-        padding: 0 20px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-    }
-
-    .newsletter-content {
-        flex: 1;
-        min-width: 300px;
-        margin-right: 30px;
-    }
-
-    .newsletter-content h3 {
-        font-size: 24px;
-        margin-bottom: 10px;
-        font-weight: 600;
-    }
-
-    .newsletter-content p {
-        font-size: 16px;
-        opacity: 0.9;
-        margin-bottom: 0;
-        color: white;
-
-    }
-
-    .newsletter-form {
-        flex: 1;
-        min-width: 300px;
-        display: flex;
-        gap: 10px;
-        position: relative;
-    }
-
-    .newsletter-input {
-        flex: 1;
-        padding: 12px 15px;
-        border: none;
-        border-radius: 5px;
-        font-family: var(--rn-font-sans, 'IBM Plex Sans', 'Noto Sans Tamil', sans-serif);
-        font-size: 14px;
-        outline: none;
-    }
-
-    .newsletter-btn {
-        background: white;
-        color: var(--primary-red);
-        border: none;
-        border-radius: 5px;
-        padding: 12px 25px;
-        font-family: var(--rn-font-sans, 'IBM Plex Sans', 'Noto Sans Tamil', sans-serif);
-        font-size: 14px;
-        font-weight: 600;
-        cursor: pointer;
-        transition: all 0.3s ease;
-        min-width: 120px;
-    }
-
-    .newsletter-btn:hover:not(:disabled) {
-        background: #f0f0f0;
-        transform: translateY(-2px);
-    }
-
-    .newsletter-btn:disabled {
-        opacity: 0.7;
-        cursor: not-allowed;
-    }
-
-    .newsletter-message {
-        display: none;
-        margin-top: 10px;
-        padding: 10px;
-        border-radius: 5px;
-        text-align: center;
-        width: 100%;
-    }
-
-    .newsletter-success {
-        background-color: rgba(46, 204, 113, 0.2);
-        color: white;
-        border: 1px solid #2ecc71;
-    }
-
-    .newsletter-error {
-        background-color: rgba(231, 76, 60, 0.2);
-        color: #ffcccb;
-        border: 1px solid #e74c3c;
-    }
-
-    /* Courses Section */
-    .courses-section {
-        padding: 80px 0;
-        background: var(--white);
-    }
-
-    .section-title {
-        text-align: center;
-        margin-bottom: 50px;
-    }
-
-    .section-title h2 {
-        font-size: 2.5rem;
-        color: var(--primary-red);
-        margin-bottom: 15px;
-    }
-
-    .section-title p {
-        font-size: 1.2rem;
-        color: var(--text-grey);
-        max-width: 700px;
-        margin: 0 auto;
-    }
-
-    .courses-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-        gap: 30px;
-    }
-
-    .course-card {
-        background: var(--light-grey);
-        border-radius: 10px;
-        overflow: hidden;
-        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
-        transition: all 0.3s ease;
-        border-top: 4px solid var(--primary-red);
-    }
-
-    .course-card:hover {
-        transform: translateY(-10px);
-        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
-    }
-
-    .course-image {
-        height: 200px;
-        overflow: hidden;
-    }
-
-    .course-image img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        transition: transform 0.5s;
-    }
-
-    .course-card:hover .course-image img {
-        transform: scale(1.05);
-    }
-
-    .course-content {
-        padding: 25px;
-    }
-
-    .course-content h3 {
-        font-size: 1.5rem;
-        margin-bottom: 15px;
-        color: var(--text-black);
-    }
-
-    .course-content p {
-        color: var(--text-grey);
-        margin-bottom: 20px;
-    }
-
-    .know-more-btn {
-        display: inline-block;
-        background: var(--primary-red);
-        color: var(--white);
-        padding: 10px 20px;
-        border-radius: 5px;
-        text-decoration: none;
-        font-weight: 600;
-        transition: all 0.3s;
-        border: 2px solid var(--primary-red);
-        cursor: pointer;
-    }
-
-    .know-more-btn:hover {
-        background: transparent;
-        color: var(--primary-red);
-    }
-
-    /* Back to Top Button */
-    .back-to-top {
-        position: fixed;
-        bottom: 30px;
-        right: 30px;
-        width: 50px;
-        height: 50px;
-        background: var(--primary-red);
-        color: var(--white);
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1.5rem;
-        cursor: pointer;
-        transition: all 0.3s;
-        opacity: 0;
-        visibility: hidden;
-        z-index: 99;
-        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
-    }
-
-    .back-to-top.show {
-        opacity: 1;
-        visibility: visible;
-    }
-
-    .back-to-top:hover {
-        background: var(--dark-red);
-        transform: translateY(-5px);
-        box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
-    }
-
-     /* Enhanced Footer */
-    .tech-footer {
-      background: linear-gradient(rgba(97, 97, 97, 0.95),
-          rgba(128, 112, 112, 0.98));
-      color: var(--white);
-      padding: 50px 0 20px;
-    }
-
-    .footer-content {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 30px;
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 0 20px;
-    }
-
-    .footer-column h3 {
-      font-size: 1.5rem;
-      margin-bottom: 20px;
-      color: var(--white);
-      position: relative;
-      padding-bottom: 10px;
-    }
-
-    .footer-column h3::after {
-      content: "";
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      width: 50px;
-      height: 2px;
-      background-color: var(--primary-red);
-    }
-
-    .footer-column p {
-      margin-bottom: 20px;
-      color: rgba(255, 255, 255, 0.9);
-      line-height: 1.6;
-      font-size: 16px;
-
-    }
-
-    .social-links {
-      display: flex;
-      gap: 15px;
-    }
-
-    .social-links a {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 40px;
-      height: 40px;
-      background-color: rgba(255, 255, 255, 0.2);
-      border-radius: 50%;
-      color: var(--white);
-      transition: var(--transition);
-      text-decoration: none;
-      font-size: 1.5rem;
-    }
-
-    .social-links a:hover {
-      background-color: var(--primary-red);
-      transform: translateY(-3px);
-    }
-
-    .footer-links {
-      list-style: none;
-      padding: 0;
-    }
-
-    .footer-links li {
-      margin-bottom: 10px;
-    }
-
-    .footer-links a {
-      color: rgba(255, 255, 255, 0.9);
-      text-decoration: none;
-      transition: var(--transition);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 16px;
-    }
-
-    .footer-links a:hover {
-      color: var(--primary-red);
-      transform: translateX(5px);
-    }
-
-    .footer-links i {
-      font-size: 0.8rem;
-      color: var(--primary-red);
-    }
-
-    .footer-bottom {
-      border-top: 1px solid rgba(255, 255, 255, 0.3);
-      padding-top: 20px;
-      margin-top: 30px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      max-width: 1200px;
-      margin-left: auto;
-      margin-right: auto;
-      padding-left: 20px;
-      padding-right: 20px;
-      gap: 15px;
-    }
-
-    .footer-bottom p {
-      color: rgba(255, 255, 255, 0.8);
-      margin: 0;
-      font-size: 14px;
-    }
-
-    /* Responsive adjustments */
-    @media (max-width: 768px) {
-        .chat-container {
-            width: 300px;
-            height: 450px;
-        }
-
-        .newsletter-container {
-            flex-direction: column;
-            text-align: center;
-        }
-
-        .newsletter-content {
-            margin-right: 0;
-            margin-bottom: 20px;
-        }
-
-        .newsletter-form {
-            flex-direction: column;
-        }
-    }
-
-    /* Responsive Design */
-    @media (max-width: 992px) {
-        .top-bar {
-            height: 200px;
-        }
-
-        .courses-grid {
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-        }
-    }
-
-    @media (max-width: 576px) {
-        .hero-content h1 {
-            font-size: 2rem;
-        }
-
-        .section-title h2 {
-            font-size: 2rem;
-        }
-    }
-
-    @media (max-width: 480px) {
-        .top-bar {
-            height: 200px;
-        }
-
-        .chat-container {
-            width: 330px;
-            left: 10px;
-        }
-    }
-
-    @media (max-width: 768px) {
-
-
-        .hamburger {
-            display: block;
-        }
-
-        .mobile-overlay {
-            display: block;
-        }
-
-        .nav-menu {
+    <style>
+        /* Chat Widget Styles - LEFT SIDE */
+        .chat-widget {
             position: fixed;
-            top: 0;
-            left: -100%;
-            flex-direction: column;
-            background-color: var(--white);
-            width: 280px;
-            height: 100vh;
-            transition: 0.4s ease;
-            box-shadow: 2px 0 15px rgba(0, 0, 0, 0.1);
-            padding: 80px 0 20px;
-            gap: 0;
-            overflow-y: auto;
-            z-index: 999;
+            bottom: 20px;
+            left: 20px;
+            z-index: 1000;
+            font-family: var(--rn-font-sans, 'IBM Plex Sans', 'Noto Sans Tamil', sans-serif);
         }
 
-        .nav-menu.active {
-            left: 0;
+        .chat-toggle {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary-red), var(--primary-red));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            color: white;
+            font-size: 24px;
         }
 
-        .nav-item {
-            margin: 0;
-            width: 100%;
+        .chat-toggle:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
         }
 
-        .nav-link {
-            padding: 15px 25px;
-            width: 100%;
-            justify-content: space-between;
-            border-bottom: 1px solid #eee;
-            font-size: 16px;
-        }
-
-        .dropdown {
-            position: static;
-            opacity: 1;
-            visibility: visible;
-            transform: none;
-            box-shadow: none;
-            display: none;
-            background-color: var(--light-grey);
-            max-height: 0;
-            overflow: hidden;
-            transition: max-height 0.3s ease;
-            width: 100%;
-        }
-
-        .dropdown.active {
-            display: block;
-            max-height: 300px;
-        }
-
-        .dropdown-item {
-            padding: 12px 40px;
-            border-bottom: 1px solid #ddd;
-            font-size: 14px;
-        }
-
-        .nav-link i.fa-chevron-down {
-            transition: transform 0.3s ease;
-        }
-
-        .nav-link.active i.fa-chevron-down {
-            transform: rotate(180deg);
-        }
-    }
-
-    @media (max-width: 360px) {
         .chat-container {
-            height: 380px;
+            width: 350px;
+            height: 500px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.15);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            margin-bottom: 15px;
         }
 
         .chat-header {
-            padding: 10px 12px;
+            background: linear-gradient(135deg, var(--primary-red), var(--dark-red));
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
         }
 
         .chat-header h3 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .chat-status {
+            display: flex;
+            align-items: center;
+            font-size: 12px;
+        }
+
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            background-color: #2ecc71;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+
+        .chat-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            background-color: #f9f9f9;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            display: flex;
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .message.bot {
+            justify-content: flex-start;
+        }
+
+        .message-content {
+            max-width: 80%;
+            padding: 10px 15px;
+            border-radius: 18px;
             font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .user .message-content {
+            background: linear-gradient(135deg, var(--primary-red), var(--dark-red));
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+
+        .bot .message-content {
+            background: white;
+            color: #333;
+            border: 1px solid #e0e0e0;
+            border-bottom-left-radius: 5px;
+        }
+
+        .chat-input-container {
+            padding: 15px;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            background: white;
         }
 
         .chatbot-image {
-            width: 35px;
-            height: 35px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: white;
         }
-    }
-</style>
-<!-- Meta Pixel Code -->
-<script>
-!function(f,b,e,v,n,t,s)
-{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-n.queue=[];t=b.createElement(e);t.async=!0;
-t.src=v;s=b.getElementsByTagName(e)[0];
-s.parentNode.insertBefore(t,s)}(window, document,'script',
-'https://connect.facebook.net/en_US/fbevents.js');
-fbq('init', '2068205667229556');
-fbq('track', 'PageView');
-</script>
-<noscript><img alt="" height="1" width="1" style="display:none"
-src="https://www.facebook.com/tr?id=2068205667229556&ev=PageView&noscript=1"
-/></noscript>
-<!-- End Meta Pixel Code -->
-  <link rel="stylesheet" href="./components.css" />
-  <script src="./components.js"></script>
-  <meta name="description" content="Explore Professional &amp; Enterprise IT certification tracks at Rohil NextGen in Virudhunagar including SAP, Salesforce, AutoCAD, Embedded &amp; IoT." />
-  <meta name="robots" content="index, follow" />
-  <link rel="canonical" href="https://www.rohilnextgen.com/professional.html" />
-  <meta property="og:type" content="website" />
-  <meta property="og:title" content="Professional Certification Courses in Virudhunagar | Rohil NextGen" />
-  <meta property="og:description" content="Explore Professional &amp; Enterprise IT certification tracks at Rohil NextGen in Virudhunagar including SAP, Salesforce, AutoCAD, Embedded &amp; IoT." />
-  <meta property="og:url" content="https://www.rohilnextgen.com/professional.html" />
-  <meta property="og:image" content="https://www.rohilnextgen.com/gif/c1.gif" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Professional Certification Courses in Virudhunagar | Rohil NextGen" />
-  <meta name="twitter:description" content="Explore Professional &amp; Enterprise IT certification tracks at Rohil NextGen in Virudhunagar including SAP, Salesforce, AutoCAD, Embedded &amp; IoT." />
-  <meta name="twitter:image" content="https://www.rohilnextgen.com/gif/c1.gif" />
-  <script type="application/ld+json">
+
+        .chat-logo img {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            position: fixed;
+            bottom: 110px;
+            left: 20px;
+            z-index: 999;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid #e0e0e0;
+            border-radius: 25px;
+            outline: none;
+            font-family: var(--rn-font-sans, 'IBM Plex Sans', 'Noto Sans Tamil', sans-serif);
+            font-size: 14px;
+        }
+
+        .chat-input:focus {
+            border-color: var(--primary-red);
+        }
+
+        .send-button {
+            background: linear-gradient(135deg, var(--primary-red), var(--dark-red));
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            margin-left: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .send-button:hover {
+            transform: scale(1.05);
+        }
+
+        .typing-indicator {
+            display: none;
+            padding: 10px 15px;
+            font-style: italic;
+            color: #777;
+            font-size: 12px;
+        }
+
+        .typing-dots {
+            display: inline-block;
+        }
+
+        .typing-dots span {
+            animation: typing 1.4s infinite;
+            opacity: 0.6;
+        }
+
+        .typing-dots span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dots span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+
+            0%,
+            60%,
+            100% {
+                opacity: 0.6;
+            }
+
+            30% {
+                opacity: 1;
+            }
+        }
+
+        /* Course List Styles */
+        .course-list {
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .course-item {
+            background: white;
+            border-radius: 8px;
+            padding: 12px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: all 0.3s;
+            border-left: 3px solid var(--primary-red);
+        }
+
+        .course-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .course-title {
+            font-weight: 600;
+            color: var(--dark-red);
+            margin-bottom: 5px;
+        }
+
+        .course-duration {
+            font-size: 12px;
+            color: #777;
+        }
+
+        .course-details {
+            display: none;
+            margin-top: 10px;
+            padding: 10px;
+            background: #f5f5f5;
+            border-radius: 5px;
+            font-size: 13px;
+        }
+
+        .course-details.active {
+            display: block;
+        }
+
+        .quick-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .quick-action-btn {
+            background: var(--primary-red);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            padding: 5px 10px;
+            font-size: 11px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .quick-action-btn:hover {
+            background: var(--dark-red);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+
+            .chat-container {
+                width: 290px;
+                height: 450px;
+            }
+        }
+
+        @media (max-width: 480px) {
+
+
+            .chat-container {
+                width: 300px;
+                left: 10px;
+            }
+        }
+
+
+        /* Newsletter Subscription Styles */
+        .newsletter-section {
+            background: linear-gradient(135deg, var(--primary-red), var(--dark-red));
+            padding: 40px 0;
+            margin-top: 40px;
+            color: white;
+        }
+
+        .newsletter-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .newsletter-content {
+            flex: 1;
+            min-width: 300px;
+            margin-right: 30px;
+        }
+
+        .newsletter-content h3 {
+            font-size: 24px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .newsletter-content p {
+            font-size: 16px;
+            opacity: 0.9;
+            margin-bottom: 0;
+            color: white;
+
+        }
+
+        .newsletter-form {
+            flex: 1;
+            min-width: 300px;
+            display: flex;
+            gap: 10px;
+            position: relative;
+        }
+
+        .newsletter-input {
+            flex: 1;
+            padding: 12px 15px;
+            border: none;
+            border-radius: 5px;
+            font-family: var(--rn-font-sans, 'IBM Plex Sans', 'Noto Sans Tamil', sans-serif);
+            font-size: 14px;
+            outline: none;
+        }
+
+        .newsletter-btn {
+            background: white;
+            color: var(--primary-red);
+            border: none;
+            border-radius: 5px;
+            padding: 12px 25px;
+            font-family: var(--rn-font-sans, 'IBM Plex Sans', 'Noto Sans Tamil', sans-serif);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 120px;
+        }
+
+        .newsletter-btn:hover:not(:disabled) {
+            background: #f0f0f0;
+            transform: translateY(-2px);
+        }
+
+        .newsletter-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .newsletter-message {
+            display: none;
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+            width: 100%;
+        }
+
+        .newsletter-success {
+            background-color: rgba(46, 204, 113, 0.2);
+            color: white;
+            border: 1px solid #2ecc71;
+        }
+
+        .newsletter-error {
+            background-color: rgba(231, 76, 60, 0.2);
+            color: #ffcccb;
+            border: 1px solid #e74c3c;
+        }
+
+        /* Courses Section */
+        .courses-section {
+            padding: 80px 0;
+            background: var(--white);
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .section-title h2 {
+            font-size: 2.5rem;
+            color: var(--primary-red);
+            margin-bottom: 15px;
+        }
+
+        .section-title p {
+            font-size: 1.2rem;
+            color: var(--text-grey);
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .courses-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .course-card {
+            background: var(--light-grey);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+            border-top: 4px solid var(--primary-red);
+        }
+
+        .course-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .course-image {
+            height: 200px;
+            overflow: hidden;
+        }
+
+        .course-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s;
+        }
+
+        .course-card:hover .course-image img {
+            transform: scale(1.05);
+        }
+
+        .course-content {
+            padding: 25px;
+        }
+
+        .course-content h3 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: var(--text-black);
+        }
+
+        .course-content p {
+            color: var(--text-grey);
+            margin-bottom: 20px;
+        }
+
+        .know-more-btn {
+            display: inline-block;
+            background: var(--primary-red);
+            color: var(--white);
+            padding: 10px 20px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+            border: 2px solid var(--primary-red);
+            cursor: pointer;
+        }
+
+        .know-more-btn:hover {
+            background: transparent;
+            color: var(--primary-red);
+        }
+
+        /* Back to Top Button */
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: var(--primary-red);
+            color: var(--white);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            opacity: 0;
+            visibility: hidden;
+            z-index: 99;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .back-to-top.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .back-to-top:hover {
+            background: var(--dark-red);
+            transform: translateY(-5px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Enhanced Footer */
+        .tech-footer {
+            background: linear-gradient(rgba(97, 97, 97, 0.95),
+                    rgba(128, 112, 112, 0.98));
+            color: var(--white);
+            padding: 50px 0 20px;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .footer-column h3 {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: var(--white);
+            position: relative;
+            padding-bottom: 10px;
+        }
+
+        .footer-column h3::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 50px;
+            height: 2px;
+            background-color: var(--primary-red);
+        }
+
+        .footer-column p {
+            margin-bottom: 20px;
+            color: rgba(255, 255, 255, 0.9);
+            line-height: 1.6;
+            font-size: 16px;
+
+        }
+
+        .social-links {
+            display: flex;
+            gap: 15px;
+        }
+
+        .social-links a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            color: var(--white);
+            transition: var(--transition);
+            text-decoration: none;
+            font-size: 1.5rem;
+        }
+
+        .social-links a:hover {
+            background-color: var(--primary-red);
+            transform: translateY(-3px);
+        }
+
+        .footer-links {
+            list-style: none;
+            padding: 0;
+        }
+
+        .footer-links li {
+            margin-bottom: 10px;
+        }
+
+        .footer-links a {
+            color: rgba(255, 255, 255, 0.9);
+            text-decoration: none;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 16px;
+        }
+
+        .footer-links a:hover {
+            color: var(--primary-red);
+            transform: translateX(5px);
+        }
+
+        .footer-links i {
+            font-size: 0.8rem;
+            color: var(--primary-red);
+        }
+
+        .footer-bottom {
+            border-top: 1px solid rgba(255, 255, 255, 0.3);
+            padding-top: 20px;
+            margin-top: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
+            padding-left: 20px;
+            padding-right: 20px;
+            gap: 15px;
+        }
+
+        .footer-bottom p {
+            color: rgba(255, 255, 255, 0.8);
+            margin: 0;
+            font-size: 14px;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .chat-container {
+                width: 300px;
+                height: 450px;
+            }
+
+            .newsletter-container {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .newsletter-content {
+                margin-right: 0;
+                margin-bottom: 20px;
+            }
+
+            .newsletter-form {
+                flex-direction: column;
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            .top-bar {
+                height: 200px;
+            }
+
+            .courses-grid {
+                grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            }
+        }
+
+        @media (max-width: 576px) {
+            .hero-content h1 {
+                font-size: 2rem;
+            }
+
+            .section-title h2 {
+                font-size: 2rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .top-bar {
+                height: 200px;
+            }
+
+            .chat-container {
+                width: 330px;
+                left: 10px;
+            }
+        }
+
+        @media (max-width: 768px) {
+
+
+            .hamburger {
+                display: block;
+            }
+
+            .mobile-overlay {
+                display: block;
+            }
+
+            .nav-menu {
+                position: fixed;
+                top: 0;
+                left: -100%;
+                flex-direction: column;
+                background-color: var(--white);
+                width: 280px;
+                height: 100vh;
+                transition: 0.4s ease;
+                box-shadow: 2px 0 15px rgba(0, 0, 0, 0.1);
+                padding: 80px 0 20px;
+                gap: 0;
+                overflow-y: auto;
+                z-index: 999;
+            }
+
+            .nav-menu.active {
+                left: 0;
+            }
+
+            .nav-item {
+                margin: 0;
+                width: 100%;
+            }
+
+            .nav-link {
+                padding: 15px 25px;
+                width: 100%;
+                justify-content: space-between;
+                border-bottom: 1px solid #eee;
+                font-size: 16px;
+            }
+
+            .dropdown {
+                position: static;
+                opacity: 1;
+                visibility: visible;
+                transform: none;
+                box-shadow: none;
+                display: none;
+                background-color: var(--light-grey);
+                max-height: 0;
+                overflow: hidden;
+                transition: max-height 0.3s ease;
+                width: 100%;
+            }
+
+            .dropdown.active {
+                display: block;
+                max-height: 300px;
+            }
+
+            .dropdown-item {
+                padding: 12px 40px;
+                border-bottom: 1px solid #ddd;
+                font-size: 14px;
+            }
+
+            .nav-link i.fa-chevron-down {
+                transition: transform 0.3s ease;
+            }
+
+            .nav-link.active i.fa-chevron-down {
+                transform: rotate(180deg);
+            }
+        }
+
+        @media (max-width: 360px) {
+            .chat-container {
+                height: 380px;
+            }
+
+            .chat-header {
+                padding: 10px 12px;
+            }
+
+            .chat-header h3 {
+                font-size: 14px;
+            }
+
+            .chatbot-image {
+                width: 35px;
+                height: 35px;
+            }
+        }
+    </style>
+    <!-- Meta Pixel Code -->
+    <script>
+        !function (f, b, e, v, n, t, s) {
+            if (f.fbq) return; n = f.fbq = function () {
+                n.callMethod ?
+                    n.callMethod.apply(n, arguments) : n.queue.push(arguments)
+            };
+            if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0';
+            n.queue = []; t = b.createElement(e); t.async = !0;
+            t.src = v; s = b.getElementsByTagName(e)[0];
+            s.parentNode.insertBefore(t, s)
+        }(window, document, 'script',
+            'https://connect.facebook.net/en_US/fbevents.js');
+        fbq('init', '2068205667229556');
+        fbq('track', 'PageView');
+    </script>
+    <noscript><img alt="" height="1" width="1" style="display:none"
+            src="https://www.facebook.com/tr?id=2068205667229556&ev=PageView&noscript=1" /></noscript>
+    <!-- End Meta Pixel Code -->
+    <link rel="stylesheet" href="./components.css" />
+    <script src="./components.js"></script>
+    <meta name="description"
+        content="Explore Professional &amp; Enterprise IT certification tracks at Rohil NextGen in Virudhunagar including SAP, Salesforce, AutoCAD, Embedded &amp; IoT." />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://www.rohilnextgen.com/professional.html" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Professional Certification Courses in Virudhunagar | Rohil NextGen" />
+    <meta property="og:description"
+        content="Explore Professional &amp; Enterprise IT certification tracks at Rohil NextGen in Virudhunagar including SAP, Salesforce, AutoCAD, Embedded &amp; IoT." />
+    <meta property="og:url" content="https://www.rohilnextgen.com/professional.html" />
+    <meta property="og:image" content="https://www.rohilnextgen.com/gif/c1.gif" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Professional Certification Courses in Virudhunagar | Rohil NextGen" />
+    <meta name="twitter:description"
+        content="Explore Professional &amp; Enterprise IT certification tracks at Rohil NextGen in Virudhunagar including SAP, Salesforce, AutoCAD, Embedded &amp; IoT." />
+    <meta name="twitter:image" content="https://www.rohilnextgen.com/gif/c1.gif" />
+    <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[{"@type":"CollectionPage","@id":"https://www.rohilnextgen.com/professional.html#webpage","url":"https://www.rohilnextgen.com/professional.html","name":"Professional Certification Courses in Virudhunagar","description":"Explore Professional & Enterprise IT certification tracks at Rohil NextGen in Virudhunagar including SAP, Salesforce, AutoCAD, Embedded & IoT.","inLanguage":"en","isPartOf":{"@id":"https://www.rohilnextgen.com/#website"},"about":{"@id":"https://www.rohilnextgen.com/#organization"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.rohilnextgen.com/"},{"@type":"ListItem","position":2,"name":"Professional Certification Courses in Virudhunagar","item":"https://www.rohilnextgen.com/professional.html"}]}]}
   </script>
 </head>
 
 <body>
     <!-- Top Bar -->
-  <div class="top-bar">
-    <div class="top-bar-container">
-      <div class="contact-info">
-        <div><i class="fas fa-map-marker-alt"></i><span itemprop="address" itemscope
-            itemtype="https://schema.org/PostalAddress">Virudhunagar</span></div>
-        <div><i class="fas fa-envelope"></i><span itemprop="email">admin@rohiltechnologies.com</span></div>
-        <div><i class="fas fa-phone"></i><span itemprop="telephone">+91 97518 67879</span></div>
-      </div>
-      <div class="social-icons">
-        <a href="https://www.facebook.com/profile.php?id=61574571321905" aria-label="Facebook"><i
-            class="fab fa-facebook-f"></i></a>
-        <a href="https://www.instagram.com/rohil_nextgen/" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
-        <a href="https://youtube.com/@rohiltechdigitalteam?si=ziFJIu4UCkfetVE1" aria-label="YouTube"><i
-            class="fab fa-youtube"></i></a>
-        <!-- LinkedIn -->
-        <a href="https://www.linkedin.com/in/sofia-deepanraj-37740a3b3/" aria-label="LinkedIn" target="_blank">
-          <i class="fab fa-linkedin-in"></i>
-        </a>
+    <div class="top-bar">
+        <div class="top-bar-container">
+            <div class="contact-info">
+                <div><i class="fas fa-map-marker-alt"></i><span itemprop="address" itemscope
+                        itemtype="https://schema.org/PostalAddress">Virudhunagar</span></div>
+                <div><i class="fas fa-envelope"></i><span itemprop="email">admin@rohiltechnologies.com</span></div>
+                <div><i class="fas fa-phone"></i><span itemprop="telephone">+91 97518 67879</span></div>
+            </div>
+            <div class="social-icons">
+                <a href="https://www.facebook.com/profile.php?id=61574571321905" aria-label="Facebook"><i
+                        class="fab fa-facebook-f"></i></a>
+                <a href="https://www.instagram.com/rohil_nextgen/" aria-label="Instagram"><i
+                        class="fab fa-instagram"></i></a>
+                <a href="https://youtube.com/@rohiltechdigitalteam?si=ziFJIu4UCkfetVE1" aria-label="YouTube"><i
+                        class="fab fa-youtube"></i></a>
+                <!-- LinkedIn -->
+                <a href="https://www.linkedin.com/in/sofia-deepanraj-37740a3b3/" aria-label="LinkedIn" target="_blank">
+                    <i class="fab fa-linkedin-in"></i>
+                </a>
 
-        <!-- Twitter / X -->
-        <a href="https://x.com/RNextgen86200" aria-label="Twitter" target="_blank">
-          <i class="fab fa-x-twitter"></i>
-        </a>
-      </div>
+                <!-- Twitter / X -->
+                <a href="https://x.com/RNextgen86200" aria-label="Twitter" target="_blank">
+                    <i class="fab fa-x-twitter"></i>
+                </a>
+            </div>
+        </div>
     </div>
-  </div>
 
     <!-- Navigation -->
     <div id="rn-navbar"></div>
-  <script>RohilComponents.mountNavbar();</script>
+    <script>RohilComponents.mountNavbar();</script>
 
     <!-- Hero Section -->
     <section class="hero">
@@ -915,7 +922,8 @@ src="https://www.facebook.com/tr?id=2068205667229556&ev=PageView&noscript=1"
                 <!-- 1 Cloud Computing -->
                 <div class="course-card">
                     <div class="course-image">
-                        <img src="./gif/c1.gif" alt="Technical Programming" loading="lazy" decoding="async" width="800" height="600">
+                        <img src="./gif/c1.gif" alt="Technical Programming" loading="lazy" decoding="async" width="800"
+                            height="600">
                     </div>
                     <div class="course-content">
                         <h3>Cloud Computing</h3>
@@ -927,7 +935,8 @@ src="https://www.facebook.com/tr?id=2068205667229556&ev=PageView&noscript=1"
                 <!-- 2 Cybersecurity Basis -->
                 <div class="course-card">
                     <div class="course-image">
-                        <img src="./gif/gif4.gif" alt="Cybersecurity and Network" loading="lazy" decoding="async" width="400" height="300">
+                        <img src="./gif/gif4.gif" alt="Cybersecurity and Network" loading="lazy" decoding="async"
+                            width="400" height="300">
                     </div>
                     <div class="course-content">
                         <h3>Cybersecurity Basis</h3>
@@ -940,7 +949,8 @@ src="https://www.facebook.com/tr?id=2068205667229556&ev=PageView&noscript=1"
                 <!-- 3 Data Analysis -->
                 <div class="course-card">
                     <div class="course-image">
-                        <img src="./gif/c2.gif" alt="Design & Creative Tech" loading="lazy" decoding="async" width="800" height="600">
+                        <img src="./gif/c2.gif" alt="Design & Creative Tech" loading="lazy" decoding="async" width="800"
+                            height="600">
                     </div>
                     <div class="course-content">
                         <h3>Data Analysis</h3>
@@ -953,7 +963,8 @@ src="https://www.facebook.com/tr?id=2068205667229556&ev=PageView&noscript=1"
                 <!--4 Data Science -->
                 <div class="course-card">
                     <div class="course-image">
-                        <img src="./gif/c4.gif" alt="Cloud, DevOps & Systems" loading="lazy" decoding="async" width="600" height="450">
+                        <img src="./gif/c4.gif" alt="Cloud, DevOps & Systems" loading="lazy" decoding="async"
+                            width="600" height="450">
                     </div>
                     <div class="course-content">
                         <h3>Data Science</h3>
@@ -965,7 +976,8 @@ src="https://www.facebook.com/tr?id=2068205667229556&ev=PageView&noscript=1"
                 <!-- 5 Digital Marketing -->
                 <div class="course-card">
                     <div class="course-image">
-                        <img src="./gif/c5.gif" alt="Trending Tech" loading="lazy" decoding="async" width="650" height="500">
+                        <img src="./gif/c5.gif" alt="Trending Tech" loading="lazy" decoding="async" width="650"
+                            height="500">
                     </div>
                     <div class="course-content">
                         <h3>Digital Marketing</h3>
@@ -979,7 +991,8 @@ src="https://www.facebook.com/tr?id=2068205667229556&ev=PageView&noscript=1"
                 <!-- 6 FullStack Development -->
                 <div class="course-card">
                     <div class="course-image">
-                        <img src="./gif/c6.gif" alt="Full Stack Development Course at Rohil NextGen" loading="lazy" decoding="async" width="750" height="400">
+                        <img src="./gif/c6.gif" alt="Full Stack Development Course at Rohil NextGen" loading="lazy"
+                            decoding="async" width="750" height="400">
                     </div>
                     <div class="course-content">
                         <h3>FullStack Development</h3>
@@ -991,7 +1004,8 @@ src="https://www.facebook.com/tr?id=2068205667229556&ev=PageView&noscript=1"
                 <!-- 7 Java Programming -->
                 <div class="course-card">
                     <div class="course-image">
-                        <img src="./gif/c7.png" alt="Java Programming Course at Rohil NextGen" loading="lazy" decoding="async" width="312" height="162">
+                        <img src="./gif/c7.png" alt="Java Programming Course at Rohil NextGen" loading="lazy"
+                            decoding="async" width="312" height="162">
                     </div>
                     <div class="course-content">
                         <h3>Java Programming</h3>
@@ -1002,7 +1016,8 @@ src="https://www.facebook.com/tr?id=2068205667229556&ev=PageView&noscript=1"
                 <!--8 Machine Learning -->
                 <div class="course-card">
                     <div class="course-image">
-                        <img src="./gif/c8.webp" alt="Machine Learning Course at Rohil NextGen" loading="lazy" decoding="async" width="636" height="451">
+                        <img src="./gif/c8.webp" alt="Machine Learning Course at Rohil NextGen" loading="lazy"
+                            decoding="async" width="636" height="451">
                     </div>
                     <div class="course-content">
                         <h3>Machine Learning</h3>
@@ -1013,7 +1028,8 @@ src="https://www.facebook.com/tr?id=2068205667229556&ev=PageView&noscript=1"
                 <!--9 MobilApp  Development-->
                 <div class="course-card">
                     <div class="course-image">
-                        <img src="./gif/gif7.gif" alt="Mobile App Development Course at Rohil NextGen" loading="lazy" decoding="async" width="600" height="400">
+                        <img src="./gif/gif7.gif" alt="Mobile App Development Course at Rohil NextGen" loading="lazy"
+                            decoding="async" width="600" height="400">
                     </div>
                     <div class="course-content">
                         <h3>Mobile App Development</h3>
@@ -1024,7 +1040,8 @@ src="https://www.facebook.com/tr?id=2068205667229556&ev=PageView&noscript=1"
                 <!-- 10 MySQL Database -->
                 <div class="course-card">
                     <div class="course-image">
-                        <img src="./gif/c9.gif" alt="MySQL Database Master Course at Rohil NextGen" loading="lazy" decoding="async" width="1152" height="648">
+                        <img src="./gif/c9.gif" alt="MySQL Database Master Course at Rohil NextGen" loading="lazy"
+                            decoding="async" width="1152" height="648">
                     </div>
                     <div class="course-content">
                         <h3>MySQL Database Master</h3>
@@ -1035,7 +1052,8 @@ src="https://www.facebook.com/tr?id=2068205667229556&ev=PageView&noscript=1"
                 <!--11.NET Development -->
                 <div class="course-card">
                     <div class="course-image">
-                        <img src="./gif/c10.webp" alt=".Net FullStack Development Course at Rohil NextGen" loading="lazy" decoding="async" width="1024" height="524">
+                        <img src="./gif/c10.jpg" alt=".Net FullStack Development Course at Rohil NextGen" loading="lazy"
+                            decoding="async" width="1024" height="524">
                     </div>
                     <div class="course-content">
                         <h3>.Net FullStack Development</h3>
@@ -1046,7 +1064,8 @@ src="https://www.facebook.com/tr?id=2068205667229556&ev=PageView&noscript=1"
                 <!-- 12 PHP Development -->
                 <div class="course-card">
                     <div class="course-image">
-                        <img src="./gif/c11.gif" alt="PHP Development Course at Rohil NextGen" loading="lazy" decoding="async" width="475" height="346">
+                        <img src="./gif/c11.gif" alt="PHP Development Course at Rohil NextGen" loading="lazy"
+                            decoding="async" width="475" height="346">
                     </div>
                     <div class="course-content">
                         <h3>PHP Development</h3>
@@ -1058,7 +1077,8 @@ src="https://www.facebook.com/tr?id=2068205667229556&ev=PageView&noscript=1"
                 <!-- 13 Python Development -->
                 <div class="course-card">
                     <div class="course-image">
-                        <img src="./optimized-images/python.webp" alt="Python Programming Course at Rohil NextGen" loading="lazy" decoding="async" width="800" height="1393">
+                        <img src="./optimized-images/python.webp" alt="Python Programming Course at Rohil NextGen"
+                            loading="lazy" decoding="async" width="800" height="1393">
                     </div>
                     <div class="course-content">
                         <h3>Python Programming</h3>
@@ -1069,7 +1089,8 @@ src="https://www.facebook.com/tr?id=2068205667229556&ev=PageView&noscript=1"
                 <!-- 14 Software Engineers Fundamentals -->
                 <div class="course-card">
                     <div class="course-image">
-                        <img src="./gif/c12.gif" alt="Software Engineering Fundamentals Course at Rohil NextGen" loading="lazy" decoding="async" width="800" height="600">
+                        <img src="./gif/c12.gif" alt="Software Engineering Fundamentals Course at Rohil NextGen"
+                            loading="lazy" decoding="async" width="800" height="600">
                     </div>
                     <div class="course-content">
                         <h3>Software Engineering Fundamentals</h3>
@@ -1080,7 +1101,8 @@ src="https://www.facebook.com/tr?id=2068205667229556&ev=PageView&noscript=1"
                 <!-- 15 Software Testing -->
                 <div class="course-card">
                     <div class="course-image">
-                        <img src="./gif/c13.gif" alt="Software Testing Course at Rohil NextGen" loading="lazy" decoding="async" width="800" height="600">
+                        <img src="./gif/c13.gif" alt="Software Testing Course at Rohil NextGen" loading="lazy"
+                            decoding="async" width="800" height="600">
                     </div>
                     <div class="course-content">
                         <h3>Software Testing</h3>
@@ -1091,7 +1113,8 @@ src="https://www.facebook.com/tr?id=2068205667229556&ev=PageView&noscript=1"
 
                 <div class="course-card">
                     <div class="course-image">
-                        <img src="./optimized-images/bi.jfif" alt="Business Intelligence Course at Rohil NextGen" loading="lazy" decoding="async" width="284" height="177">
+                        <img src="./optimized-images/bi.jfif" alt="Business Intelligence Course at Rohil NextGen"
+                            loading="lazy" decoding="async" width="284" height="177">
                     </div>
                     <div class="course-content">
                         <h3>Business Intelligence</h3>
@@ -1103,7 +1126,8 @@ src="https://www.facebook.com/tr?id=2068205667229556&ev=PageView&noscript=1"
 
                 <div class="course-card">
                     <div class="course-image">
-                        <img src="./optimized-images/lua.webp" alt="LUA Development Course at Rohil NextGen" loading="lazy" decoding="async" width="1540" height="540">
+                        <img src="./optimized-images/lua.webp" alt="LUA Development Course at Rohil NextGen"
+                            loading="lazy" decoding="async" width="1540" height="540">
                     </div>
                     <div class="course-content">
                         <h3>LUA Development</h3>
@@ -1115,19 +1139,22 @@ src="https://www.facebook.com/tr?id=2068205667229556&ev=PageView&noscript=1"
 
                 <div class="course-card">
                     <div class="course-image">
-                        <img src="./optimized-images/ba.webp" alt="Business Analytics Course at Rohil NextGen" loading="lazy" decoding="async" width="730" height="480">
+                        <img src="./optimized-images/ba.webp" alt="Business Analytics Course at Rohil NextGen"
+                            loading="lazy" decoding="async" width="730" height="480">
                     </div>
                     <div class="course-content">
                         <h3>Business Analytics</h3>
                         <p>To analyze data, uncover insights, and support data-driven decision-making for improving
                             business performance.</p>
-                        <a href="expert18.html" class="know-more-btn">Know More</a>
+                        <a href="expert-business-analytics.html" class="know-more-btn">Know More</a>
                     </div>
                 </div>
 
                 <div class="course-card">
                     <div class="course-image">
-                        <img src="./optimized-images/vuejs.webp" alt="Vue.js Frontend Development Course at Rohil NextGen" loading="lazy" decoding="async" width="1366" height="734">
+                        <img src="./optimized-images/vuejs.webp"
+                            alt="Vue.js Frontend Development Course at Rohil NextGen" loading="lazy" decoding="async"
+                            width="1366" height="734">
                     </div>
                     <div class="course-content">
                         <h3>Vue.js</h3>
@@ -1139,7 +1166,9 @@ src="https://www.facebook.com/tr?id=2068205667229556&ev=PageView&noscript=1"
 
                 <div class="course-card">
                     <div class="course-image">
-                        <img src="./courses_banner_images/odoo_functional_training.webp" alt="Odoo ERP Development Course" loading="lazy" decoding="async" width="1920" height="1080">
+                        <img src="./courses_banner_images/odoo_functional_training.png"
+                            alt="Odoo ERP Development Course" loading="lazy" decoding="async" width="1920"
+                            height="1080">
                     </div>
                     <div class="course-content">
                         <h3>Odoo Development </h3>
@@ -1151,7 +1180,9 @@ src="https://www.facebook.com/tr?id=2068205667229556&ev=PageView&noscript=1"
 
                 <div class="course-card">
                     <div class="course-image">
-                        <img src="./optimized-images/nextjs.webp" alt="Next.js Full Stack Development Course at Rohil NextGen" loading="lazy" decoding="async" width="2000" height="1047">
+                        <img src="./optimized-images/nextjs.webp"
+                            alt="Next.js Full Stack Development Course at Rohil NextGen" loading="lazy" decoding="async"
+                            width="2000" height="1047">
                     </div>
                     <div class="course-content">
                         <h3>Next.js</h3>
@@ -1162,18 +1193,21 @@ src="https://www.facebook.com/tr?id=2068205667229556&ev=PageView&noscript=1"
 
                 <div class="course-card">
                     <div class="course-image">
-                        <img src="./optimized-images/frappe.webp" alt="Frappe Framework Development Course at Rohil NextGen" loading="lazy" decoding="async" width="1200" height="649">
+                        <img src="./optimized-images/frappe.webp"
+                            alt="Frappe Framework Development Course at Rohil NextGen" loading="lazy" decoding="async"
+                            width="1200" height="649">
                     </div>
                     <div class="course-content">
                         <h3>Frappe Development </h3>
                         <p>Develop customized Odoo solutions to improve workflows and boost business growth.</p>
-                        <a href="expert24.html" class="know-more-btn">Know More</a>
+                        <a href="expert-frappe-framework.html" class="know-more-btn">Know More</a>
                     </div>
                 </div>
 
                 <div class="course-card">
                     <div class="course-image">
-                        <img src="./gif/c15.gif" alt="VBA in Excel Automation Course at Rohil NextGen" loading="lazy" decoding="async" width="450" height="350">
+                        <img src="./gif/c15.gif" alt="VBA in Excel Automation Course at Rohil NextGen" loading="lazy"
+                            decoding="async" width="450" height="350">
                     </div>
                     <div class="course-content">
                         <h3>VBA in EXCEL</h3>
@@ -1182,10 +1216,12 @@ src="https://www.facebook.com/tr?id=2068205667229556&ev=PageView&noscript=1"
                     </div>
                 </div>
 
-                
+
                 <div class="course-card">
                     <div class="course-image">
-                        <img src="./emedded-images/professional-embedded.jpg" alt="Embedded Systems Engineering Course at Rohil NextGen" loading="lazy" decoding="async" width="1000" height="667">
+                        <img src="./emedded-images/professional-embedded.jpg"
+                            alt="Embedded Systems Engineering Course at Rohil NextGen" loading="lazy" decoding="async"
+                            width="1000" height="667">
                     </div>
                     <div class="course-content">
                         <h3>Embedded</h3>
@@ -1194,10 +1230,12 @@ src="https://www.facebook.com/tr?id=2068205667229556&ev=PageView&noscript=1"
                     </div>
                 </div>
 
-                
+
                 <div class="course-card">
                     <div class="course-image">
-                        <img src="./emedded-images/professional-vlsi.jfif" alt="VLSI Chip Design Course at Rohil NextGen" loading="lazy" decoding="async" width="715" height="429">
+                        <img src="./emedded-images/professional-vlsi.jfif"
+                            alt="VLSI Chip Design Course at Rohil NextGen" loading="lazy" decoding="async" width="715"
+                            height="429">
                     </div>
                     <div class="course-content">
                         <h3>VLSI</h3>
@@ -1206,10 +1244,12 @@ src="https://www.facebook.com/tr?id=2068205667229556&ev=PageView&noscript=1"
                     </div>
                 </div>
 
-                
+
                 <div class="course-card">
                     <div class="course-image">
-                        <img src="./emedded-images/professional-autocad.avif" alt="AutoCAD Drafting and Design Course at Rohil NextGen" loading="lazy" decoding="async" width="1280" height="720">
+                        <img src="./emedded-images/professional-autocad.avif"
+                            alt="AutoCAD Drafting and Design Course at Rohil NextGen" loading="lazy" decoding="async"
+                            width="1280" height="720">
                     </div>
                     <div class="course-content">
                         <h3>AutoCAD</h3>
@@ -1218,10 +1258,12 @@ src="https://www.facebook.com/tr?id=2068205667229556&ev=PageView&noscript=1"
                     </div>
                 </div>
 
-                
+
                 <div class="course-card">
                     <div class="course-image">
-                        <img src="./emedded-images/professional-iot.jfif" alt="Internet of Things (IoT) Course at Rohil NextGen" loading="lazy" decoding="async" width="618" height="323">
+                        <img src="./emedded-images/professional-iot.jfif"
+                            alt="Internet of Things (IoT) Course at Rohil NextGen" loading="lazy" decoding="async"
+                            width="618" height="323">
                     </div>
                     <div class="course-content">
                         <h3>IOT</h3>
@@ -1231,7 +1273,7 @@ src="https://www.facebook.com/tr?id=2068205667229556&ev=PageView&noscript=1"
                 </div>
             </div>
         </div>
-        
+
         <!-- Back to Top Button -->
         <div class="back-to-top" id="backToTop">
             <i class="fas fa-arrow-up"></i>
@@ -1244,7 +1286,8 @@ src="https://www.facebook.com/tr?id=2068205667229556&ev=PageView&noscript=1"
         <div class="chat-container" id="chatContainer">
             <div class="chat-header">
                 <div>
-                    <img src="./optimized-images/rohil_nextgen-removebg-preview.webp" alt="Rohil NextGen Course Assistant Chatbot" class="chatbot-image"
+                    <img src="./optimized-images/rohil_nextgen-removebg-preview.webp"
+                        alt="Rohil NextGen Course Assistant Chatbot" class="chatbot-image"
                         style="width: 50px; height: 50px;" loading="lazy" decoding="async" width="225" height="225">
 
                     <h3>Course Information</h3>
@@ -1413,9 +1456,9 @@ src="https://www.facebook.com/tr?id=2068205667229556&ev=PageView&noscript=1"
     </section>
 
 
-  <!-- Footer -->
-  <div id="rn-footer"></div>
-  <script>RohilComponents.mountFooter();</script>
+    <!-- Footer -->
+    <div id="rn-footer"></div>
+    <script>RohilComponents.mountFooter();</script>
 
     <script>
         // Initialize EmailJS with your public key
@@ -1622,11 +1665,11 @@ src="https://www.facebook.com/tr?id=2068205667229556&ev=PageView&noscript=1"
 
             // Add greeting recognition first - REORDERED for proper matching
             if (lowerMessage.includes("good morning")) {
-                return "Good morning! ☀️ Welcome to Rohil Groups. How can I help you today? You can ask about our courses, placements, or contact information.";
+                return "Good morning! ₹˜€ï¸ Welcome to Rohil Groups. How can I help you today? You can ask about our courses, placements, or contact information.";
             } else if (lowerMessage.includes("good afternoon")) {
-                return "Good afternoon! 🌞 Welcome to Rohil Groups. How can I assist you today? You can ask about our courses, placements, or contact information.";
+                return "Good afternoon! ðŸŒž Welcome to Rohil Groups. How can I assist you today? You can ask about our courses, placements, or contact information.";
             } else if (lowerMessage.includes("good evening")) {
-                return "Good evening! 🌙 Welcome to Rohil Groups. How can I help you today? You can ask about our courses, placements, or contact information.";
+                return "Good evening! ðŸŒ™ Welcome to Rohil Groups. How can I help you today? You can ask about our courses, placements, or contact information.";
             } else if (
                 lowerMessage.includes("b.tech") ||
                 lowerMessage.includes("b.sc") ||
@@ -1642,22 +1685,22 @@ src="https://www.facebook.com/tr?id=2068205667229556&ev=PageView&noscript=1"
                 const year = yearMatch ? yearMatch[0] : '';
 
                 if (year) {
-                    return `Of course! 🎯 Even though you graduated in ${year}, you can definitely get a job in the IT field. What matters most is your skills, projects, and practical knowledge.`;
+                    return `Of course! ðŸŽ¯ Even though you graduated in ${year}, you can definitely get a job in the IT field. What matters most is your skills, projects, and practical knowledge.`;
                 } else {
-                    return "Of course! 🎯 You can definitely get a job in the IT field. What matters most is your skills, projects, and practical knowledge.";
+                    return "Of course! ðŸŽ¯ You can definitely get a job in the IT field. What matters most is your skills, projects, and practical knowledge.";
                 }
             } else if (
                 lowerMessage.includes("hi") ||
                 lowerMessage.includes("hello") ||
                 lowerMessage.includes("hey")
             ) {
-                return "Hi there! 👋 Welcome to Rohil Groups. How can I help you today? You can ask about:<br>• Courses<br>• Placements<br>• Contact";
+                return "Hi there! ðŸ‘‹ Welcome to Rohil Groups. How can I help you today? You can ask about:<br>¢ Courses<br>¢ Placements<br>¢ Contact";
             } else if (
                 lowerMessage.includes("thank you") ||
                 lowerMessage.includes("thanks") ||
                 lowerMessage.includes("thankyou")
             ) {
-                return "You're welcome! 😊 Glad I could help. Spread the joy of learning.";
+                return "You're welcome! ðŸ˜Š Glad I could help. Spread the joy of learning.";
             } else if (
                 lowerMessage.includes("courses") ||
                 lowerMessage.includes("all courses") ||
@@ -1665,81 +1708,81 @@ src="https://www.facebook.com/tr?id=2068205667229556&ev=PageView&noscript=1"
             ) {
                 return "Here are all our trending courses: Java Full Stack, Python Data Science, Web Development, Mobile App Development, Cloud Computing, Artificial Intelligence, Machine Learning, Cybersecurity, DevOps, and UI/UX Design. Click on any course above to see details.";
             } else if (lowerMessage.includes("java")) {
-                return "💻 Java Full Stack Development covers Core Java, Advanced Java, Spring Framework, Hibernate, and Frontend technologies like HTML, CSS, and React. Click on the Java course above for details.";
+                return "ðŸ’» Java Full Stack Development covers Core Java, Advanced Java, Spring Framework, Hibernate, and Frontend technologies like HTML, CSS, and React. Click on the Java course above for details.";
             } else if (lowerMessage.includes("python")) {
-                return "🐍 Python with Data Science includes Python basics, data analysis with Pandas, visualization, machine learning, and web frameworks like Flask and Django. Click on the Python course above for details.";
+                return "ðŸ Python with Data Science includes Python basics, data analysis with Pandas, visualization, machine learning, and web frameworks like Flask and Django. Click on the Python course above for details.";
             } else if (
                 lowerMessage.includes("web development") ||
                 lowerMessage.includes("web")
             ) {
-                return "🌐 Web Development covers frontend (HTML, CSS, JavaScript, React) and backend (Node.js, Express, and databases). Click on the Web Development course above for details.";
+                return "ðŸŒ Web Development covers frontend (HTML, CSS, JavaScript, React) and backend (Node.js, Express, and databases). Click on the Web Development course above for details.";
             } else if (
                 lowerMessage.includes("mobile") ||
                 lowerMessage.includes("app")
             ) {
-                return "📱 Mobile App Development covers Android, iOS, and cross-platform app development with Flutter and React Native. Click on the Mobile App Development course above for details.";
+                return "ðŸ“± Mobile App Development covers Android, iOS, and cross-platform app development with Flutter and React Native. Click on the Mobile App Development course above for details.";
             } else if (
                 lowerMessage.includes("data science") ||
                 lowerMessage.includes("analytics")
             ) {
-                return "📊 Data Science & Analytics covers Python, statistics, Pandas, visualization tools (Matplotlib, Power BI), and machine learning. Click on the Data Science course above for details.";
+                return "ðŸ“Š Data Science & Analytics covers Python, statistics, Pandas, visualization tools (Matplotlib, Power BI), and machine learning. Click on the Data Science course above for details.";
             } else if (lowerMessage.includes("cloud")) {
-                return "☁️ Cloud Computing includes AWS, Azure, Google Cloud, and DevOps integration for scalable deployment. Click on the Cloud Computing course above for details.";
+                return "₹˜ï¸ Cloud Computing includes AWS, Azure, Google Cloud, and DevOps integration for scalable deployment. Click on the Cloud Computing course above for details.";
             } else if (
                 lowerMessage.includes("ai") ||
                 lowerMessage.includes("artificial intelligence")
             ) {
-                return "🤖 Artificial Intelligence covers neural networks, deep learning, NLP (Natural Language Processing), and Generative AI tools like ChatGPT. Click on the AI course above for details.";
+                return "ðŸ¤– Artificial Intelligence covers neural networks, deep learning, NLP (Natural Language Processing), and Generative AI tools like ChatGPT. Click on the AI course above for details.";
             } else if (
                 lowerMessage.includes("ml") ||
                 lowerMessage.includes("machine learning")
             ) {
-                return "🧠 Machine Learning course includes supervised and unsupervised learning, regression, classification, and model deployment techniques. Click on the ML course above for more info.";
+                return "ðŸ§  Machine Learning course includes supervised and unsupervised learning, regression, classification, and model deployment techniques. Click on the ML course above for more info.";
             } else if (
                 lowerMessage.includes("cyber security") ||
                 lowerMessage.includes("cybersecurity") ||
                 lowerMessage.includes("hacking")
             ) {
-                return "🔐 Cybersecurity covers ethical hacking, network security, penetration testing, and protecting against real-world cyber threats. Click on the Cybersecurity course above for details.";
+                return "ðŸ” Cybersecurity covers ethical hacking, network security, penetration testing, and protecting against real-world cyber threats. Click on the Cybersecurity course above for details.";
             } else if (lowerMessage.includes("devops")) {
-                return "⚙️ DevOps training includes CI/CD, Docker, Kubernetes, Jenkins, and version control with Git & GitHub. Click on the DevOps course above for details.";
+                return "₹š™ï¸ DevOps training includes CI/CD, Docker, Kubernetes, Jenkins, and version control with Git & GitHub. Click on the DevOps course above for details.";
             } else if (
                 lowerMessage.includes("ui") ||
                 lowerMessage.includes("ux") ||
                 lowerMessage.includes("design")
             ) {
-                return "🎨 UI/UX Design covers design principles, Figma, Adobe XD, wireframing, and prototyping for modern digital interfaces. Click on the UI/UX course above for details.";
+                return "ðŸŽ¨ UI/UX Design covers design principles, Figma, Adobe XD, wireframing, and prototyping for modern digital interfaces. Click on the UI/UX course above for details.";
             } else if (
                 lowerMessage.includes("placement") ||
                 lowerMessage.includes("job")
             ) {
-                return "🎯 We provide 100% placement assistance with mock interviews, resume building, and connections to our hiring partners. Would you like to know more about our placement training?";
+                return "ðŸŽ¯ We provide 100% placement assistance with mock interviews, resume building, and connections to our hiring partners. Would you like to know more about our placement training?";
             } else if (
                 lowerMessage.includes("support") ||
                 lowerMessage.includes("help")
             ) {
-                return "💬 Our support team is currently away. Please leave your message and we'll get back to you as soon as possible.";
+                return "ðŸ’¬ Our support team is currently away. Please leave your message and we'll get back to you as soon as possible.";
             } else if (
                 lowerMessage.includes("contact") ||
                 lowerMessage.includes("email") ||
                 lowerMessage.includes("phone")
             ) {
-                return "📞 You can reach us at admin@rohiltechnologies.com or call +91 97518 67879. Our office is located in Virudhunagar.";
+                return "ðŸ“ž You can reach us at admin@rohiltechnologies.com or call +91 97518 67879. Our office is located in Virudhunagar.";
             } else if (
                 lowerMessage.includes("bye") ||
                 lowerMessage.includes("goodbye") ||
                 lowerMessage.includes("see you")
             ) {
-                return "👋 Goodbye! Have a great day! If you need any help, feel free to message again.";
+                return "ðŸ‘‹ Goodbye! Have a great day! If you need any help, feel free to message again.";
             } else if (
                 lowerMessage.includes("which course?") ||
                 lowerMessage.includes("suitable course") ||
                 lowerMessage.includes("what should i learn?") ||
                 lowerMessage.includes("recommend course")
             ) {
-                return `To recommend the most suitable course, please share your educational background and area of interest. MCA / B.Tech / B.Sc IT → Full Stack Development, Data Analytics, or Cloud Computing. MBA / BBA → Digital Marketing or Business Analytics. Non-technical background → Web Design or Basic Computer Application`;
+                return `To recommend the most suitable course, please share your educational background and area of interest. MCA / B.Tech / B.Sc IT ₹†’ Full Stack Development, Data Analytics, or Cloud Computing. MBA / BBA ₹†’ Digital Marketing or Business Analytics. Non-technical background ₹†’ Web Design or Basic Computer Application`;
             } else {
-                return "🤔 I didn't quite get that. Try typing 'courses' to see all our trending programs — including AI, Data Science, Full Stack, and more!";
+                return "ðŸ¤” I didn't quite get that. Try typing 'courses' to see all our trending programs – including AI, Data Science, Full Stack, and more!";
             }
         }
 
@@ -1923,7 +1966,7 @@ src="https://www.facebook.com/tr?id=2068205667229556&ev=PageView&noscript=1"
                 });
         });
     </script>
-  <script src="/image-optimizer.js" defer></script>
+    <script src="/image-optimizer.js" defer></script>
 </body>
 
 </html>
