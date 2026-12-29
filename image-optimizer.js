@@ -11,10 +11,10 @@
             oldFolder: "/images/",
             newFolder: "/optimized-images/"
         },
-        {
-            oldFolder: "/gallery/",
-            newFolder: "/optimized-gallery/"
-        }
+        // {
+        //     oldFolder: "/gallery/",
+        //     newFolder: "/optimized-gallery/"
+        // }
     ];
 
     const IMAGE_EXTENSIONS = /\.(jpg|jpeg|png)$/i;
